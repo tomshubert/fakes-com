@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-11-28-accidental-payment-app-secret-service",
+    "date": "2026-11-28",
+    "channels": [
+      "Payment apps"
+    ],
+    "title": "Money sent to you \"by mistake\" on a payment app",
+    "summary": "In its holiday scam tips, the U.S. Secret Service warns about strangers who send money to your payment app, say it was an accident and ask you to send it back. The agency says this can be a setup for fraud, theft or money laundering.",
+    "what_to_do": "Don't send the money back yourself; contact the payment app's official customer support and let it handle the transfer. If you think you were targeted, call your bank and report it to the FBI's Internet Crime Complaint Center.",
+    "sources": [
+      {
+        "name": "Newsweek, reporting the U.S. Secret Service holiday scam advisory (Nov 27, 2026)",
+        "url": "https://www.newsweek.com/us-secret-service-issues-cyber-warning-for-black-friday-12772715"
+      }
+    ]
+  },
+  {
     "id": "2026-11-27-small-business-impostors-ftc",
     "date": "2026-11-27",
     "channels": [
@@ -512,7 +528,7 @@
       "Phone"
     ],
     "title": "Callers posing as deputies or police threaten arrest",
-    "summary": "Sheriff's offices and police departments are warning about callers who pretend to be deputies or officers, say you have a warrant or missed jury duty, and threaten arrest unless money is sent, sometimes as Bitcoin or a prepaid \"bond.\" Some use a real officer's name or fake the caller ID. Police in Texas, North Carolina, South Carolina, Connecticut, Pennsylvania, New Jersey and Missouri have warned about this, and all say officers never demand payment by phone to clear a warrant.",
+    "summary": "Sheriff's offices and police departments are warning about callers who pretend to be deputies or officers, say you have a warrant or missed jury duty, and threaten arrest unless money is sent, sometimes as Bitcoin or a prepaid \"bond.\" Some use a real officer's name or fake the caller ID. Police in Texas, Alabama, North Carolina, South Carolina, Connecticut, Pennsylvania, New Jersey and Missouri have warned about this, and all say officers never demand payment by phone to clear a warrant.",
     "what_to_do": "Hang up, don't send money, gift cards or cryptocurrency, and call the department at a number you look up yourself, not one the caller gives you.",
     "sources": [
       {
@@ -558,6 +574,10 @@
       {
         "name": "KWES via Yahoo News, reporting the Jeff Davis County Sheriff's Office warning (Nov 21, 2026)",
         "url": "https://www.yahoo.com/news/articles/jeff-davis-county-sheriffs-office-220428277.html"
+      },
+      {
+        "name": "Trussville Tribune, reporting the Jefferson County (Ala.) Sheriff's Office warning (Nov 26, 2026)",
+        "url": "https://www.trussvilletribune.com/2026/11/26/jefferson-county-sheriffs-office-warns-of-holiday-scam-calls-from-fake-deputies/"
       }
     ]
   },

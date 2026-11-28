@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-11-25-bluetooth2shell-advisory",
+    "date": "2026-11-25",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "title": "A Bluetooth flaw that takes over any device",
+    "political": false,
+    "summary": "A web page posing as a security advisory claimed one tap on a Bluetooth pairing prompt lets an attacker fully control your device. Lead Stories found the flaw doesn't exist: the page's own footer calls it satire, and official vulnerability databases have no record of it.",
+    "tell": "Real security flaws show up in official lists like CISA's and in mainstream tech news; this one appeared nowhere else, on a site registered the day it was posted.",
+    "sources": [
+      {
+        "name": "Lead Stories (Nov 25, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-bluetooth2shell-security-advisory-is-not-real.html"
+      }
+    ]
+  },
+  {
     "id": "2026-11-26-ai-russell-brand-jail-video",
     "date": "2026-11-26",
     "kind": "AI video",
@@ -163,21 +179,5 @@
         "url": "https://hoax-alert.leadstories.com/2026/11/fact-check-fake-palantir-ad-shows-margaret-qualley-madelyn-cline-sabrina-carpenter.html"
       }
     ]
-  },
-  {
-    "id": "2026-11-16-nov-17-blackout-rumor",
-    "date": "2026-11-16",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "title": "A nationwide 90-day blackout starting Nov. 17",
-    "summary": "TikTok posts, one using an edited clip of the president, claimed a 90-day nationwide blackout would start Nov. 17. PolitiFact rated it false: the clip was doctored, and what is actually planned that day is a national Emergency Alert System test on TV and radio.",
-    "tell": "No agency announced a blackout, and urgent warnings with no named official source are a red flag.",
-    "sources": [
-      {
-        "name": "PolitiFact (Nov 16, 2026)",
-        "url": "https://politifact.com/factchecks/2026/nov/16/tiktok-posts/blackout-nov-17-trump-us-emergency/"
-      }
-    ],
-    "political": true
   }
 ]
