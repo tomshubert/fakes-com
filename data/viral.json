@@ -1,17 +1,17 @@
 [
   {
-    "id": "2026-11-25-bluetooth2shell-advisory",
-    "date": "2026-11-25",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "title": "A Bluetooth flaw that takes over any device",
+    "id": "2026-11-27-church-spin-class-video",
+    "date": "2026-11-27",
+    "kind": "Real video, false claim",
+    "verdict": "Misleading",
+    "title": "European church turned into a gym",
     "political": false,
-    "summary": "A web page posing as a security advisory claimed one tap on a Bluetooth pairing prompt lets an attacker fully control your device. Lead Stories found the flaw doesn't exist: the page's own footer calls it satire, and official vulnerability databases have no record of it.",
-    "tell": "Real security flaws show up in official lists like CISA's and in mainstream tech news; this one appeared nowhere else, on a site registered the day it was posted.",
+    "summary": "A video of a spinning class inside a church was shared on X as proof that Europe's churches are being turned into gyms. Lead Stories found it was a two-day charity ride in a Dutch church, held to raise money to restore the church's old organ.",
+    "tell": "Searching the church and the event shows a one-off fundraiser, and the church still holds services.",
     "sources": [
       {
-        "name": "Lead Stories (Nov 25, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-bluetooth2shell-security-advisory-is-not-real.html"
+        "name": "Lead Stories (Nov 27, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-video-does-not-show-church-in-europe-became-gym-spinning-fundraiser-to-restore-church-organ.html"
       }
     ]
   },
@@ -27,6 +27,22 @@
       {
         "name": "Lead Stories (Nov 26, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-video-of-russell-brand-assaulted-in-jail-is-fake.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-11-25-bluetooth2shell-advisory",
+    "date": "2026-11-25",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "title": "A Bluetooth flaw that takes over any device",
+    "political": false,
+    "summary": "A web page posing as a security advisory claimed one tap on a Bluetooth pairing prompt lets an attacker fully control your device. Lead Stories found the flaw doesn't exist: the page's own footer calls it satire, and official vulnerability databases have no record of it.",
+    "tell": "Real security flaws show up in official lists like CISA's and in mainstream tech news; this one appeared nowhere else, on a site registered the day it was posted.",
+    "sources": [
+      {
+        "name": "Lead Stories (Nov 25, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-bluetooth2shell-security-advisory-is-not-real.html"
       }
     ]
   },
@@ -162,21 +178,6 @@
       {
         "name": "Lead Stories (Nov 17, 2026)",
         "url": "https://hoax-alert.leadstories.com/2026/11/fact-check-fake-rockstar-games-letter-says-gtavi-release-date-pushed-back-2027.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-17-palantir-celebrity-ad",
-    "date": "2026-11-17",
-    "kind": "Edited photo",
-    "verdict": "Fake",
-    "title": "Sabrina Carpenter and co-stars in a Palantir ad",
-    "summary": "A post claimed a photo of Sabrina Carpenter, Margaret Qualley and Madelyn Cline was an ad for the tech company Palantir. Lead Stories found it was a behind-the-scenes still from a Carpenter music video, edited to add Palantir branding, and posted by an account that calls itself satire.",
-    "tell": "Check the posting account's bio: this one says all its posts are satire.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 17, 2026)",
-        "url": "https://hoax-alert.leadstories.com/2026/11/fact-check-fake-palantir-ad-shows-margaret-qualley-madelyn-cline-sabrina-carpenter.html"
       }
     ]
   }

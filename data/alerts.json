@@ -1,5 +1,41 @@
 [
   {
+    "id": "2026-11-29-fake-parking-ticket-calls-gettysburg",
+    "date": "2026-11-29",
+    "channels": [
+      "Phone call"
+    ],
+    "title": "Calls demanding payment for unpaid parking tickets",
+    "summary": "Police in Gettysburg, Pennsylvania, say people have been getting calls from someone claiming to work for the town's parking authority. The caller says there are unpaid parking tickets and pushes for payment right away.",
+    "what_to_do": "Don't give bank, card or gift card details to anyone who calls about a parking ticket. Hang up and call the parking office or your local police yourself to check.",
+    "sources": [
+      {
+        "name": "Gettysburg Times, reporting the Gettysburg (Pa.) Police Department warning (Nov 28, 2026)",
+        "url": "https://www.gettysburgtimes.com/news/local/gettysburg-police-warn-of-parking-scam/article_350ae015-105f-476c-8944-018c3134dcc0.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-11-29-fake-deputy-warrant-calls",
+    "date": "2026-11-29",
+    "channels": [
+      "Phone call"
+    ],
+    "title": "Calls from fake deputies about warrants or fines",
+    "summary": "Sheriff's offices in Jefferson County, Alabama, and Hardin County say callers are posing as deputies and claiming there is a warrant for your arrest or a fine to pay. Some calls show the sheriff's office's real number on caller ID and ask for gift cards or prepaid cards. Deputies don't call about warrants or take payments over the phone.",
+    "what_to_do": "Hang up, even if the caller ID looks official, and call the sheriff's office yourself at its published number. Report the call even if you didn't lose money.",
+    "sources": [
+      {
+        "name": "Trussville Tribune, reporting the Jefferson County (Ala.) Sheriff's Office warning (Nov 26, 2026)",
+        "url": "https://www.trussvilletribune.com/2026/11/26/jefferson-county-sheriffs-office-warns-of-holiday-scam-calls-from-fake-deputies/"
+      },
+      {
+        "name": "KBMT 12News via Yahoo News, reporting the Hardin County Sheriff's Office warning (Nov 27, 2026)",
+        "url": "https://www.yahoo.com/news/articles/hardin-county-sheriffs-office-warns-215348683.html"
+      }
+    ]
+  },
+  {
     "id": "2026-11-28-accidental-payment-app-secret-service",
     "date": "2026-11-28",
     "channels": [
@@ -39,12 +75,20 @@
       "Phone call"
     ],
     "title": "Calls offering early jail release for a fee",
-    "summary": "Police in Perry, Georgia, say scammers are calling families of people held at the county jail. The callers claim the jail is overcrowded and offer an early release on an ankle monitor if the family pays through Cash App, Chime or a similar service. The detention center does not make these calls or take payment this way.",
+    "summary": "Police in Perry, Georgia, say scammers are calling families of people held at the county jail. The callers claim the jail is overcrowded and offer an early release on an ankle monitor if the family pays through Cash App, Chime or a similar service. The detention center does not make these calls or take payment this way. Police and sheriff's offices in Georgia, Idaho and Washington have warned about calls like this.",
     "what_to_do": "Hang up and call the jail or the district attorney's office yourself, using a number you look up. Never send money through a payment app to someone who calls about a relative's release.",
     "sources": [
       {
         "name": "13WMAZ via Yahoo News, reporting the Perry (Ga.) Police Department warning (Nov 25, 2026)",
         "url": "https://www.yahoo.com/news/articles/perry-police-warn-scam-targeting-194825992.html"
+      },
+      {
+        "name": "KTVB via Yahoo News, reporting the Cassia County (Idaho) Sheriff's Office and Probation warning (Nov 24, 2026)",
+        "url": "https://www.yahoo.com/news/articles/cassia-county-sheriffs-office-warns-231921408.html"
+      },
+      {
+        "name": "Tri-City Herald via Yahoo News, reporting the Richland (Wash.) Police Department warning (Nov 22, 2026)",
+        "url": "https://www.yahoo.com/news/articles/tri-cities-police-warn-scammers-130000300.html"
       }
     ]
   },
