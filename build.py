@@ -6,6 +6,31 @@ Daily updates only need to edit data/alerts.json and re-run this script.
 """
 import html, json, re, datetime, pathlib, hashlib
 
+
+def fix_heading_order(page):
+    """Screen readers move through a page by heading level, so levels must never skip
+    (an h3 straight after the h1, for example). Inside <main>, a heading that jumps more
+    than one level is renumbered and keeps its look through an as-hN class."""
+    m = re.search(r"<main\b.*?</main>", page, re.S)
+    if not m:
+        return page
+    prev, stack, out, i = 1, [], [], 0
+    part = m.group(0)
+    for t in re.finditer(r"<(/?)h([1-6])\b([^>]*)>", part):
+        out.append(part[i:t.start()]); i = t.end()
+        if t.group(1):
+            out.append(f"</h{stack.pop() if stack else t.group(2)}>")
+            continue
+        lvl, rest = int(t.group(2)), t.group(3)
+        new = min(lvl, prev + 1)
+        prev = new
+        stack.append(new)
+        if new != lvl:
+            rest = rest.replace('class="', f'class="as-h{lvl} ', 1) if 'class="' in rest else f' class="as-h{lvl}"' + rest
+        out.append(f"<h{new}{rest}>")
+    out.append(part[i:])
+    return page[:m.start()] + "".join(out) + page[m.end():]
+
 ROOT = pathlib.Path(__file__).resolve().parent
 SITE = "https://fakes.com"
 PREVIEW = False  # True = search engines told not to index + preview banner. Set False at launch.
@@ -105,12 +130,12 @@ def layout(title, description, path, body, active=None, extra_head="", ld=None, 
 {body}
 </main>
 <footer class="site"><div class="wrap">
-  <div><h4>Fakes.com</h4><p>Plain-English warnings about scams, deepfakes and counterfeits, from IT consultant Tom Shubert. Every fact links to its source.</p></div>
-  <div><h4>Site</h4><ul>
+  <div><h2 class="fh">Fakes.com</h2><p>Plain-English warnings about scams, deepfakes and counterfeits, from IT consultant Tom Shubert. Every fact links to its source.</p></div>
+  <div><h2 class="fh">Site</h2><ul>
     <li><a href="/check">Check It</a></li><li><a href="/viral-fakes">Viral Fakes</a></li><li><a href="/verify/">Spot counterfeits: brand guides</a></li><li><a href="/alerts">Scam Alerts</a></li><li><a href="/guides/">Guides</a></li>
     <li><a href="/spot-the-fake">Practice game</a></li><li><a href="/protect">Protect yourself</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul></div>
-  <div><h4>Been scammed?</h4><p>Report it at <a href="https://reportfraud.ftc.gov/">ReportFraud.ftc.gov</a> and <a href="https://www.ic3.gov/">IC3.gov</a>. If you sent money, call your bank right away.</p>
-    <ul><li><a href="/standards">Sources &amp; corrections</a></li><li><a href="/terms">Terms of Use</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/disclosure">Advertising disclosure</a></li></ul></div>
+  <div><h2 class="fh">Been scammed?</h2><p>Report it at <a href="https://reportfraud.ftc.gov/">ReportFraud.ftc.gov</a> and <a href="https://www.ic3.gov/">IC3.gov</a>. If you sent money, call your bank right away.</p>
+    <ul><li><a href="/standards">Sources &amp; corrections</a></li><li><a href="/terms">Terms of Use</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/disclosure">Advertising disclosure</a></li><li><a href="/accessibility">Accessibility</a></li></ul></div>
   <div class="fine">© {year} Fakes.com · Fakes.com never sells or links to counterfeit goods.</div>
 </div></footer>
 {SHARE_JS}</body>
@@ -487,7 +512,7 @@ document.getElementById('signup').addEventListener('submit',function(ev){{
         extra_head=f'<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script><script src="{asset("/assets/check.js")}" defer></script>')
 
     # Simple pages
-    for name, active in [("about", "/about"), ("contact", None), ("standards", None), ("privacy", None), ("disclosure", None), ("terms", None), ("protect", None)]:
+    for name, active in [("about", "/about"), ("contact", None), ("standards", None), ("privacy", None), ("disclosure", None), ("terms", None), ("protect", None), ("accessibility", None)]:
         meta, content = load_partial(ROOT / f"content/pages/{name}.html")
         body = f"""<section class="page-head"><div class="wrap narrow"><div class="label">{e(meta['label'])}</div><h1>{e(meta['title'])}</h1>
   <p class="lede">{e(meta['description'])}</p></div></section>
@@ -502,9 +527,9 @@ document.getElementById('signup').addEventListener('submit',function(ev){{
     for rel, text in out.items():
         p = ROOT / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text)
+        p.write_text(fix_heading_order(text) if rel.endswith('.html') else text)
 
-    urls = ["/", "/check", "/alerts", "/viral-fakes", "/guides/", "/spot-the-fake", "/about", "/contact", "/standards", "/privacy", "/disclosure", "/terms", "/protect"] + [f"/guides/{s}" for s, _, _ in guides] + ["/verify/"] + [f"/verify/{s}" for s, _, _ in brands]
+    urls = ["/", "/check", "/alerts", "/viral-fakes", "/guides/", "/spot-the-fake", "/about", "/contact", "/standards", "/privacy", "/disclosure", "/terms", "/protect", "/accessibility"] + [f"/guides/{s}" for s, _, _ in guides] + ["/verify/"] + [f"/verify/{s}" for s, _, _ in brands]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{newest}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")

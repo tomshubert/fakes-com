@@ -9,6 +9,9 @@ Static site for fakes.com, owned by Tom Shubert (IT consultant). Published by Cl
 - `content/guides/*.html`, `content/pages/*.html`: article bodies with a front-matter comment.
 - The site is live: `PREVIEW = False` in build.py (no `noindex`, no preview banner). Leave it False; only Tom changes it.
 
+## Accessibility
+- The site aims for WCAG 2.1 AA; /accessibility (content/pages/accessibility.html) says so and gives hello@fakes.com for problems. Keep it true: colors come from the tokens in assets/site.css (no literal colors that work in one theme only), every form field has a label, images need alt text, and build.py renumbers skipped heading levels inside <main> (fix_heading_order). After design changes, scan the built pages with axe-core in light and dark mode.
+
 ## Daily alert update (the scheduled task)
 1. Search for scam warnings published in the last 3 days by U.S. government agencies (FTC, FBI/IC3, state attorneys general, CISA, IRS, SSA, USPS) and police departments.
    - Opening pages: scheduled runs can only open links that came from a web search result (or a page already opened). A link typed from memory or from this file is held for approval nobody is there to give. So find every page through a search first, then open the result link.
