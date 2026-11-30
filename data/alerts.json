@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-11-30-fake-sheriff-emails-yolo",
+    "date": "2026-11-30",
+    "channels": [
+      "Email"
+    ],
+    "title": "Fake emails that look like they're from the sheriff",
+    "summary": "The Yolo County (Calif.) Sheriff's Office says emails made to look like they come from the sheriff are going around. Some are dressed up as event invitations and others come with large file attachments. The office says the sheriff does not send unsolicited emails asking people to open or download files.",
+    "what_to_do": "Don't open attachments or click links in an unexpected email that claims to be from the sheriff; just delete it.",
+    "sources": [
+      {
+        "name": "Sacramento Bee via Yahoo News, reporting the Yolo County (Calif.) Sheriff's Office warning (Nov 28, 2026)",
+        "url": "https://www.yahoo.com/news/articles/watch-scam-emails-supposedly-sent-192616696.html"
+      }
+    ]
+  },
+  {
     "id": "2026-11-29-fake-parking-ticket-calls-gettysburg",
     "date": "2026-11-29",
     "channels": [
@@ -22,7 +38,7 @@
       "Phone call"
     ],
     "title": "Calls from fake deputies about warrants or fines",
-    "summary": "Sheriff's offices in Jefferson County, Alabama, and Hardin County say callers are posing as deputies and claiming there is a warrant for your arrest or a fine to pay. Some calls show the sheriff's office's real number on caller ID and ask for gift cards or prepaid cards. Deputies don't call about warrants or take payments over the phone.",
+    "summary": "Sheriff's offices in Jefferson County (Ala.), Hardin County and Clinton County (Mo.), along with Unified Police in Utah, say callers are posing as officers and claiming you have an arrest warrant, missed jury duty or a fine to pay. Some calls show the sheriff's office's real number on caller ID and ask for gift cards, prepaid cards or cryptocurrency. Officers don't call to collect on warrants or take payments over the phone.",
     "what_to_do": "Hang up, even if the caller ID looks official, and call the sheriff's office yourself at its published number. Report the call even if you didn't lose money.",
     "sources": [
       {
@@ -32,6 +48,14 @@
       {
         "name": "KBMT 12News via Yahoo News, reporting the Hardin County Sheriff's Office warning (Nov 27, 2026)",
         "url": "https://www.yahoo.com/news/articles/hardin-county-sheriffs-office-warns-215348683.html"
+      },
+      {
+        "name": "Northwest MO Info, reporting the Clinton County (Mo.) Sheriff's Office warning (Nov 26, 2026)",
+        "url": "https://www.northwestmoinfo.com/local-news/clinton-county-sheriffs-office-warns-of-latest-scam/"
+      },
+      {
+        "name": "KSL, reporting Unified Police (Utah) holiday scam warnings (Nov 29, 2026)",
+        "url": "https://www.ksl.com/article/51648125/holiday-reminder-dont-fall-victim-to-scams"
       }
     ]
   },
@@ -182,7 +206,7 @@
       "Text"
     ],
     "title": "Fake DMV texts about unpaid traffic tickets",
-    "summary": "The Better Business Bureau and Appleton (Wis.) police say more people are getting fake DMV texts claiming they owe money for a traffic ticket. The messages threaten a suspended license or arrest unless you pay right away, often in cryptocurrency or gift cards. Police say government agencies never ask to be paid that way. Police in Plum, Pennsylvania, say residents are getting similar texts about a citation and fine that threaten late fees and a suspended license.",
+    "summary": "Police in Appleton (Wis.) and Plum (Pa.), the Red River Parish (La.) Sheriff's Office and the Better Business Bureau have warned about fake texts claiming you owe money for a traffic ticket or citation. The messages threaten late fees, a suspended license or arrest unless you pay right away, sometimes in cryptocurrency or gift cards. Police say government agencies never ask to be paid that way.",
     "what_to_do": "Don't reply or tap the link; if you think you might owe something, check with the agency through its official website or a phone number you look up yourself.",
     "sources": [
       {
@@ -192,6 +216,10 @@
       {
         "name": "WPXI, reporting the Plum (Pa.) Police Department warning (Nov 24, 2026)",
         "url": "https://www.wpxi.com/news/local/plum-police-warn-residents-ongoing-text-scam/2ETFCHYBD5BSTKWGVVZ4TSVK3I/"
+      },
+      {
+        "name": "Red River Parish Journal, reporting the Red River Parish (La.) Sheriff's Office warning (Nov 30, 2026)",
+        "url": "https://redriverparishjournal.com/2026/11/30/red-river-parish-sheriffs-office-warns-of-fake-traffic-citation-scam/"
       }
     ]
   },
