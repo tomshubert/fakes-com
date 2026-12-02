@@ -1,5 +1,38 @@
 [
   {
+    "id": "2026-12-02-fake-vc-investors-startups-fbi",
+    "date": "2026-12-02",
+    "channels": [
+      "Email",
+      "In person"
+    ],
+    "title": "Fake European investors targeting U.S. startups",
+    "summary": "The FBI warns that criminals posing as European venture capitalists are emailing U.S. tech startups with offers to invest, sometimes negotiating for months and signing contracts. They then ask founders to meet in a European city and to prove they hold cryptocurrency worth at least 10% of the deal. Founders are told to hand over private keys, send crypto to a wallet the scammers control, or connect a wallet to a malicious site, and the money is stolen.",
+    "what_to_do": "Check any investor's identity through independent sources before sharing financial details, and treat requests to prove or prepay funds in cryptocurrency as a red flag. If you've been targeted, report it to the FBI's Internet Crime Complaint Center.",
+    "sources": [
+      {
+        "name": "FBI IC3 Public Service Announcement I-120126-PSA: Investment fraud involving cryptocurrency and travel to Europe (Dec 1, 2026)",
+        "url": "https://www.ic3.gov/PSA/2026/PSA261201"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-02-fake-pch-prize-letter-gage-county",
+    "date": "2026-12-02",
+    "channels": [
+      "Letter"
+    ],
+    "title": "Prize letters with a check for \"fees\"",
+    "summary": "The Gage County Sheriff's Office in Nebraska says a resident got a letter claiming to be from Publishers Clearing House with a check meant to cover insurance and attorney fees on a huge prize. The letter told him to keep the prize secret. He didn't cash the check and lost nothing.",
+    "what_to_do": "Don't cash a check that comes with a surprise prize, and treat any demand for secrecy as a warning sign. Talk to your bank, a family member or local police before acting on it.",
+    "sources": [
+      {
+        "name": "WOWT, reporting the Gage County (Neb.) Sheriff's Office warning (Nov 30, 2026)",
+        "url": "https://www.wowt.com/2026/12/01/gage-county-sheriffs-office-warns-residents-fake-publishers-clearing-house-scam/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-01-giving-tuesday-charity-scams-nc-ag",
     "date": "2026-12-01",
     "channels": [
@@ -113,6 +146,18 @@
       {
         "name": "WSPA 7NEWS via Yahoo News, reporting the Laurens County (S.C.) Sheriff's Office warning (Nov 30, 2026)",
         "url": "https://www.yahoo.com/news/articles/phone-scam-warning-laurens-county-232836077.html"
+      },
+      {
+        "name": "NEA Report, reporting the Batesville (Ark.) Police Department warning (Dec 1, 2026)",
+        "url": "https://neareport.com/2026/12/01/batesville-police-warn-of-fake-warrant-calls-as-holiday-scams-increase/"
+      },
+      {
+        "name": "StateCollege.com, reporting the Centre County (Pa.) Sheriff's Office warning (Dec 1, 2026)",
+        "url": "https://www.statecollege.com/articles/local-news/police-crime/centre-county-sheriffs-office-warns-of-jury-duty-phone-scam/"
+      },
+      {
+        "name": "KOSA First Alert 7, reporting the Ector County (Texas) Sheriff's Office warning (Dec 1, 2026)",
+        "url": "https://www.firstalert7.com/2026/12/01/ector-county-sheriffs-office-warns-residents-about-scam-calls/"
       }
     ]
   },

@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-01-san-francisco-flood-ai-video",
+    "date": "2026-12-01",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "title": "Floodwater pouring through downtown San Francisco",
+    "political": false,
+    "summary": "A video shared on TikTok and X claimed to show major flooding on a downtown San Francisco street near the Transamerica Pyramid. Lead Stories found it was AI-made, with an AI detector rating it almost certainly generated and no news reports of any such flood.",
+    "tell": "The business and street signs are blurry, with no readable letters.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 1, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-showing-downtown-san-francisco-flooding-ai-generated.html"
+      }
+    ]
+  },
+  {
     "id": "2026-11-27-church-spin-class-video",
     "date": "2026-11-27",
     "kind": "Real video, false claim",
@@ -163,21 +179,6 @@
       {
         "name": "Lead Stories (Nov 18, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-viral-image-is-not-real-hsi-memo-about-apple-devices-and-ios27-update.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-17-gta-vi-delay-letter",
-    "date": "2026-11-17",
-    "kind": "Fake letter",
-    "verdict": "Fake",
-    "title": "Rockstar letter delaying GTA VI to 2027",
-    "summary": "An Instagram post shared what looked like a Rockstar Games letter saying Grand Theft Auto VI was pushed back a full year to November 2027. Lead Stories found no such announcement from Rockstar or any major news outlet, and the post itself was tagged as ragebait.",
-    "tell": "A delay this big would be on the company's own news page and everywhere in the news, not just one social post.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 17, 2026)",
-        "url": "https://hoax-alert.leadstories.com/2026/11/fact-check-fake-rockstar-games-letter-says-gtavi-release-date-pushed-back-2027.html"
       }
     ]
   }
