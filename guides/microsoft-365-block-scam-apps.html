@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Is Your Office&#x27;s Microsoft 365 Set Up to Block Scam Apps? A Checklist for Owners | Fakes.com</title>
+<meta name="description" content="Three Microsoft 365 settings stop staff from handing scam apps access to company email and files. Plain steps for owners and whoever runs IT.">
+
+<link rel="canonical" href="https://fakes.com/guides/microsoft-365-block-scam-apps">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fakes.com">
+<meta property="og:title" content="Is Your Office&#x27;s Microsoft 365 Set Up to Block Scam Apps? A Checklist for Owners">
+<meta property="og:description" content="Three Microsoft 365 settings stop staff from handing scam apps access to company email and files. Plain steps for owners and whoever runs IT.">
+<meta property="og:url" content="https://fakes.com/guides/microsoft-365-block-scam-apps">
+<meta property="og:image" content="https://fakes.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12365e">
+<meta name="impact-site-verification" value="5423e863-4094-4cee-9202-3158ca978768">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=bf04af596e">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Is Your Office's Microsoft 365 Set Up to Block Scam Apps? A Checklist for Owners", "description": "Three Microsoft 365 settings stop staff from handing scam apps access to company email and files. Plain steps for owners and whoever runs IT.", "author": {"@type": "Person", "name": "Tom Shubert", "url": "https://fakes.com/about"}, "publisher": {"@type": "Organization", "name": "Fakes.com", "url": "https://fakes.com/", "logo": {"@type": "ImageObject", "url": "https://fakes.com/apple-touch-icon.png"}}, "mainEntityOfPage": "https://fakes.com/guides/microsoft-365-block-scam-apps", "image": "https://fakes.com/og-image.png", "dateModified": "2026-12-03", "datePublished": "2026-12-03"}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="/" aria-label="Fakes.com home"><svg class="logo-mark" width="40" height="46" viewBox="0 0 104 120" aria-hidden="true"><path d="M52 4 L98 20 V56 C98 86 78 106 52 116 C26 106 6 86 6 56 V20 Z" fill="var(--logo-shield)"/><circle cx="43" cy="48" r="25" fill="var(--logo-shield)" stroke="var(--logo-glass)" stroke-width="8"/><circle cx="43" cy="48" r="8" fill="var(--fake)"/><line x1="61" y1="67" x2="77" y2="85" stroke="var(--logo-glass)" stroke-width="9" stroke-linecap="round"/></svg><span class="logo-words"><span class="logo-name">FAKES<span>.</span>COM</span><span class="logo-tag">Look closer. Stay safe.</span></span></a>
+  <nav class="main" aria-label="Main"><a href="/check">Check It</a><a href="/alerts">Scam Alerts</a><a href="/viral-fakes">Viral Fakes</a><a href="/guides/" aria-current="page">Guides</a><a href="/verify/">Spot Counterfeits</a><a href="/about">About</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap narrow"><div class="label">Business Scams</div>
+  <h1>Is Your Office&#x27;s Microsoft 365 Set Up to Block Scam Apps? A Checklist for Owners</h1><p class="lede">Three Microsoft 365 settings stop staff from handing scam apps access to company email and files. Plain steps for owners and whoever runs IT.</p>
+  <div class="byline">By <b>Tom Shubert</b> · Updated Dec 3, 2026</div></div></section>
+<article class="wrap narrow article"><p>Most offices never touch one Microsoft 365 setting, and that's the one scammers count on. Out of the box, anyone on your staff can click <b>Accept</b> on an app's permission request and give it access to their own work account, without asking anyone. Criminals use that to get into mailboxes through a genuine Microsoft page. We explain how that trick works in our <a href="/guides/consent-phishing">consent phishing guide</a>.</p>
+<p>This guide is for owners, office managers and whoever handles IT. It covers three changes: limit what staff can approve, give them a safe way to ask, and check what's already been approved. The steps follow Microsoft's own documentation on Microsoft Learn.</p>
+
+<div class="callout warn">
+  <h2 class="as-h3">Before you start</h2>
+  <p>You'll work in the Microsoft Entra admin center (entra.microsoft.com). Entra is Microsoft's name for the system that controls who and what can sign in to your Microsoft 365 accounts. Changing the consent settings needs a Global Administrator account. If someone outside the office manages this for you, send them this page.</p>
+</div>
+
+<h2>Why the default is a problem</h2>
+<p>Microsoft says that by default, all users can consent to apps for any permission that doesn't need an administrator's approval. "Consent" just means clicking Accept on that permission box. Anyone can register an app with any name, so a scam app can look like a document viewer or a familiar tool.</p>
+
+<h2>Step 1: Limit what staff can approve</h2>
+<ol>
+  <li>Sign in to the Microsoft Entra admin center as a Global Administrator.</li>
+  <li>Go to <b>Enterprise apps</b>, then <b>Consent and permissions</b>, then <b>User consent settings</b>.</li>
+  <li>Under <b>User consent for applications</b>, choose one of these:
+    <ul>
+      <li><b>Allow user consent for apps from verified publishers, for selected permissions.</b> Staff can approve only apps from publishers Microsoft has verified (or apps your own organization registered), and only for permissions you've marked as low impact. Microsoft recommends allowing user consent only for verified publishers.</li>
+      <li><b>The option that turns user consent off.</b> Staff can't approve any app on their own. Every request goes to an admin. This is the tightest choice.</li>
+    </ul>
+  </li>
+  <li>Select <b>Save</b>.</li>
+</ol>
+<p><b>What "low impact" means:</b> you decide. In the same area, <b>Permission classifications</b> lets you mark permissions as Low. Microsoft points to four basic sign-in permissions (openid, profile, email and offline_access) that let an app read a person's basic profile details. Only permissions that don't already need admin approval can be classified this way.</p>
+<p>One catch: Microsoft says changing this setting only affects future approvals. Apps people already approved keep their access. That's why Step 3 matters.</p>
+
+<h2>Step 2: Give staff a safe way to ask</h2>
+<p>If people are blocked with no way to ask, they look for workarounds. The <b>admin consent workflow</b> lets them send a request to someone you choose instead.</p>
+<ol>
+  <li>As a Global Administrator, go to <b>Enterprise apps</b>, then <b>Consent and permissions</b>, then <b>Admin consent settings</b>.</li>
+  <li>Set <b>Users can request admin consent to apps they are unable to consent to</b> to <b>Yes</b>.</li>
+  <li>Under <b>Who can review admin consent requests</b>, pick the people who will review requests.</li>
+  <li>Turn on email notifications and expiration reminders, and choose how many days a request stays open.</li>
+  <li>Select <b>Save</b>. Microsoft says it can take up to an hour to start working.</li>
+</ol>
+<p>Reviewers find requests under <b>Enterprise apps</b>, then <b>Admin consent requests</b> (in the Activity section), on the <b>My Pending</b> tab. For each one they can see the permissions, the app details and who asked and why. They can:</p>
+<ul>
+  <li><b>Approve</b> it, which lets everyone in the organization use the app unless you limit who's assigned to it.</li>
+  <li><b>Deny</b> it with a reason. People can ask again later.</li>
+  <li><b>Block</b> it with a reason. The app is added in a disabled state and nobody can request it again.</li>
+</ul>
+<p>If you didn't go looking for the app and nobody can say what it's for, block it.</p>
+
+<h2>Step 3: Check what's already been approved</h2>
+<ol>
+  <li>Sign in as at least a Cloud Application Administrator and go to <b>Enterprise apps</b>, then <b>All applications</b>.</li>
+  <li>Look for apps nobody recognizes. Select one, then <b>Permissions</b>.</li>
+  <li>The <b>Admin consent</b> tab shows access granted for the whole organization. The <b>User consent</b> tab shows access individual staff approved.</li>
+  <li>Select a permission to see what it allows. Pay close attention to anything that can read or send mail or open files.</li>
+</ol>
+<p>To remove access granted for the organization, select the <b>...</b> next to the permission, then <b>Revoke permission</b>. Microsoft says permissions on the User consent tab can't be removed in the portal; that takes PowerShell or Microsoft Graph, so ask your IT provider. Microsoft also warns that revoking doesn't stop people from approving the app again. Step 1 is what prevents that.</p>
+<p>To see who approved an app and when, go to <b>Enterprise apps</b>, then <b>Audit logs</b> under Activity, and look for <b>Consent to application</b> entries.</p>
+
+<div class="callout ok">
+  <h3>Tom's advice</h3>
+  <p>For a small office, I'd turn user consent off or allow verified publishers only, turn on the request workflow, and put a reminder on the calendar to look at All applications every few months. It's an hour of work once, then a few minutes now and then.</p>
+</div>
+
+<p>Got an email asking you to approve an app or open a link? Paste it into the <a href="/check">Is it fake? checker</a> first.</p>
+
+<div class="sources">
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent">Microsoft Learn: Configure how users consent to applications</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-permission-classifications">Microsoft Learn: Configure permission classifications</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-admin-consent-workflow">Microsoft Learn: Configure the admin consent workflow</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/review-admin-consent-requests">Microsoft Learn: Review and take action on admin consent requests</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-application-permissions">Microsoft Learn: Review permissions granted to enterprise applications</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/app-perms-audit-logs">Microsoft Learn: View activity logs of application permissions</a></li>
+  </ul>
+</div><div class="callout protect-box"><h3>Want more protection?</h3><p>A few free steps stop most scams and identity theft: freezing your credit, two-step sign-in and a password manager. <a href="/protect">See the free steps and our picks →</a></p></div><div class="share" data-url="https://fakes.com/guides/microsoft-365-block-scam-apps" data-title="Is Your Office&#x27;s Microsoft 365 Set Up to Block Scam Apps? A Checklist for Owners"><span class="share-label">Share this guide:</span><a href="sms:?&amp;body=Is%20Your%20Office%27s%20Microsoft%20365%20Set%20Up%20to%20Block%20Scam%20Apps%3F%20A%20Checklist%20for%20Owners%20https%3A//fakes.com/guides/microsoft-365-block-scam-apps">Text</a><a href="mailto:?subject=Is%20Your%20Office%27s%20Microsoft%20365%20Set%20Up%20to%20Block%20Scam%20Apps%3F%20A%20Checklist%20for%20Owners&amp;body=Thought%20you%20should%20see%20this%3A%20https%3A//fakes.com/guides/microsoft-365-block-scam-apps">Email</a><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffakes.com%2Fguides%2Fmicrosoft-365-block-scam-apps" target="_blank" rel="noopener">Facebook</a><button type="button" class="share-copy">Copy link</button></div></article>
+</main>
+<footer class="site"><div class="wrap">
+  <div><h2 class="fh">Fakes.com</h2><p>Plain-English warnings about scams, deepfakes and counterfeits, from IT consultant Tom Shubert. Every fact links to its source.</p></div>
+  <div><h2 class="fh">Site</h2><ul>
+    <li><a href="/check">Check It</a></li><li><a href="/viral-fakes">Viral Fakes</a></li><li><a href="/verify/">Spot counterfeits: brand guides</a></li><li><a href="/alerts">Scam Alerts</a></li><li><a href="/guides/">Guides</a></li>
+    <li><a href="/spot-the-fake">Practice game</a></li><li><a href="/protect">Protect yourself</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul></div>
+  <div><h2 class="fh">Been scammed?</h2><p>Report it at <a href="https://reportfraud.ftc.gov/">ReportFraud.ftc.gov</a> and <a href="https://www.ic3.gov/">IC3.gov</a>. If you sent money, call your bank right away.</p>
+    <ul><li><a href="/standards">Sources &amp; corrections</a></li><li><a href="/terms">Terms of Use</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/disclosure">Advertising disclosure</a></li><li><a href="/accessibility">Accessibility</a></li></ul></div>
+  <div class="fine">© 2026 Fakes.com · Fakes.com never sells or links to counterfeit goods.</div>
+</div></footer>
+<script>document.addEventListener('click',function(ev){var b=ev.target.closest('.share-copy');if(!b)return;var u=b.parentNode.getAttribute('data-url');
+function done(){b.textContent='Link copied';setTimeout(function(){b.textContent='Copy link'},2000)}
+if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){navigator.share({title:b.parentNode.getAttribute('data-title'),url:u}).catch(function(){});return}
+if(navigator.clipboard){navigator.clipboard.writeText(u).then(done,function(){prompt('Copy this link:',u)})}else{prompt('Copy this link:',u)}});</script></body>
+</html>
