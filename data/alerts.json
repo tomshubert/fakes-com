@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-03-ai-voice-loved-one-bail-st-louis-county",
+    "date": "2026-12-03",
+    "channels": [
+      "Phone"
+    ],
+    "title": "A loved one's AI-copied voice asking for bail money",
+    "summary": "The St. Louis County (Minn.) Sheriff's Office says scammers are using AI to imitate the voice of a family member. In one case, a fake version of a victim's son said he had been in a crash and needed money for a bail bondsman.",
+    "what_to_do": "Stop and check by contacting your loved one directly, and don't send cash, wire transfers or gift cards. If you've already paid, call your bank and your local police.",
+    "sources": [
+      {
+        "name": "Northern News Now, reporting the St. Louis County (Minn.) Sheriff's Office warning (Dec 2, 2026)",
+        "url": "https://www.northernnewsnow.com/2026/12/02/st-louis-county-sheriffs-office-warns-ai-voice-scams-impersonating-loved-ones/"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-03-remote-access-tech-support-ga-ag",
+    "date": "2026-12-03",
+    "channels": [
+      "Phone"
+    ],
+    "title": "\"Tech support\" callers who want into your device",
+    "summary": "Georgia's attorney general warns that holiday scammers claim something is wrong with your computer or phone and ask for remote access. Once they're in, they can take personal information, get into financial accounts or install harmful software.",
+    "what_to_do": "Only allow remote access when you contacted a trusted company yourself, and don't download software because a caller told you to. Hang up on anyone who pressures you or asks for passwords or verification codes.",
+    "sources": [
+      {
+        "name": "Georgia Attorney General Chris Carr: Shoppers should stay alert for holiday scams, via EIN Presswire (Dec 2, 2026)",
+        "url": "https://www.einpresswire.com/article/960301471/carr-shoppers-should-stay-alert-for-holiday-scams"
+      }
+    ]
+  },
+  {
     "id": "2026-12-02-fake-vc-investors-startups-fbi",
     "date": "2026-12-02",
     "channels": [
@@ -158,6 +190,10 @@
       {
         "name": "KOSA First Alert 7, reporting the Ector County (Texas) Sheriff's Office warning (Dec 1, 2026)",
         "url": "https://www.firstalert7.com/2026/12/01/ector-county-sheriffs-office-warns-residents-about-scam-calls/"
+      },
+      {
+        "name": "11Alive via Yahoo News, reporting the DeKalb County (Ga.) Sheriff's Office warning (Dec 2, 2026)",
+        "url": "https://www.yahoo.com/news/articles/dekalb-county-sheriff-warns-residents-214601399.html"
       }
     ]
   },
@@ -215,6 +251,10 @@
       {
         "name": "Tri-City Herald via Yahoo News, reporting the Richland (Wash.) Police Department warning (Nov 22, 2026)",
         "url": "https://www.yahoo.com/news/articles/tri-cities-police-warn-scammers-130000300.html"
+      },
+      {
+        "name": "WMBF News, reporting the Horry County (S.C.) Sheriff's Office warning (Dec 2, 2026)",
+        "url": "https://www.wmbfnews.com/2026/12/02/horry-county-sheriffs-office-warns-scam-calls/"
       }
     ]
   },

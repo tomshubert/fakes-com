@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-02-southern-california-flood-old-videos",
+    "date": "2026-12-02",
+    "kind": "Old video, new claim",
+    "verdict": "Misleading",
+    "title": "Viral videos of the Southern California floods",
+    "political": false,
+    "summary": "After real flooding hit Southern California on Dec. 1, posts shared clips said to show the storm, including cars swept down a street in Los Angeles. PolitiFact found the clips came from other places and times, such as a 2023 cyclone in India, Hurricane Milton in Florida and high tides in Oregon.",
+    "tell": "A reverse image search turns up the same footage posted earlier with different places and dates.",
+    "sources": [
+      {
+        "name": "PolitiFact (Dec 2, 2026)",
+        "url": "https://politifact.com/factchecks/2026/dec/02/social-media/southern-california-floods-storm-videos/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-01-san-francisco-flood-ai-video",
     "date": "2026-12-01",
     "kind": "AI video",
@@ -164,21 +180,6 @@
       {
         "name": "Lead Stories (Nov 19, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-2026-video-based-on-2024-indonesian-incident-where-woman-stepped-fron-treadmill-and-fatally-fell-from-gym-window.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-18-fake-hsi-memo-ios27",
-    "date": "2026-11-18",
-    "kind": "AI image",
-    "verdict": "Fake",
-    "title": "Government memo warning about an iPhone update",
-    "summary": "An image shared online claimed to be a Homeland Security Investigations memo saying an iOS 27 update secretly listens to nearby conversations and sends them to Apple for ads. Lead Stories found the memo was not real, and several AI detectors flagged the image as AI-made.",
-    "tell": "A scary official-looking memo that only shows up as a screenshot, with no agency or Apple announcement behind it, deserves doubt.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 18, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-viral-image-is-not-real-hsi-memo-about-apple-devices-and-ios27-update.html"
       }
     ]
   }
