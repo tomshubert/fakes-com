@@ -32,6 +32,38 @@
     ]
   },
   {
+    "id": "2026-12-01-montpellier-christmas-market-closure",
+    "date": "2026-12-01",
+    "kind": "Real video, false claim",
+    "verdict": "Misleading",
+    "title": "Montpellier Christmas market closed by anti-Christmas protests",
+    "political": false,
+    "summary": "A video was shared on X as proof that a Christmas market in Montpellier, France, shut for good because locals protested against Christmas. Lead Stories found the market closed for only a few hours during a Nov. 28 protest about the cost of living and school funding, then reopened.",
+    "tell": "A regional French newspaper posted the same video a day earlier and described a short closure during an unrelated protest.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 1, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-montpellier-christmas-market-did-not-permanently-close-due-to-residents-protesting-against-the-celebration-of-christmas.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-01-tate-brothers-jumpsuit-court-image",
+    "date": "2026-12-01",
+    "kind": "AI photo",
+    "verdict": "Fake",
+    "title": "Tate brothers leaving a Miami court in jail jumpsuits",
+    "political": false,
+    "summary": "An image on X claimed to show Andrew and Tristan Tate leaving a federal court in Miami in beige jumpsuits and handcuffs. Lead Stories found it carries a Google AI watermark, and photos aren't allowed in that courthouse, so news outlets used older pictures.",
+    "tell": "No real photo of the hearing should exist, because cameras are banned in that federal courthouse.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 1, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-image-shows-andrew-and-tristan-tate-leaving-us-district-court-in-miami-in-beige-jumpsuits-handcuffs.html"
+      }
+    ]
+  },
+  {
     "id": "2026-11-27-church-spin-class-video",
     "date": "2026-11-27",
     "kind": "Real video, false claim",
@@ -150,36 +182,6 @@
       {
         "name": "Lead Stories (Nov 23, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-video-showing-giant-sea-worm-attacking-cruise-ship-ai-generated.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-20-ai-cranston-gta-photos",
-    "date": "2026-11-20",
-    "kind": "AI photo",
-    "verdict": "Fake",
-    "title": "Malcolm in the Middle stars buying GTA in 2013 and 2026",
-    "summary": "Two photos shared on X claimed to show actors Bryan Cranston and Erik Per Sullivan buying Grand Theft Auto in 2013 and again buying GTA VI in 2026. Lead Stories found both pictures were made with AI, and detection tools found Google's AI watermark in them.",
-    "tell": "Check the ages: Sullivan was born in 1991, yet the 2013 picture shows a child and the 2026 one shows a teenager.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 20, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-images-of-bryan-cranston-with-erik-per-sullivan-buying-gta-in-2013-vs-gtavi-2026.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-19-ai-treadmill-gym-window",
-    "date": "2026-11-19",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "title": "Woman on a treadmill falling out a gym window",
-    "summary": "A TikTok video presented as new showed a woman on a malfunctioning treadmill falling out of a gym window, with the gym ordered to pay a large fine. Lead Stories found it was made with AI from one frame of security footage of a real 2024 accident in Indonesia, and the details in the narration don't match the real case.",
-    "tell": "Look at the background: some people in the clip are frozen like equipment, and a treadmill shakes while nothing above it moves.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 19, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-2026-video-based-on-2024-indonesian-incident-where-woman-stepped-fron-treadmill-and-fatally-fell-from-gym-window.html"
       }
     ]
   }

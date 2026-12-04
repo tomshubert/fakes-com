@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-04-fake-investment-websites-sc-ag",
+    "date": "2026-12-04",
+    "channels": [
+      "Website",
+      "Search results"
+    ],
+    "title": "Fake investment websites that rank high in search",
+    "summary": "South Carolina's attorney general says scammers build short-lived investment websites and use search keywords so they show up near the top of results without browser warnings. Working with regulators in other states, the office says more than 1,300 of these fake sites have been taken down.",
+    "what_to_do": "Before sending money, check that both the firm and the person are registered with your state securities regulator. Be wary of new sites promising guaranteed or high returns with little risk, and don't treat a top search spot as proof a site is real.",
+    "sources": [
+      {
+        "name": "South Carolina Attorney General Alan Wilson: Securities Division disrupts fraudulent investment websites, via EIN Presswire (Dec 3, 2026)",
+        "url": "https://www.einpresswire.com/article/960576337/attorney-general-alan-wilson-announces-the-securities-division-of-the-ag-s-office-disrupts-fraudulent-investment-websites"
+      }
+    ]
+  },
+  {
     "id": "2026-12-03-ai-voice-loved-one-bail-st-louis-county",
     "date": "2026-12-03",
     "channels": [
@@ -100,7 +117,7 @@
       "Phone call"
     ],
     "title": "Scam calls that use real officers' names",
-    "summary": "Police in Strongsville (Ohio) and Blairstown Township (N.J.) say callers are posing as officers or other officials, sometimes using the names of real officers, and urging people to call back about an urgent matter. Blairstown police say the department's real number may even show on caller ID. Strongsville's police chief says officer names are easy to find online and voices could be copied with AI.",
+    "summary": "Police in Strongsville (Ohio) and Blairstown Township (N.J.), and the Medina County (Ohio) Sheriff's Office, say callers are posing as officers or other officials, sometimes using the names of real officers, and urging people to call back about an urgent matter. Blairstown police say the department's real number may even show on caller ID. Strongsville's police chief says officer names are easy to find online and voices could be copied with AI. Medina County says its callers claim a missed jury duty date or a warrant and demand payment right away.",
     "what_to_do": "Hang up and don't call back the number the caller gives you; call the department's published number and ask for the officer by name. Never share your Social Security number, passwords or payment over the phone.",
     "sources": [
       {
@@ -114,6 +131,10 @@
       {
         "name": "Newport Dispatch, reporting the Blairstown Township (N.J.) Police Department warning (Nov 30, 2026)",
         "url": "https://www.newportdispatch.com/2026/11/30/police-warn-of-impostor-scam-in-blairstown/"
+      },
+      {
+        "name": "Cleveland 19, reporting the Medina County (Ohio) Sheriff's Office warning (Dec 3, 2026)",
+        "url": "https://www.cleveland19.com/2026/12/03/medina-county-sheriffs-office-warns-scam-calls-using-staff-members-names/"
       }
     ]
   },
