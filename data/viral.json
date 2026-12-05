@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-04-lil-wayne-miami-collapse-ai-video",
+    "date": "2026-12-04",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Lil Wayne collapsing in a Miami restaurant",
+    "summary": "A video shared on X was said to show rapper Lil Wayne collapsed in a Miami restaurant. Lead Stories found no news reports of any such incident, and the rapper's representatives told reporters the clip was made with AI.",
+    "tell": "A chair grows armrests as it turns and a hand passes through the cushion, while people nearby don't react.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 4, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-rapper-lil-wayne-collapse-in-miami-restaurant-ai-generated.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-03-buffett-children-inheritance-statement",
+    "date": "2026-12-03",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Buffett's children refusing to give away their inheritance",
+    "summary": "After Warren Buffett's death, posts claimed his children announced they would not give away their inheritance. Lead Stories found no such statement from the family or Berkshire Hathaway, whose own release says his shares go to four foundations.",
+    "tell": "A \"breaking\" quote that no established news outlet or company statement reports is a red flag.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 3, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-no-evidence-warren-buffetts-children-issued-statement-saying-we-will-not-give-away-our-inheritance.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-02-southern-california-flood-old-videos",
     "date": "2026-12-02",
     "kind": "Old video, new claim",
@@ -152,36 +184,6 @@
       {
         "name": "Lead Stories (Nov 24, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-map-does-not-show-projected-lead-fallout-from-iowa-army-ammunition-plant-explosion-snowfall-accumulation-prediction.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-23-ai-gordons-bay-waves",
-    "date": "2026-11-23",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "title": "Huge waves flooding Gordon's Bay, South Africa",
-    "summary": "A video shared on Threads claimed to show powerful waves surging over the beachfront at Gordon's Bay, South Africa. Lead Stories found it was made with AI, and an earlier TikTok copy carried an AI-generated label.",
-    "tell": "Look closely: cars sit on top of houses, no people are around, and the flooded buildings show no damage.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 23, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-video-shows-gordons-bay-being-flooded-by-powerful-waves-ai.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-23-ai-sea-worm-cruise-ship",
-    "date": "2026-11-23",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "title": "Giant sea worm rising behind a cruise ship",
-    "summary": "A video on X claimed to show an enormous worm-like creature rising from the ocean behind a cruise ship. Lead Stories found AI detection tools rated it very likely AI-made, and no news outlet reported any such sighting.",
-    "tell": "The creature looks like the sandworm from the movie Dune, and a news search turns up no reports of it.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 23, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-video-showing-giant-sea-worm-attacking-cruise-ship-ai-generated.html"
       }
     ]
   }

@@ -1,5 +1,39 @@
 [
   {
+    "id": "2026-12-05-fake-officials-cash-courier-indiana",
+    "date": "2026-12-05",
+    "channels": [
+      "Phone",
+      "Text",
+      "Email"
+    ],
+    "title": "Fake officials who send a courier for your cash",
+    "summary": "Indiana State Police say people posing as government officials, sometimes claiming to be from the FDIC, are pressuring residents to take out $10,000 to $50,000 in cash and hand it to a courier. Callers have said the money is needed for a sting operation, a family medical problem or a fraud investigation that closed the account, and some messages link to real government websites to look legitimate.",
+    "what_to_do": "Never withdraw cash or hand money to anyone because an unexpected caller, text or email told you to; call your bank at the number on your card or statement and talk with someone you trust first.",
+    "sources": [
+      {
+        "name": "WISH-TV, reporting the Indiana State Police warning (Dec 4, 2026)",
+        "url": "https://www.wishtv.com/news/indiana-news/indiana-state-police-warn-of-scam-sending-couriers-to-collect-cash/"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-05-fake-court-summons-email-benton-county",
+    "date": "2026-12-05",
+    "channels": [
+      "Email"
+    ],
+    "title": "Fake court summons emails asking for your signature",
+    "summary": "The Benton County (Wash.) Sheriff's Office says a new scam email made to look like official court correspondence about a hearing is going around. It asks you to follow a link to review and acknowledge a court document, then asks for your signature.",
+    "what_to_do": "Don't click links in an unexpected court email; if you're unsure, contact the court directly at a number you look up yourself before doing anything.",
+    "sources": [
+      {
+        "name": "NonStop Local KNDU, reporting the Benton County (Wash.) Sheriff's Office warning (Dec 4, 2026)",
+        "url": "https://www.nbcrightnow.com/news/fake-court-summons-scam-circulating-in-benton-county/article_1189d552-de34-4b16-9667-dd67770ddef8.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-04-fake-investment-websites-sc-ag",
     "date": "2026-12-04",
     "channels": [
@@ -215,6 +249,30 @@
       {
         "name": "11Alive via Yahoo News, reporting the DeKalb County (Ga.) Sheriff's Office warning (Dec 2, 2026)",
         "url": "https://www.yahoo.com/news/articles/dekalb-county-sheriff-warns-residents-214601399.html"
+      },
+      {
+        "name": "WHIO-TV, reporting the Carlisle (Ohio) Police Department warning (Dec 1, 2026)",
+        "url": "https://www.whio.com/news/local/local-police-warn-residents-fake-police-scam-calls/ZHRQTKHJMFBUZJDC2JGPVRXEEU/"
+      },
+      {
+        "name": "WNCT via Yahoo News, reporting the Kinston (N.C.) Police Department warning (Dec 2, 2026)",
+        "url": "https://www.yahoo.com/news/articles/kinston-police-warn-scam-involving-170859962.html"
+      },
+      {
+        "name": "KBMT 12News via Yahoo News, reporting the Beaumont (Texas) Police Department warning (Dec 3, 2026)",
+        "url": "https://www.yahoo.com/news/articles/beaumont-police-warn-scam-involving-231621766.html"
+      },
+      {
+        "name": "First Alert 4, reporting the Jefferson County (Mo.) Sheriff's Office warning (Dec 4, 2026)",
+        "url": "https://www.firstalert4.com/2026/12/04/jefferson-county-sheriff-warns-jury-duty-scam-threatening-residents-with-jail-time/"
+      },
+      {
+        "name": "WCLU Radio, reporting the Barren County (Ky.) Sheriff's Office warning (Dec 4, 2026)",
+        "url": "https://www.wcluradio.com/2026/12/04/barren-county-sheriff-warns-of-caller-seeking-warrant-payments/"
+      },
+      {
+        "name": "WAND, reporting the Macon County (Ill.) Sheriff's Office warning (Dec 4, 2026)",
+        "url": "https://www.wandtv.com/2026/12/04/macon-county-residents-warned-about-law-enforcement-impersonation-scam/"
       }
     ]
   },
