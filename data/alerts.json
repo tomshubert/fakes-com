@@ -1,5 +1,53 @@
 [
   {
+    "id": "2026-12-06-fake-kidnapping-calls-estherville",
+    "date": "2026-12-06",
+    "channels": [
+      "Phone"
+    ],
+    "title": "Calls claiming your child has been kidnapped",
+    "summary": "Police in Estherville, Iowa, say residents have been getting calls from someone who claims a criminal gang is holding their child. The caller threatens the child's life and demands that money be wired. Police say the calls are a scam.",
+    "what_to_do": "Hang up and check on your child yourself by calling or reaching them directly. Don't send any money, and report the call to your local police.",
+    "sources": [
+      {
+        "name": "KTIV, reporting the Estherville (Iowa) Police Department warning (Dec 5, 2026)",
+        "url": "https://www.ktiv.com/2026/12/06/estherville-police-warn-scam-targeting-parents/"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-06-swoop-and-squat-staged-crashes-nysp",
+    "date": "2026-12-06",
+    "channels": [
+      "In person"
+    ],
+    "title": "Staged crashes that make you rear-end another car",
+    "summary": "New York State Police are warning drivers about \"swoop and squat\" insurance fraud, where a car cuts in front of you and brakes hard for no reason so that you hit it from behind. Troopers say they have made 17 arrests for staged crashes this year, including one after a staged crash on the Thruway in Yonkers. Schemes like this push up insurance costs for everyone.",
+    "what_to_do": "Stay alert for cars that hang beside or just ahead of you and then cut in. A dashcam can help show what really happened if a crash occurs.",
+    "sources": [
+      {
+        "name": "ABC7 (WABC), reporting the New York State Police warning (Dec 5, 2026)",
+        "url": "https://abc7chicago.com/story/new-york-state-police-thruway-warning-nys-warn-drivers-dangerous-swoop-squat-scams-alleged-staged-car-crash-caught-dashcam-video/20122091/"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-06-fake-legal-complaint-calls-crawford-county",
+    "date": "2026-12-06",
+    "channels": [
+      "Phone"
+    ],
+    "title": "Calls about a fake legal complaint against you",
+    "summary": "The Crawford County (Wis.) Sheriff's Office says callers claiming to be from a county \"process service division\" are telling people a legal complaint is being filed against them or their property. They leave a case number and a toll-free number to call, and warn that the case will go ahead without you otherwise. The goal is to get your personal or financial information.",
+    "what_to_do": "Don't call back numbers left in these messages, and never share personal or bank details or send money over the phone. To check on any legal matter, contact the court clerk or the agency yourself.",
+    "sources": [
+      {
+        "name": "WRCO, reporting the Crawford County (Wis.) Sheriff's Office warning (Dec 4, 2026)",
+        "url": "https://wrco.com/news/2026/12/04/fake-legal-complaint-calls-target-crawford-county-residents"
+      }
+    ]
+  },
+  {
     "id": "2026-12-05-fake-officials-cash-courier-indiana",
     "date": "2026-12-05",
     "channels": [
@@ -169,6 +217,10 @@
       {
         "name": "Cleveland 19, reporting the Medina County (Ohio) Sheriff's Office warning (Dec 3, 2026)",
         "url": "https://www.cleveland19.com/2026/12/03/medina-county-sheriffs-office-warns-scam-calls-using-staff-members-names/"
+      },
+      {
+        "name": "WSAW, reporting the Juneau County (Wis.) Sheriff's Office warning (Dec 5, 2026)",
+        "url": "https://www.wsaw.com/2026/12/05/juneau-county-sheriffs-office-warns-impersonation-scam/"
       }
     ]
   },
@@ -273,6 +325,10 @@
       {
         "name": "WAND, reporting the Macon County (Ill.) Sheriff's Office warning (Dec 4, 2026)",
         "url": "https://www.wandtv.com/2026/12/04/macon-county-residents-warned-about-law-enforcement-impersonation-scam/"
+      },
+      {
+        "name": "WEAU, reporting the Chippewa County (Wis.) Sheriff's Office warning (Dec 5, 2026)",
+        "url": "https://www.weau.com/2026/12/05/chippewa-county-law-enforcement-warns-impersonation-scams/"
       }
     ]
   },

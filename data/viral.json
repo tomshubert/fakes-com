@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-04-melania-barron-rushed-to-safety-ai-video",
+    "date": "2026-12-04",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": true,
+    "title": "Melania and Barron Trump rushed to safety",
+    "summary": "A Facebook video was said to show Melania and Barron Trump being hurried to safety after an event. Lead Stories found no news reports of any such incident, and Facebook itself labeled the post as likely made with AI.",
+    "tell": "When Barron reaches for a door, two doors swing open in different directions.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 4, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-of-melania-barron-trump-being-rushed-to-safety-ai.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-04-lil-wayne-miami-collapse-ai-video",
     "date": "2026-12-04",
     "kind": "AI video",
@@ -12,6 +28,22 @@
       {
         "name": "Lead Stories (Dec 4, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-rapper-lil-wayne-collapse-in-miami-restaurant-ai-generated.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-03-old-video-iranian-attack-us-panic",
+    "date": "2026-12-03",
+    "kind": "Old video, new claim",
+    "verdict": "Misleading",
+    "political": false,
+    "title": "Crowd panic after an Iranian attack in the U.S.",
+    "summary": "A \"just in\" video was said to show people panicking after an Iranian attack inside the United States in early December. Lead Stories found the clip had been online since at least August 2026, and an earlier AFP check traced it to Indonesia.",
+    "tell": "The clip was online months before the event it claims to show, so checking when it first appeared gives it away.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 3, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-video-does-not-show-iranian-attack-in-us-in-december-2026.html"
       }
     ]
   },
@@ -154,36 +186,6 @@
       {
         "name": "Lead Stories (Nov 25, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-story-about-ozark-cave-discovery-of-plane-that-vanished-13-years-ago-carrying-212-people.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-25-ai-harry-meghan-shove",
-    "date": "2026-11-25",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "title": "Prince Harry shoving Meghan outside Buckingham Palace",
-    "summary": "A viral video claimed to show Prince Harry shoving Meghan Markle while holding their daughter outside Buckingham Palace. Lead Stories found signs of AI throughout and no reports of any such incident from established news outlets.",
-    "tell": "Watch the hands and car door: they warp and melt into each other, and the child seems to float with nothing holding her.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 25, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-video-shows-harry-shoving-meghan-markle-while-holding-lilibet-is-ai-generated-no-reports-of-public-conflict.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-24-iowa-lead-fallout-snow-map",
-    "date": "2026-11-24",
-    "kind": "Mislabeled map",
-    "verdict": "Fake",
-    "title": "Map of lead fallout from the Iowa Army plant blast",
-    "summary": "A map shared on X claimed to show where lead dust would fall after the Army's planned detonation at the Iowa Army Ammunition Plant. Lead Stories found it was a snowfall forecast from a college weather-model site and matched neither the Army's maps nor one AP published.",
-    "tell": "The map's own title says it shows snowfall, and NAM is a NOAA weather model, not a military one.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 24, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-map-does-not-show-projected-lead-fallout-from-iowa-army-ammunition-plant-explosion-snowfall-accumulation-prediction.html"
       }
     ]
   }
