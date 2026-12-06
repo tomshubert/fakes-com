@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/*", "/", "/office", "/office/*", "/CLAUDE.md", "/claude.md", "/README.md", "/build.py", "/_routes.json",
-              "/tools/*", "/lib/*", "/content/*", "/functions/*", "/.github/*"],
-  "exclude": []
+  "include": ["/*"],
+  "exclude": ["/assets/*", "/favicon.svg", "/apple-touch-icon.png", "/og-image.png", "/robots.txt", "/sitemap.xml"]
 }
