@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-04-trump-buffett-wasted-life-fake-post",
+    "date": "2026-12-04",
+    "kind": "AI image",
+    "verdict": "Fake",
+    "political": true,
+    "title": "Trump post calling Warren Buffett a \"wasted life\"",
+    "summary": "A screenshot claimed Donald Trump posted harsh words about Warren Buffett after the investor died. Lead Stories found no such post on Trump's Truth Social account or its archive, and a detection tool found an AI watermark in the image.",
+    "tell": "The screenshot is missing the posting date that real Truth Social screenshots show.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 4, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-trump-did-not-write-post-describing-warren-buffett-as-wasted-life-and-supporter-of-crooked-hillary.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-04-omar-fbi-raid-ballots-false",
+    "date": "2026-12-04",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": true,
+    "title": "FBI raid finding ballots at Ilhan Omar's home",
+    "summary": "A story claimed FBI agents raided Rep. Ilhan Omar's home and found thousands of filled-in Minnesota ballots. Lead Stories traced it to a Facebook page labeled as a comedian and found no news reports or FBI announcement of any such raid.",
+    "tell": "No established news outlet or FBI press release reported the raid.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 4, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-no-evidence-fbi-raided-ilhan-omars-home-found-thousands-of-pre-filled-minnesota-ballots-comedian-made-up-story.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-04-melania-barron-rushed-to-safety-ai-video",
     "date": "2026-12-04",
     "kind": "AI video",
@@ -155,37 +187,6 @@
       {
         "name": "Lead Stories (Nov 26, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-video-of-russell-brand-assaulted-in-jail-is-fake.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-25-bluetooth2shell-advisory",
-    "date": "2026-11-25",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "title": "A Bluetooth flaw that takes over any device",
-    "political": false,
-    "summary": "A web page posing as a security advisory claimed one tap on a Bluetooth pairing prompt lets an attacker fully control your device. Lead Stories found the flaw doesn't exist: the page's own footer calls it satire, and official vulnerability databases have no record of it.",
-    "tell": "Real security flaws show up in official lists like CISA's and in mainstream tech news; this one appeared nowhere else, on a site registered the day it was posted.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 25, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-bluetooth2shell-security-advisory-is-not-real.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-25-ozark-cave-missing-jet",
-    "date": "2026-11-25",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "title": "Jet missing for 13 years found in an Ozark cave",
-    "summary": "A post made to look like a Branson, Missouri, TV news report claimed a jet that vanished in 2013 with 212 people aboard was found inside an Ozark Mountains cave. Lead Stories found the story started on a Facebook satire page, and Google's SynthID detector flagged the image as made with AI.",
-    "tell": "The \"news station\" is a page whose own bio says it is satire, and no real outlet reported the find.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 25, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-fake-story-about-ozark-cave-discovery-of-plane-that-vanished-13-years-ago-carrying-212-people.html"
       }
     ]
   }

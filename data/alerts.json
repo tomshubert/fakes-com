@@ -1,5 +1,49 @@
 [
   {
+    "id": "2026-12-07-fake-bank-call-fake-fbi-agent-san-diego",
+    "date": "2026-12-07",
+    "channels": [
+      "Phone call",
+      "Video call"
+    ],
+    "title": "Fake bank calls that hand you to a fake FBI agent",
+    "summary": "The FBI's San Diego office says scammers call pretending to be your bank or card company, claim you're a suspect in an FBI case such as illegal gun buying or cartel money laundering, then pass you to a fake FBI agent. Some fake real FBI phone numbers or use an FBI-style backdrop on video calls. They rush you, tell you not to talk to family or your bank, and move you to encrypted messaging apps.",
+    "what_to_do": "Hang up; the FBI says it never demands payment, asks for personal information or threatens arrest over the phone. Report the call to the FBI's Internet Crime Complaint Center and your local police.",
+    "sources": [
+      {
+        "name": "CBS 8 (KFMB) via Yahoo News, reporting the FBI San Diego Field Office warning (Dec 5, 2026)",
+        "url": "https://www.yahoo.com/news/us/articles/fbi-warns-san-diegans-scam-014743682.html"
+      }
+    ],
+    "featured": {
+      "since": "2026-12-07",
+      "format": "phone call",
+      "agency": "the FBI's San Diego office",
+      "sample": "This is your card's fraud department. Your account is linked to an FBI investigation. I'm transferring you to an agent now. Do not discuss this with your family or your bank.",
+      "tells": [
+        "A bank call that turns into an FBI call",
+        "Being told to keep it from family and your bank",
+        "Pressure to move to an encrypted messaging app"
+      ]
+    }
+  },
+  {
+    "id": "2026-12-07-fake-ice-warrant-calls-cedar-park",
+    "date": "2026-12-07",
+    "channels": [
+      "Phone call"
+    ],
+    "title": "Calls from fake ICE agents claiming a warrant",
+    "summary": "Police in Cedar Park, Texas, warn that callers are claiming to be with U.S. Immigration and Customs Enforcement and telling people there's a warrant for their arrest. The calls may show the police department's real non-emergency number on caller ID.",
+    "what_to_do": "Hang up, and don't send money or give out personal or financial details. To check, call the agency at a number you look up yourself, not the callback button or a number the caller gives.",
+    "sources": [
+      {
+        "name": "KXAN via Yahoo News, reporting the Cedar Park (Texas) Police Department warning (Dec 6, 2026)",
+        "url": "https://www.yahoo.com/news/articles/cedar-park-police-warn-community-223245321.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-06-fake-kidnapping-calls-estherville",
     "date": "2026-12-06",
     "channels": [
