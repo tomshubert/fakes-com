@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-07-ai-video-doe-fawn-guardrail-rescue",
+    "date": "2026-12-07",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Woman rescuing a doe and fawn stuck at a guardrail",
+    "summary": "A video shared on X showed a woman freeing a doe and her fawn trapped behind a roadside guardrail, passed around as real footage. Lead Stories found it was made with AI: the post itself carried a \"Made with AI\" label, and several detection tools flagged it.",
+    "tell": "The guardrail keeps changing shape, the deer seems to bend the metal, and a two-way road suddenly has both lanes going the same way.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 7, 2026)",
+        "url": "https://hoax-alert.leadstories.com/2026/12/fact-check-fake-video-of-rescued-mother-doe-ai.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-04-trump-buffett-wasted-life-fake-post",
     "date": "2026-12-04",
     "kind": "AI image",
@@ -172,21 +188,6 @@
       {
         "name": "Lead Stories (Nov 27, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-video-does-not-show-church-in-europe-became-gym-spinning-fundraiser-to-restore-church-organ.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-26-ai-russell-brand-jail-video",
-    "date": "2026-11-26",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "title": "Russell Brand being attacked in a British prison",
-    "summary": "A video shared on X claimed to show comedian Russell Brand being beaten by another inmate in a British prison, and said TMZ had published it. Lead Stories traced the clip to a fight video posted months earlier with a different caption, with Brand's face added using AI, and found no such video on TMZ.",
-    "tell": "The same footage was online in July under an unrelated title, and the outlet it credits never ran it.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 26, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-video-of-russell-brand-assaulted-in-jail-is-fake.html"
       }
     ]
   }

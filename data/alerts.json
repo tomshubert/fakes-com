@@ -1,5 +1,27 @@
 [
   {
+    "id": "2026-12-08-storm-repair-scams-ar-ok-ag",
+    "date": "2026-12-08",
+    "channels": [
+      "In person",
+      "Phone call",
+      "Text message"
+    ],
+    "title": "Repair scams after tornadoes and hailstorms",
+    "summary": "After a tornado hit Siloam Springs, Arkansas's attorney general warned storm victims to watch for repair scams and price gouging, and said there is no need to rush into signing a contract. Oklahoma's attorney general gave a similar warning after a hailstorm in Oklahoma City, saying some contractors push with aggressive calls or texts, ask for a large down payment, or offer bids that seem too low to be true.",
+    "what_to_do": "Get more than one estimate, ask for references, and never sign a contract that has blank spaces. Don't pay in full, or hand over a large deposit, before the work is done.",
+    "sources": [
+      {
+        "name": "KHBS 40/29, reporting the Arkansas Attorney General's warning after the Siloam Springs tornado (Dec 7, 2026)",
+        "url": "https://www.4029tv.com/article/arkansas-tornado-scams/74634111"
+      },
+      {
+        "name": "KOCO via Hyperlocal Loop, reporting the Oklahoma Attorney General's warning after the Oklahoma City hailstorm (Dec 7, 2026)",
+        "url": "https://hyperlocalloop.com/oklahoma-attorney-general-warns-of-repair-scams-after-okc-hailstorm/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-07-fake-bank-call-fake-fbi-agent-san-diego",
     "date": "2026-12-07",
     "channels": [
@@ -416,7 +438,7 @@
       "Phone call"
     ],
     "title": "Calls offering early jail release for a fee",
-    "summary": "Police in Perry, Georgia, say scammers are calling families of people held at the county jail. The callers claim the jail is overcrowded and offer an early release on an ankle monitor if the family pays through Cash App, Chime or a similar service. The detention center does not make these calls or take payment this way. Police and sheriff's offices in Georgia, Idaho and Washington have warned about calls like this.",
+    "summary": "Police in Perry, Georgia, say scammers are calling families of people held at the county jail. The callers claim the jail is overcrowded and offer an early release on an ankle monitor if the family pays through Cash App, Chime or a similar service. The detention center does not make these calls or take payment this way. Police and sheriff's offices in Georgia, Idaho, Washington, South Carolina and Indiana have warned about calls like this.",
     "what_to_do": "Hang up and call the jail or the district attorney's office yourself, using a number you look up. Never send money through a payment app to someone who calls about a relative's release.",
     "sources": [
       {
@@ -434,6 +456,10 @@
       {
         "name": "WMBF News, reporting the Horry County (S.C.) Sheriff's Office warning (Dec 2, 2026)",
         "url": "https://www.wmbfnews.com/2026/12/02/horry-county-sheriffs-office-warns-scam-calls/"
+      },
+      {
+        "name": "WTHR via Yahoo News, reporting the Fishers (Ind.) Police Department warning (Dec 7, 2026)",
+        "url": "https://www.yahoo.com/news/articles/fishers-police-warn-scam-calls-192914206.html"
       }
     ]
   },
