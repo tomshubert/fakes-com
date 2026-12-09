@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-09-foreclosure-rescue-schemes-idaho-ag",
+    "date": "2026-12-09",
+    "channels": [
+      "Phone call"
+    ],
+    "title": "\"Foreclosure rescue\" offers that take your home",
+    "summary": "Idaho's attorney general and Department of Finance say cold callers are pitching homeowners facing foreclosure on a plan to save their house. Often you sign the home over, rent it back with a promise you can buy it back later, and pay a fee that can eat up your equity. Many of these deals are set up to fail, leaving the homeowner without the house or the equity.",
+    "what_to_do": "Don't sign anything you don't fully understand, and talk to your lender as early as you can. Get advice from a professional who has no money riding on the deal.",
+    "sources": [
+      {
+        "name": "Idaho Attorney General and Department of Finance: Consumer alert on \"foreclosure rescue\" schemes, via EIN Presswire (Dec 8, 2026)",
+        "url": "https://www.einpresswire.com/article/961359926/consumer-alert-attorney-general-and-department-of-finance-warn-of-foreclosure-rescue-schemes"
+      }
+    ]
+  },
+  {
     "id": "2026-12-08-storm-repair-scams-ar-ok-ag",
     "date": "2026-12-08",
     "channels": [
@@ -287,6 +303,14 @@
       {
         "name": "WSAW, reporting the Juneau County (Wis.) Sheriff's Office warning (Dec 5, 2026)",
         "url": "https://www.wsaw.com/2026/12/05/juneau-county-sheriffs-office-warns-impersonation-scam/"
+      },
+      {
+        "name": "WPXI, reporting the Pittsburgh (Pa.) Bureau of Police warning (Dec 8, 2026)",
+        "url": "https://wpxi.com/news/local/pittsburgh-police-warn-scammers-posing-law-enforcement-officers-jury-duty-scam/BHU5YEYB2NBQZEOITDWQSBBNEM"
+      },
+      {
+        "name": "Newport Dispatch, reporting the Manchester (N.H.) Police Department warning (Dec 8, 2026)",
+        "url": "https://www.newportdispatch.com/2026/12/08/police-warn-of-phone-scam-impersonating-officer-in-manchester/"
       }
     ]
   },
@@ -395,6 +419,18 @@
       {
         "name": "WEAU, reporting the Chippewa County (Wis.) Sheriff's Office warning (Dec 5, 2026)",
         "url": "https://www.weau.com/2026/12/05/chippewa-county-law-enforcement-warns-impersonation-scams/"
+      },
+      {
+        "name": "The Daily Record via Yahoo News, reporting the Holmes County (Ohio) Sheriff's Office warning (Dec 7, 2026)",
+        "url": "https://www.yahoo.com/news/articles/holmes-county-sheriffs-office-warns-170026274.html"
+      },
+      {
+        "name": "WECT, reporting the Brunswick County (N.C.) Sheriff's Office warning (Dec 7, 2026)",
+        "url": "https://www.wect.com/2026/12/07/brunswick-county-sheriff-warns-scam-involving-fake-federal-arrest-warrants/"
+      },
+      {
+        "name": "WVVA, reporting the Tazewell County (Va.) Sheriff's Office warning (Dec 8, 2026)",
+        "url": "https://www.wvva.com/2026/12/08/tazewell-county-sheriff-warns-new-phone-scam/"
       }
     ]
   },

@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-09-ai-video-gordons-bay-coastal-flooding",
+    "date": "2026-12-09",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Giant waves swallowing a South African beach town",
+    "summary": "A Facebook reel claimed to show huge waves washing over cars, trees and buildings in Gordon's Bay, South Africa. AFP Fact Check found the clip was made with AI: the earliest upload carried TikTok's AI label, the coastline doesn't match the town, and no weather service or news outlet reported such flooding.",
+    "tell": "Parked cars later turn up on top of a building, and water rolls through cars and trees as if nothing were there.",
+    "sources": [
+      {
+        "name": "AFP Fact Check via Yahoo News (Dec 9, 2026)",
+        "url": "https://malaysia.news.yahoo.com/ai-generated-footage-falsely-shows-120900251.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-08-staged-skit-student-smashes-teacher-phone",
+    "date": "2026-12-08",
+    "kind": "Staged video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Student smashing her teacher's phone in class",
+    "summary": "A video passed around as a real classroom fight showed a student arguing with a teacher, smashing her phone and being walked out by a guard. Lead Stories found it was a staged skit first posted in 2024 by a content creator's page, with no sign it ever happened.",
+    "tell": "The wall clock reads about 6:30 p.m. during what is called the last class, and the classroom door opens onto furniture and a clothing rack instead of a hallway.",
+    "sources": [
+      {
+        "name": "Lead Stories via Yahoo News (Dec 8, 2026)",
+        "url": "https://www.yahoo.com/news/us/articles/fact-check-video-does-not-013504443.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-07-ai-video-doe-fawn-guardrail-rescue",
     "date": "2026-12-07",
     "kind": "AI video",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 1, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-montpellier-christmas-market-did-not-permanently-close-due-to-residents-protesting-against-the-celebration-of-christmas.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-01-tate-brothers-jumpsuit-court-image",
-    "date": "2026-12-01",
-    "kind": "AI photo",
-    "verdict": "Fake",
-    "title": "Tate brothers leaving a Miami court in jail jumpsuits",
-    "political": false,
-    "summary": "An image on X claimed to show Andrew and Tristan Tate leaving a federal court in Miami in beige jumpsuits and handcuffs. Lead Stories found it carries a Google AI watermark, and photos aren't allowed in that courthouse, so news outlets used older pictures.",
-    "tell": "No real photo of the hearing should exist, because cameras are banned in that federal courthouse.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 1, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-image-shows-andrew-and-tristan-tate-leaving-us-district-court-in-miami-in-beige-jumpsuits-handcuffs.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-11-27-church-spin-class-video",
-    "date": "2026-11-27",
-    "kind": "Real video, false claim",
-    "verdict": "Misleading",
-    "title": "European church turned into a gym",
-    "political": false,
-    "summary": "A video of a spinning class inside a church was shared on X as proof that Europe's churches are being turned into gyms. Lead Stories found it was a two-day charity ride in a Dutch church, held to raise money to restore the church's old organ.",
-    "tell": "Searching the church and the event shows a one-off fundraiser, and the church still holds services.",
-    "sources": [
-      {
-        "name": "Lead Stories (Nov 27, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/11/fact-check-video-does-not-show-church-in-europe-became-gym-spinning-fundraiser-to-restore-church-organ.html"
       }
     ]
   }
