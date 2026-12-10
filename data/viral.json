@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-09-ai-video-prince-harry-dinner-collapse",
+    "date": "2026-12-09",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Prince Harry collapsing at a fancy dinner",
+    "summary": "A short clip on X claimed to show Prince Harry fainting at a private dinner while Prince William and Catherine looked on. Lead Stories found no news reports of any such event and said the video was made with AI, closely matching a fake Lil Wayne restaurant video from a week earlier.",
+    "tell": "Harry's chair disappears as people help him down, and William's arm seems to pass right through his.",
+    "sources": [
+      {
+        "name": "Lead Stories via Yahoo News (Dec 9, 2026)",
+        "url": "https://www.yahoo.com/entertainment/celebrity/royals/articles/fact-check-fake-video-shows-023706363.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-09-ai-video-gordons-bay-coastal-flooding",
     "date": "2026-12-09",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 1, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-showing-downtown-san-francisco-flooding-ai-generated.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-01-montpellier-christmas-market-closure",
-    "date": "2026-12-01",
-    "kind": "Real video, false claim",
-    "verdict": "Misleading",
-    "title": "Montpellier Christmas market closed by anti-Christmas protests",
-    "political": false,
-    "summary": "A video was shared on X as proof that a Christmas market in Montpellier, France, shut for good because locals protested against Christmas. Lead Stories found the market closed for only a few hours during a Nov. 28 protest about the cost of living and school funding, then reopened.",
-    "tell": "A regional French newspaper posted the same video a day earlier and described a short closure during an unrelated protest.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 1, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-montpellier-christmas-market-did-not-permanently-close-due-to-residents-protesting-against-the-celebration-of-christmas.html"
       }
     ]
   }

@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-10-holiday-travel-scams-michigan-ag",
+    "date": "2026-12-10",
+    "channels": [
+      "Website",
+      "Phone call"
+    ],
+    "title": "Holiday travel scams: fake booking sites and hotel calls",
+    "summary": "Michigan's attorney general is warning holiday travelers about look-alike hotel booking sites and calls to your room from someone posing as the front desk who wants your card number. She also flags fake food delivery menus slipped under hotel room doors, and airfare, room or rental car deals priced unusually low to lure you in.",
+    "what_to_do": "Look up the hotel's own website and phone number yourself, and if the \"front desk\" calls asking for card details, hang up and go to the desk in person. Pay with a credit card and keep copies of your reservations and receipts.",
+    "sources": [
+      {
+        "name": "Michigan Attorney General Dana Nessel: Scampaign alerts about family emergency scams and holiday travel (Dec 9, 2026)",
+        "url": "https://www.michigan.gov/ag/news/press-releases/2026/12/09/attorney-general-nessel-continues-scampaign-with-alerts-about-family-emergency-scams-holiday-travel"
+      }
+    ]
+  },
+  {
     "id": "2026-12-09-foreclosure-rescue-schemes-idaho-ag",
     "date": "2026-12-09",
     "channels": [
