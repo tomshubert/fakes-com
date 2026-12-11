@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-09-ai-video-nypd-arresting-ice-agents",
+    "date": "2026-12-09",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": true,
+    "title": "NYPD officers arresting ICE agents in New York",
+    "summary": "Clips shared on X claimed to show New York police arresting immigration agents, one said to be in Times Square. Lead Stories found no news reports of any such event, and an AI detection tool rated both videos 99.9% likely to be AI-made.",
+    "tell": "The police patches show made-up logos with jumbled letters instead of the word \"police.\"",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 9, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-clips-of-nypd-arresting-ice-agents-are-not-real-footage.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-09-ai-video-prince-harry-dinner-collapse",
     "date": "2026-12-09",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "PolitiFact (Dec 2, 2026)",
         "url": "https://politifact.com/factchecks/2026/dec/02/social-media/southern-california-floods-storm-videos/"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-01-san-francisco-flood-ai-video",
-    "date": "2026-12-01",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "title": "Floodwater pouring through downtown San Francisco",
-    "political": false,
-    "summary": "A video shared on TikTok and X claimed to show major flooding on a downtown San Francisco street near the Transamerica Pyramid. Lead Stories found it was AI-made, with an AI detector rating it almost certainly generated and no news reports of any such flood.",
-    "tell": "The business and street signs are blurry, with no readable letters.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 1, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-showing-downtown-san-francisco-flooding-ai-generated.html"
       }
     ]
   }

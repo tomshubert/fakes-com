@@ -1,5 +1,38 @@
 [
   {
+    "id": "2026-12-11-seasonal-job-scams-ftc",
+    "date": "2026-12-11",
+    "channels": [
+      "Website",
+      "Social media"
+    ],
+    "title": "Fake holiday job ads that collect your personal details",
+    "summary": "The FTC says scammers are posting seasonal job ads on job sites and social media that pretend to come from companies you know. Clicking to apply can send you to a site that has nothing to do with the real company, where the scammers try to collect details such as your Social Security or bank account number.",
+    "what_to_do": "Before you fill anything in, make sure the application page really belongs to the employer, or reach the company through a phone number or email you already know is real. Be wary of any application that wants your driver's license, Social Security or bank account number before you have a job offer.",
+    "sources": [
+      {
+        "name": "FTC: Looking for seasonal work? Steer clear of job scams (Dec 10, 2026)",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2026/12/looking-seasonal-work-steer-clear-job-scams"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-11-fake-tiktok-rentals-washington-county-oh",
+    "date": "2026-12-11",
+    "channels": [
+      "Social media"
+    ],
+    "title": "Fake rental listings on TikTok asking for a deposit",
+    "summary": "The Washington County Sheriff's Office in Ohio says fake rental listings are showing up on TikTok for homes that aren't actually for rent. The person behind the post uses a fake profile and phone number and asks would-be renters to send a deposit online.",
+    "what_to_do": "Never send money to someone you don't know. Visit the home in person and confirm who owns it or who the rental agent is before you pay anything.",
+    "sources": [
+      {
+        "name": "NewsForce247, reporting the Washington County (Ohio) Sheriff's Office warning (Dec 6, 2026)",
+        "url": "https://newsforce247.com/washington-county-sheriff-warns-renters-fake-tiktok-listings-want-your-deposit/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-10-holiday-travel-scams-michigan-ag",
     "date": "2026-12-10",
     "channels": [
@@ -259,6 +292,10 @@
       {
         "name": "WOWT, reporting the Gage County (Neb.) Sheriff's Office warning (Nov 30, 2026)",
         "url": "https://www.wowt.com/2026/12/01/gage-county-sheriffs-office-warns-residents-fake-publishers-clearing-house-scam/"
+      },
+      {
+        "name": "Vernon Parish Journal, reporting the Vernon Parish (La.) Sheriff's Office warning (Dec 9, 2026)",
+        "url": "https://vernonparishjournal.com/2026/12/09/vernon-parish-sheriffs-office-warns-residents-of-fraudulent-check-scam/"
       }
     ]
   },
@@ -448,6 +485,14 @@
       {
         "name": "WVVA, reporting the Tazewell County (Va.) Sheriff's Office warning (Dec 8, 2026)",
         "url": "https://www.wvva.com/2026/12/08/tazewell-county-sheriff-warns-new-phone-scam/"
+      },
+      {
+        "name": "95.3 MNC, reporting the Berrien County Sheriff's Office warning (Dec 10, 2026)",
+        "url": "https://www.953mnc.com/2026/12/10/berrien-county-sheriffs-office-warns-of-phone-scam/"
+      },
+      {
+        "name": "WHIO-TV, reporting the Miami County (Ohio) Sheriff's Office jury duty scam warning (Dec 10, 2026)",
+        "url": "https://www.whio.com/news/local/sheriffs-office-warns-jury-duty-phone-scam-calls-miami-co/YEH4BCEDK5HMDPI4ZAEUWYLI2Q/"
       }
     ]
   },
