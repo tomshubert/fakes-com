@@ -468,10 +468,13 @@ document.getElementById('signup').addEventListener('submit',function(ev){{
     <p id="mode-note" class="mode-note" hidden></p>
     <label for="msg" class="label" id="msg-label">Paste the message, email, link or phone number</label>
     <textarea id="msg" rows="7" maxlength="6000"></textarea>
-    <div class="row">
-      <label class="btn ghost file" for="shot" id="shot-label">Add a screenshot</label>
+    <div class="dropzone">
+      <label class="file" for="shot">
+        <svg class="file-icon" aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+        <span class="file-text"><span class="file-title" id="shot-label">Add a screenshot</span><span class="drop-hint">Click or tap to choose, or drag it here</span></span>
+      </label>
       <input id="shot" type="file" accept="image/*">
-      <span class="drop-hint">or drag a file here</span>
+      <div id="thumbs" class="thumbs" hidden></div>
       <span id="shot-name" class="label"></span>
     </div>
     <div id="shot-note" class="callout warn shot-note" hidden>
@@ -489,7 +492,7 @@ document.getElementById('signup').addEventListener('submit',function(ev){{
     </details>
     <p class="privacy-note">Don't include passwords, full card or account numbers, or Social Security numbers. We don't store what you submit. It's sent to Anthropic's Claude AI to analyze. Results are automated and can be wrong. By using the checker you agree to our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</p>
     <div id="human"></div>
-    <button class="btn" id="go" type="submit">Check it</button>
+    <button class="btn go" id="go" type="submit">Check it <span aria-hidden="true">→</span></button>
     <div id="upload" class="upload" hidden>
       <p>Sending your file… <span id="upload-pct">0%</span></p>
       <div class="upload-track"><div id="upload-bar" class="upload-bar"></div></div>

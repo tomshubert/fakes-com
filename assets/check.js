@@ -118,6 +118,17 @@
     box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function showThumbs(list) {
+    var box = $("thumbs"); box.textContent = "";
+    (list || []).forEach(function (im, i) {
+      var img = document.createElement("img");
+      img.src = "data:" + im.media_type + ";base64," + im.data;
+      img.alt = "Your photo " + (i + 1);
+      box.appendChild(img);
+    });
+    box.hidden = !(list && list.length);
+  }
+
   function note(t) {
     var el = $("shot-name"); el.textContent = t || "";
     el.classList.toggle("err", !!t && !/^(Added|Reading)/.test(t));
@@ -237,7 +248,7 @@
   function takeFiles(list) {
     var files = Array.prototype.slice.call(list || []);
     var cfg = MODES[mode];
-    images = []; pdf = null; email = null; attachment = null; note(""); $("danger").hidden = true; $("shot-note").hidden = true;
+    images = []; pdf = null; email = null; attachment = null; showThumbs([]); note(""); $("danger").hidden = true; $("shot-note").hidden = true;
     if (!files.length) return;
     var risky = files.find(function (f) { return dangerKind(f.name); });
     if (risky) { $("shot").value = ""; showDanger(risky.name, dangerKind(risky.name)); return; }
@@ -284,6 +295,7 @@
     if (pics.length > limit) { note("Only the first " + limit + " will be used."); pics = pics.slice(0, limit); }
     Promise.all(pics.map(shrink)).then(function (list) {
       images = list;
+      showThumbs(list);
       note("Added: " + pics.map(function (f) { return f.name; }).join(", "));
       if (mode === "message") { $("shot-note").hidden = false; $("email-help").open = true; }
     }).catch(function () { note("A file couldn't be read. Try JPG or PNG photos."); });
@@ -296,11 +308,12 @@
     $("msg").placeholder = cfg.placeholder;
     $("shot-label").textContent = cfg.photos;
     $("shot").multiple = cfg.multi;
+    document.querySelector(".drop-hint").textContent = cfg.multi ? "Click or tap to choose, or drag them here" : "Click or tap to choose, or drag it here";
     $("shot").accept = cfg.attachments ? "" : "image/*" + (cfg.docs ? ",.pdf,application/pdf" : "") + (cfg.emails ? ",.eml,message/rfc822,.msg,application/vnd.ms-outlook,.txt,text/plain" : "");
     $("email-help").hidden = !cfg.emails;
     $("mode-note").textContent = cfg.note || "";
     $("mode-note").hidden = !cfg.note;
-    images = []; pdf = null; email = null; attachment = null; $("shot").value = ""; note(""); $("danger").hidden = true; $("shot-note").hidden = true;
+    images = []; pdf = null; email = null; attachment = null; showThumbs([]); $("shot").value = ""; note(""); $("danger").hidden = true; $("shot-note").hidden = true;
     $("err").textContent = ""; $("result").hidden = true;
     document.querySelectorAll(".mode-tabs input").forEach(function (r) { r.checked = r.value === mode; });
   }
@@ -486,6 +499,6 @@
         if (!x.d) throw new Error("The checker had a problem (error " + x.status + "). Please try again in a minute.");
         if (!x.ok || x.d.error) throw new Error((x.d.error || "Something went wrong.") + (x.d.code ? " (code " + x.d.code + ")" : "")); render(x.d); })
       .catch(function (e) { $("err").textContent = (e && e.message && !/JSON|token/i.test(e.message)) ? e.message : "The checker couldn't be reached. Please try again in a minute."; })
-      .finally(function () { clearInterval(ticker); $("working").hidden = true; $("upload").hidden = true; btn.disabled = false; btn.textContent = "Check it"; if (widget !== null && window.turnstile) { window.turnstile.reset(widget); token = ""; } });
+      .finally(function () { clearInterval(ticker); $("working").hidden = true; $("upload").hidden = true; btn.disabled = false; btn.innerHTML = 'Check it <span aria-hidden="true">→</span>'; if (widget !== null && window.turnstile) { window.turnstile.reset(widget); token = ""; } });
   });
 })();

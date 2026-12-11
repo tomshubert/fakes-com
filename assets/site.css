@@ -8,6 +8,7 @@
   --body:"Source Serif 4",Georgia,"Times New Roman",serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --logo-shield:#12365e; --logo-glass:#ffffff;
+  --cta:#ff8a66; --cta-hover:#ff7a52; --cta-ink:#0f1d30;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
@@ -203,6 +204,29 @@ footer.site .fine{grid-column:1/-1;font-family:var(--mono);font-size:12px;color:
 .mode-tabs span{display:inline-block;font-family:var(--display);font-weight:600;font-size:15px;padding:9px 14px;border:2px solid var(--rule);background:var(--card);color:var(--ink)}
 .mode-tabs input:checked + span{border-color:var(--blue);background:var(--blue);color:var(--blue-ink)}
 .mode-tabs input:focus-visible + span{outline:2px solid var(--blue);outline-offset:2px}
+.mode-tabs span{display:inline-flex;align-items:center;gap:9px;border-radius:6px}
+.mode-tabs span::before{content:"";flex:0 0 auto;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink-2);background:var(--card);box-sizing:border-box}
+.mode-tabs label:hover span{border-color:var(--blue)}
+.mode-tabs input:checked + span::before{border-color:var(--blue-ink);background:var(--blue);box-shadow:inset 0 0 0 3px var(--blue-ink)}
+@media (forced-colors: active){.mode-tabs input:checked + span::before{background:Highlight}}
+
+/* Upload drop zone and the main Check button */
+.dropzone{display:grid;gap:10px}
+.dropzone .file{display:flex;align-items:center;gap:14px;padding:16px 18px;border:2px dashed var(--blue);border-radius:8px;background:var(--sky);color:var(--ink);cursor:pointer}
+.dropzone .file:hover{background:var(--paper-2);border-style:solid}
+.dropzone .file:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.file-icon{flex:0 0 auto;color:var(--blue)}
+.file-text{display:grid;gap:2px}
+.file-title{font-family:var(--display);font-weight:700;font-size:17px;color:var(--ink)}
+.dropzone .drop-hint{color:var(--ink-2)}
+.checker.dragging .dropzone .file{border-style:solid;background:var(--paper-2)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.thumbs img{width:84px;height:84px;object-fit:cover;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
+.checker .btn.go{display:block;width:100%;font-size:19px;padding:16px 20px;border-radius:8px;border-color:var(--cta);background:var(--cta);color:var(--cta-ink);box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+.checker .btn.go:hover{background:var(--cta-hover);border-color:var(--cta-hover);color:var(--cta-ink);filter:none}
+.checker .btn.go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.checker .btn.go:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.checker .btn.go{transition:none}}
 
 .mode-note{margin:0;font-size:14.5px;background:var(--sky);padding:10px 12px;border-left:3px solid var(--blue)}
 .stamp.small{font-size:14px;border-width:3px;padding:0 6px;transform:rotate(-4deg)}
