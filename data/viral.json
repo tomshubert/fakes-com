@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-11-false-rumor-marvel-sues-rockstar-gta6",
+    "date": "2026-12-11",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Marvel suing Rockstar over Red Hulk in GTA VI",
+    "summary": "Posts on Threads claimed Marvel sued Rockstar Games for $10 million over how Red Hulk appears in GTA VI. Lead Stories traced the story to a satire account on X and found no news coverage, company announcements or court records of any lawsuit.",
+    "tell": "No news outlet, court record or statement from either company backs it up, and it started on an account that says it's for entertainment.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 11, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-marvel-did-not-sue-rockstar-games-over-red-hulk-in-gta-six.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-11-fake-clip-meijer-bodycam-shooting",
+    "date": "2026-12-11",
+    "kind": "Edited video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Bodycam video of a Meijer manager shooting a teen worker",
+    "summary": "A clip on X claimed police bodycam showed a Meijer store manager shooting a teen employee accused of stealing food. Lead Stories found a two-second fake shooting scene had been added to the start of real 2024 bodycam footage from an Ohio Meijer, in which no one was shot.",
+    "tell": "The full original bodycam video, posted online in 2025, has no shooting in it.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 11, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-bodycam-video-did-not-show-meijer-manager-shoot-teen-employee-accused-of-stealing-food.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-09-ai-video-nypd-arresting-ice-agents",
     "date": "2026-12-09",
     "kind": "AI video",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 3, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-video-does-not-show-iranian-attack-in-us-in-december-2026.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-03-buffett-children-inheritance-statement",
-    "date": "2026-12-03",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Buffett's children refusing to give away their inheritance",
-    "summary": "After Warren Buffett's death, posts claimed his children announced they would not give away their inheritance. Lead Stories found no such statement from the family or Berkshire Hathaway, whose own release says his shares go to four foundations.",
-    "tell": "A \"breaking\" quote that no established news outlet or company statement reports is a red flag.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 3, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-no-evidence-warren-buffetts-children-issued-statement-saying-we-will-not-give-away-our-inheritance.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-02-southern-california-flood-old-videos",
-    "date": "2026-12-02",
-    "kind": "Old video, new claim",
-    "verdict": "Misleading",
-    "title": "Viral videos of the Southern California floods",
-    "political": false,
-    "summary": "After real flooding hit Southern California on Dec. 1, posts shared clips said to show the storm, including cars swept down a street in Los Angeles. PolitiFact found the clips came from other places and times, such as a 2023 cyclone in India, Hurricane Milton in Florida and high tides in Oregon.",
-    "tell": "A reverse image search turns up the same footage posted earlier with different places and dates.",
-    "sources": [
-      {
-        "name": "PolitiFact (Dec 2, 2026)",
-        "url": "https://politifact.com/factchecks/2026/dec/02/social-media/southern-california-floods-storm-videos/"
       }
     ]
   }

@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-12-12-qr-code-mystery-package-missouri-ag",
+    "date": "2026-12-12",
+    "channels": [
+      "Mail",
+      "QR code"
+    ],
+    "title": "Unexpected packages with a QR code to scan",
+    "summary": "Missouri Attorney General Catherine Hanaway is warning about packages that arrive with no clear sender and a QR code inside. People scan the code to find out who sent the package, and the code is used to steal their information. Her office also urges care when buying from unfamiliar websites, apps or third-party sellers this season.",
+    "what_to_do": "Don't scan a QR code that comes with a package you didn't order. If you think you've been targeted, report it to your state attorney general's consumer protection office.",
+    "sources": [
+      {
+        "name": "KRCG, reporting the Missouri Attorney General's holiday scam warning (Dec 10, 2026)",
+        "url": "https://krcgtv.com/news/local/missouri-attorney-general-catherine-hanaway-gives-holiday-season-scam-warning"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-12-prize-fee-calls-hawaii-police",
+    "date": "2026-12-12",
+    "channels": [
+      "Phone call",
+      "Text",
+      "Email"
+    ],
+    "title": "\"You won\" messages that ask you to pay fees first",
+    "summary": "The Hawaii Police Department says older residents are getting calls, texts and emails claiming they won a lottery, sweepstakes or cash prize but must first pay taxes or fees. Callers may fake their caller ID to look like a bank, business, government office or local number. Other warning signs include threats of arrest, requests for gift cards, wire transfers or cryptocurrency, and being told not to tell family or the bank.",
+    "what_to_do": "Hang up or stop replying, and never send money or buy gift cards because someone told you to. If you already paid or shared account details, call your bank right away.",
+    "sources": [
+      {
+        "name": "Hawaii Police Department: Police warn public about scams during the holiday season (Dec 11, 2026)",
+        "url": "https://www.hawaiipolice.gov/police-warn-public-about-scams-during-the-holiday-season/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-11-seasonal-job-scams-ftc",
     "date": "2026-12-11",
     "channels": [
@@ -493,6 +528,10 @@
       {
         "name": "WHIO-TV, reporting the Miami County (Ohio) Sheriff's Office jury duty scam warning (Dec 10, 2026)",
         "url": "https://www.whio.com/news/local/sheriffs-office-warns-jury-duty-phone-scam-calls-miami-co/YEH4BCEDK5HMDPI4ZAEUWYLI2Q/"
+      },
+      {
+        "name": "FOX West Texas via Yahoo News, reporting the Taylor County (Texas) Sheriff's Office warning (Dec 11, 2026)",
+        "url": "https://www.yahoo.com/news/articles/taylor-county-sheriff-warns-phone-224748086.html"
       }
     ]
   },
