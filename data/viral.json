@@ -32,6 +32,22 @@
     ]
   },
   {
+    "id": "2026-12-10-fake-post-jensen-huang-i-love-alice",
+    "date": "2026-12-10",
+    "kind": "Fake post",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Jensen Huang post hiding the words \"I love Alice\"",
+    "summary": "A post shared on X claimed the Nvidia CEO had written lines whose first letters spell \"I love Alice.\" Lead Stories found it is not on his account and is dated weeks before he made his first post on X.",
+    "tell": "The post is dated before his account's first real post, and a search of his account turns up nothing.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 10, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-jensen-huang-did-not-make-x-post-with-first-letters-of-each-line-spelling-i-love-alice-he-was-not-on-x-yet.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-09-ai-video-nypd-arresting-ice-agents",
     "date": "2026-12-09",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 4, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-rapper-lil-wayne-collapse-in-miami-restaurant-ai-generated.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-03-old-video-iranian-attack-us-panic",
-    "date": "2026-12-03",
-    "kind": "Old video, new claim",
-    "verdict": "Misleading",
-    "political": false,
-    "title": "Crowd panic after an Iranian attack in the U.S.",
-    "summary": "A \"just in\" video was said to show people panicking after an Iranian attack inside the United States in early December. Lead Stories found the clip had been online since at least August 2026, and an earlier AFP check traced it to Indonesia.",
-    "tell": "The clip was online months before the event it claims to show, so checking when it first appeared gives it away.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 3, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-video-does-not-show-iranian-attack-in-us-in-december-2026.html"
       }
     ]
   }

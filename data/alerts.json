@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-13-fake-disaster-relief-calls-st-lucie",
+    "date": "2026-12-13",
+    "channels": [
+      "Phone call"
+    ],
+    "title": "Calls from fake state disaster relief workers",
+    "summary": "The St. Lucie County (Fla.) Sheriff's Office says a resident got a call from someone claiming to work with the state's emergency response team who had convincing details. When asked for identification the caller gave none, and the number could not be reached when called back. Caller ID can't be relied on to show who is really calling.",
+    "what_to_do": "Don't give personal or financial details to someone who calls about disaster help; check with the agency yourself using a number you look up. Never pay an upfront fee for government disaster relief.",
+    "sources": [
+      {
+        "name": "WPBF 25, reporting the St. Lucie County (Fla.) Sheriff's Office warning (Dec 12, 2026)",
+        "url": "https://www.wpbf.com/article/florida-disaster-relief-scam-warning-st-lucie/74683428"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-13-fake-ic3-phone-account-calls-henry-county",
+    "date": "2026-12-13",
+    "channels": [
+      "Phone call"
+    ],
+    "title": "Calls from a fake FBI crime center about your phone",
+    "summary": "The Henry County (Iowa) Sheriff's Office says a caller posing as the FBI's Internet Crime Complaint Center told a resident that a phone account opened in their name had been used for illegal activity. The caller said the resident had to file a police report in Washington, D.C., or lose phone service. The resident called their real phone company and learned none of it was true.",
+    "what_to_do": "Be wary of surprise calls that accuse you of a crime or threaten to cut off service, and don't share personal details. Check with your phone company at a number you know is real, and report the call to your local police.",
+    "sources": [
+      {
+        "name": "Ottumwa Radio, reporting the Henry County (Iowa) Sheriff's Office warning (Dec 11, 2026)",
+        "url": "https://ottumwaradio.com/2026/12/henry-county-sheriffs-office-warns-residents-about-phone-scam/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-12-qr-code-mystery-package-missouri-ag",
     "date": "2026-12-12",
     "channels": [
@@ -532,6 +564,14 @@
       {
         "name": "FOX West Texas via Yahoo News, reporting the Taylor County (Texas) Sheriff's Office warning (Dec 11, 2026)",
         "url": "https://www.yahoo.com/news/articles/taylor-county-sheriff-warns-phone-224748086.html"
+      },
+      {
+        "name": "WHIO via K99.1FM, reporting the Clark County (Ohio) Sheriff's Office warning (Dec 10, 2026)",
+        "url": "https://www.k991fm.com/news/local/clark-county-sheriffs-office-warns-residents-phone-scams/XSFSMEF3VBDTXC5FDCSOPZ2VQY/"
+      },
+      {
+        "name": "Glasgow News 1 via WCLU Radio, reporting the Glasgow (Ky.) Police Department warning (Dec 10, 2026)",
+        "url": "https://www.wcluradio.com/2026/12/10/glasgow-police-warn-of-scammer-seeking-payment-to-clear-warrants/"
       }
     ]
   },
@@ -575,7 +615,7 @@
       "Phone call"
     ],
     "title": "Calls offering early jail release for a fee",
-    "summary": "Police in Perry, Georgia, say scammers are calling families of people held at the county jail. The callers claim the jail is overcrowded and offer an early release on an ankle monitor if the family pays through Cash App, Chime or a similar service. The detention center does not make these calls or take payment this way. Police and sheriff's offices in Georgia, Idaho, Washington, South Carolina and Indiana have warned about calls like this.",
+    "summary": "Police in Perry, Georgia, say scammers are calling families of people held at the county jail. The callers claim the jail is overcrowded and offer an early release on an ankle monitor if the family pays through Cash App, Chime or a similar service. The detention center does not make these calls or take payment this way. Police and sheriff's offices in Georgia, Idaho, Washington, South Carolina, Indiana and Louisiana have warned about calls like this.",
     "what_to_do": "Hang up and call the jail or the district attorney's office yourself, using a number you look up. Never send money through a payment app to someone who calls about a relative's release.",
     "sources": [
       {
@@ -597,6 +637,10 @@
       {
         "name": "WTHR via Yahoo News, reporting the Fishers (Ind.) Police Department warning (Dec 7, 2026)",
         "url": "https://www.yahoo.com/news/articles/fishers-police-warn-scam-calls-192914206.html"
+      },
+      {
+        "name": "KPLC, reporting the Calcasieu Parish (La.) Sheriff's Office warning (Dec 12, 2026)",
+        "url": "https://www.kplctv.com/2026/12/13/calcasieu-sheriff-warns-scam-targeting-families-incarcerated-people/"
       }
     ]
   },
