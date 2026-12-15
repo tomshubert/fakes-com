@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-14-ai-video-supermarket-shelves-domino",
+    "date": "2026-12-14",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Supermarket shelves collapsing like dominoes",
+    "summary": "A video on X claimed to show store security footage of a worker on a ladder setting off a chain reaction that knocked down shelves across a huge supermarket. Lead Stories found it was made with AI: a detection tool rated it almost certainly AI-generated, and Google's SynthID check found an OpenAI watermark.",
+    "tell": "The falling shelves roll like an ocean wave, and at one point they pass right through a shopper and his cart without touching them.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 14, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-shelves-collapsing-like-dominoes-in-massive-supermarket.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-14-satire-dolphinese-slurs",
+    "date": "2026-12-14",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Scientists finding human slurs in dolphin language",
+    "summary": "A headline screenshot shared on X claimed biologists had decoded \"Dolphinese\" and found it full of insults for humans. Lead Stories traced it to a 2022 story from a self-described comedy and satire site and found no such research.",
+    "tell": "The screenshot hides where the story came from, and the original article is years old and labeled as satire.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 14, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-dolphinese-slur-words-humans.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-11-false-rumor-marvel-sues-rockstar-gta6",
     "date": "2026-12-11",
     "kind": "False rumor",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 4, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-no-evidence-fbi-raided-ilhan-omars-home-found-thousands-of-pre-filled-minnesota-ballots-comedian-made-up-story.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-04-melania-barron-rushed-to-safety-ai-video",
-    "date": "2026-12-04",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": true,
-    "title": "Melania and Barron Trump rushed to safety",
-    "summary": "A Facebook video was said to show Melania and Barron Trump being hurried to safety after an event. Lead Stories found no news reports of any such incident, and Facebook itself labeled the post as likely made with AI.",
-    "tell": "When Barron reaches for a door, two doors swing open in different directions.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 4, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-of-melania-barron-trump-being-rushed-to-safety-ai.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-04-lil-wayne-miami-collapse-ai-video",
-    "date": "2026-12-04",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Lil Wayne collapsing in a Miami restaurant",
-    "summary": "A video shared on X was said to show rapper Lil Wayne collapsed in a Miami restaurant. Lead Stories found no news reports of any such incident, and the rapper's representatives told reporters the clip was made with AI.",
-    "tell": "A chair grows armrests as it turns and a hand passes through the cushion, while people nearby don't react.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 4, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-rapper-lil-wayne-collapse-in-miami-restaurant-ai-generated.html"
       }
     ]
   }

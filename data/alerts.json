@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-12-15-fake-fdic-money-recovery-south-hadley",
+    "date": "2026-12-15",
+    "channels": [
+      "Phone",
+      "Email",
+      "Text"
+    ],
+    "title": "Fake FDIC contacts offering to get lost money back",
+    "summary": "Police in South Hadley, Mass., say scammers are pretending to be the FDIC, using official-looking letters, calls, emails and texts. They may offer to recover money you lost in an earlier scam or threaten legal action, then ask for bank details, passwords or your Social Security number, or for payment by gift card, wire transfer or cryptocurrency. The FDIC does not reach out out of the blue to ask for money or sensitive personal information.",
+    "what_to_do": "Don't reply, click links or share personal details. If you're unsure, contact the FDIC yourself using the phone number or website you look up on your own.",
+    "sources": [
+      {
+        "name": "WWLP via Yahoo News, reporting the South Hadley (Mass.) Police Department warning (Dec 14, 2026)",
+        "url": "https://www.yahoo.com/news/articles/south-hadley-police-warn-residents-194307711.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-15-gift-card-scams-ohio-commerce-ag",
+    "date": "2026-12-15",
+    "channels": [
+      "In stores",
+      "Phone"
+    ],
+    "title": "Holiday gift card scams, including tampered cards",
+    "summary": "Ohio's Division of Financial Institutions and Attorney General warn that gift cards on store racks can be tampered with so thieves capture the card number and PIN and drain the money. They also warn about callers posing as government agencies, utilities, police, tech support or a relative in trouble who ask to be paid with gift cards. Once a scammer has the number and PIN, the money can be moved quickly.",
+    "what_to_do": "Buy gift cards from trusted sellers, check the packaging for tampering, keep your receipt, and never give a card number or PIN to someone you don't know. Check a balance only through the website or phone number printed on the card.",
+    "sources": [
+      {
+        "name": "The Van Wert Independent, reporting the Ohio Department of Commerce and Ohio Attorney General warning (Dec 13, 2026)",
+        "url": "https://thevwindependent.com/news/2026/12/13/beware-of-holiday-season-gift-card-scams/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-13-fake-disaster-relief-calls-st-lucie",
     "date": "2026-12-13",
     "channels": [
