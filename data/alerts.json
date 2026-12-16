@@ -1,5 +1,23 @@
 [
   {
+    "id": "2026-12-16-bitcoin-atm-holiday-scams-mobile-county-da",
+    "date": "2026-12-16",
+    "channels": [
+      "Phone call",
+      "Text",
+      "Social media"
+    ],
+    "title": "Anyone sending you to a Bitcoin ATM is a scammer",
+    "summary": "The Mobile County (Ala.) District Attorney's Office says holiday scammers are steering people to cryptocurrency, posing as a relative in trouble, as officials claiming an overdue bill or a warrant, or as Christmas charities asking for crypto donations. Some push you to a Bitcoin ATM to pay a fine, clear a warrant or protect your savings, and want you to stay on the phone and keep it secret. The office says it will never send anyone to a Bitcoin ATM to settle a warrant or a fine.",
+    "what_to_do": "Hang up and call the agency or relative at a number you look up yourself, and never use a crypto ATM because a caller told you to. If you've already paid, keep receipts and screenshots and report it to your local police or district attorney right away.",
+    "sources": [
+      {
+        "name": "FOX10 (WALA), reporting the Mobile County (Ala.) District Attorney's Office warning (Dec 14, 2026)",
+        "url": "https://www.fox10tv.com/2026/12/14/mobile-county-da-warns-holiday-crypto-scams-urges-quick-reporting/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-15-fake-fdic-money-recovery-south-hadley",
     "date": "2026-12-15",
     "channels": [
@@ -207,12 +225,20 @@
       "Video call"
     ],
     "title": "Fake bank calls that hand you to a fake FBI agent",
-    "summary": "The FBI's San Diego office says scammers call pretending to be your bank or card company, claim you're a suspect in an FBI case such as illegal gun buying or cartel money laundering, then pass you to a fake FBI agent. Some fake real FBI phone numbers or use an FBI-style backdrop on video calls. They rush you, tell you not to talk to family or your bank, and move you to encrypted messaging apps.",
-    "what_to_do": "Hang up; the FBI says it never demands payment, asks for personal information or threatens arrest over the phone. Report the call to the FBI's Internet Crime Complaint Center and your local police.",
+    "summary": "FBI offices in San Diego and Atlanta say scammers call pretending to be your bank or another agency, claim you're tied to an FBI case, then pass you to a fake FBI agent who may send fake credentials, sometimes made with AI and using a real agent's name. They rush you, tell you not to talk to family or your bank, and push you to pay fees or bail or move money to a \"secure account.\" In Grand Island, Neb., police say an 82-year-old woman mailed $20,000 in cash in a lockbox after a caller posing as an FBI agent told her to withdraw it; police got it back.",
+    "what_to_do": "Hang up; the FBI says it never asks you to send money, gift cards, cryptocurrency or valuables. Look up your local FBI field office's number yourself to check, and report the call to the FBI's Internet Crime Complaint Center and your local police.",
     "sources": [
       {
         "name": "CBS 8 (KFMB) via Yahoo News, reporting the FBI San Diego Field Office warning (Dec 5, 2026)",
         "url": "https://www.yahoo.com/news/us/articles/fbi-warns-san-diegans-scam-014743682.html"
+      },
+      {
+        "name": "WJCL, reporting the FBI Atlanta Field Office warning (Dec 14, 2026)",
+        "url": "https://www.wjcl.com/article/georgia-fbi-agent-impersonation-scam-warning/74701818"
+      },
+      {
+        "name": "WOWT, reporting the Grand Island (Neb.) Police Department warning (Dec 15, 2026)",
+        "url": "https://www.wowt.com/2026/12/15/police-recover-20000-grand-island-woman-sent-scammer/"
       }
     ],
     "featured": {
@@ -625,6 +651,14 @@
       {
         "name": "Glasgow News 1 via WCLU Radio, reporting the Glasgow (Ky.) Police Department warning (Dec 10, 2026)",
         "url": "https://www.wcluradio.com/2026/12/10/glasgow-police-warn-of-scammer-seeking-payment-to-clear-warrants/"
+      },
+      {
+        "name": "MyNewsLA, reporting the Los Angeles County Sheriff's Department jury duty scam warning (Dec 14, 2026)",
+        "url": "https://mynewsla.com/uncategorized/2026/12/14/lasd-warns-public-of-jury-duty-phone-scams/"
+      },
+      {
+        "name": "News 9, reporting the Purcell (Okla.) Police Department warning (Dec 15, 2026)",
+        "url": "https://news9.com/crime/purcell-police-warn-of-fake-jury-duty-warrant-calls"
       }
     ]
   },

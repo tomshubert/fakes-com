@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-14-dallas-christmas-permit-rumor",
+    "date": "2026-12-14",
+    "kind": "False rumor",
+    "verdict": "Misleading",
+    "political": true,
+    "title": "Dallas requiring a permit to celebrate Christmas at home",
+    "summary": "Posts on X claimed Dallas passed a law making Christians get a permit to celebrate Christmas in their own homes. Lead Stories found the Dec. 9 city ordinance only updates permit rules for temporary outdoor displays that need traffic control, and it never mentions Christians or Christmas.",
+    "tell": "The ordinance is posted on the city's website, and its text says nothing about religion or holidays at home.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 14, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-dallas-government-did-not-pass-law-requiring-permit-to-celebrate-christmas-at-home.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-14-ai-photos-trump-football-face",
+    "date": "2026-12-14",
+    "kind": "AI photo",
+    "verdict": "Fake",
+    "political": true,
+    "title": "Trump hit in the face by footballs at two games",
+    "summary": "A website posted photos it said showed Trump struck in the face by a football at the Army-Navy game and again at a Bengals-Chiefs game. Lead Stories found that detection tools from Google and OpenAI flagged both images as made with OpenAI tools, and no news outlet reported either incident.",
+    "tell": "A moment that dramatic at a televised game would be widely reported, and no news outlet covered it.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 14, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-photos-show-trump-getting-hit-in-face-with-football-ai.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-14-ai-video-supermarket-shelves-domino",
     "date": "2026-12-14",
     "kind": "AI video",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 7, 2026)",
         "url": "https://hoax-alert.leadstories.com/2026/12/fact-check-fake-video-of-rescued-mother-doe-ai.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-04-trump-buffett-wasted-life-fake-post",
-    "date": "2026-12-04",
-    "kind": "AI image",
-    "verdict": "Fake",
-    "political": true,
-    "title": "Trump post calling Warren Buffett a \"wasted life\"",
-    "summary": "A screenshot claimed Donald Trump posted harsh words about Warren Buffett after the investor died. Lead Stories found no such post on Trump's Truth Social account or its archive, and a detection tool found an AI watermark in the image.",
-    "tell": "The screenshot is missing the posting date that real Truth Social screenshots show.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 4, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-trump-did-not-write-post-describing-warren-buffett-as-wasted-life-and-supporter-of-crooked-hillary.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-04-omar-fbi-raid-ballots-false",
-    "date": "2026-12-04",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": true,
-    "title": "FBI raid finding ballots at Ilhan Omar's home",
-    "summary": "A story claimed FBI agents raided Rep. Ilhan Omar's home and found thousands of filled-in Minnesota ballots. Lead Stories traced it to a Facebook page labeled as a comedian and found no news reports or FBI announcement of any such raid.",
-    "tell": "No established news outlet or FBI press release reported the raid.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 4, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-no-evidence-fbi-raided-ilhan-omars-home-found-thousands-of-pre-filled-minnesota-ballots-comedian-made-up-story.html"
       }
     ]
   }
