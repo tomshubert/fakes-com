@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-16-ai-opening-florida-bodycam",
+    "date": "2026-12-16",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Bodycam showing a deputy shooting a Florida woman",
+    "summary": "A clip shared on X claimed real bodycam footage showed a Florida deputy shooting a woman in her driveway. Lead Stories found the first four seconds were made with AI and attached to real footage of a June arrest in Hernando County, and the woman was not shot.",
+    "tell": "In the fake opening seconds, the bodycam's timestamp digits blur and change shape instead of counting up normally.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 16, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-real-bodycam-footage-does-not-show-deputy-shooting-florida-woman-in-underwear-fake-addition-is-ai-generated.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-fake-page-six-zelensky-townhouse",
+    "date": "2026-12-16",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": true,
+    "title": "Zelensky buying Harvey Weinstein's old townhouse",
+    "summary": "Posts pointed to what looked like a Page Six story saying Zelensky bought Harvey Weinstein's former Manhattan townhouse for $37 million. Lead Stories found the story was on a lookalike website registered two days earlier, and Page Six's own site has no such report.",
+    "tell": "The link's web address was not Page Six's real one, and a search of the real site turns up nothing.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 16, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-zelensky-weinstein-townhouse-page-six.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-14-dallas-christmas-permit-rumor",
     "date": "2026-12-14",
     "kind": "False rumor",
@@ -156,38 +188,6 @@
       {
         "name": "AFP Fact Check via Yahoo News (Dec 9, 2026)",
         "url": "https://malaysia.news.yahoo.com/ai-generated-footage-falsely-shows-120900251.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-08-staged-skit-student-smashes-teacher-phone",
-    "date": "2026-12-08",
-    "kind": "Staged video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Student smashing her teacher's phone in class",
-    "summary": "A video passed around as a real classroom fight showed a student arguing with a teacher, smashing her phone and being walked out by a guard. Lead Stories found it was a staged skit first posted in 2024 by a content creator's page, with no sign it ever happened.",
-    "tell": "The wall clock reads about 6:30 p.m. during what is called the last class, and the classroom door opens onto furniture and a clothing rack instead of a hallway.",
-    "sources": [
-      {
-        "name": "Lead Stories via Yahoo News (Dec 8, 2026)",
-        "url": "https://www.yahoo.com/news/us/articles/fact-check-video-does-not-013504443.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-07-ai-video-doe-fawn-guardrail-rescue",
-    "date": "2026-12-07",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Woman rescuing a doe and fawn stuck at a guardrail",
-    "summary": "A video shared on X showed a woman freeing a doe and her fawn trapped behind a roadside guardrail, passed around as real footage. Lead Stories found it was made with AI: the post itself carried a \"Made with AI\" label, and several detection tools flagged it.",
-    "tell": "The guardrail keeps changing shape, the deer seems to bend the metal, and a two-way road suddenly has both lanes going the same way.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 7, 2026)",
-        "url": "https://hoax-alert.leadstories.com/2026/12/fact-check-fake-video-of-rescued-mother-doe-ai.html"
       }
     ]
   }

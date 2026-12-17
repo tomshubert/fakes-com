@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-17-fake-jury-duty-papers-jefferson-county-ar",
+    "date": "2026-12-17",
+    "channels": [
+      "In person",
+      "Phone call",
+      "Payment app"
+    ],
+    "title": "Fake jury duty papers at your door, then a call",
+    "summary": "The Jefferson County (Ark.) Sheriff's Office says scammers came to a woman's home to have her sign for jury duty papers, then called to say she had missed jury duty and now had a warrant. Callers posing as deputies kept her on the phone for nearly two hours, and she sent $2,500 through Venmo. Sheriff's offices in Columbus County, N.C., and LaGrange County, Ind., are also warning about callers who claim you have a warrant or missed jury duty and must pay to avoid arrest.",
+    "what_to_do": "Hang up and call the sheriff's office at a number you look up yourself; deputies don't call demanding payment to clear a warrant. Treat any request to pay by Venmo, Cash App, gift cards or a similar app as a scam.",
+    "sources": [
+      {
+        "name": "Deltaplex News, reporting the Jefferson County (Ark.) Sheriff's Office warning (Dec 15, 2026)",
+        "url": "https://www.deltaplexnews.com/local-news/jefferson-county-sheriffs-office-warns-of-jury-duty-scam-after-resident-loses-2500/"
+      },
+      {
+        "name": "WECT, reporting the Columbus County (N.C.) Sheriff's Office warning (Dec 15, 2026)",
+        "url": "https://www.wect.com/2026/12/15/scammers-impersonate-law-enforcement-columbus-county-phone-scam/"
+      },
+      {
+        "name": "WNDU, reporting the LaGrange County (Ind.) Sheriff's Office warning (Dec 16, 2026)",
+        "url": "https://www.wndu.com/2026/12/16/lagrange-county-sheriff-warns-scam-calls-claiming-residents-have-outstanding-warrants/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-bitcoin-atm-holiday-scams-mobile-county-da",
     "date": "2026-12-16",
     "channels": [
@@ -239,6 +265,10 @@
       {
         "name": "WOWT, reporting the Grand Island (Neb.) Police Department warning (Dec 15, 2026)",
         "url": "https://www.wowt.com/2026/12/15/police-recover-20000-grand-island-woman-sent-scammer/"
+      },
+      {
+        "name": "WECT, reporting the Town of Oak Island (N.C.) warning (Dec 15, 2026)",
+        "url": "https://www.wect.com/2026/12/15/oak-island-officials-warn-phone-scam-targeting-bank-accounts/"
       }
     ],
     "featured": {
