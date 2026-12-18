@@ -3,13 +3,13 @@
     "id": "2026-12-17-fake-jury-duty-papers-jefferson-county-ar",
     "date": "2026-12-17",
     "channels": [
-      "In person",
       "Phone call",
+      "In person",
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "The Jefferson County (Ark.) Sheriff's Office says scammers came to a woman's home to have her sign for jury duty papers, then called to say she had missed jury duty and now had a warrant. Callers posing as deputies kept her on the phone for nearly two hours, and she sent $2,500 through Venmo. Sheriff's offices in Columbus County, N.C., and LaGrange County, Ind., are also warning about callers who claim you have a warrant or missed jury duty and must pay to avoid arrest.",
-    "what_to_do": "Hang up and call the sheriff's office at a number you look up yourself; deputies don't call demanding payment to clear a warrant. Treat any request to pay by Venmo, Cash App, gift cards or a similar app as a scam.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio and Pennsylvania have warned about this.",
+    "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
         "name": "Deltaplex News, reporting the Jefferson County (Ark.) Sheriff's Office warning (Dec 15, 2026)",
@@ -22,8 +22,31 @@
       {
         "name": "WNDU, reporting the LaGrange County (Ind.) Sheriff's Office warning (Dec 16, 2026)",
         "url": "https://www.wndu.com/2026/12/16/lagrange-county-sheriff-warns-scam-calls-claiming-residents-have-outstanding-warrants/"
+      },
+      {
+        "name": "WCVB, reporting an FBI warning about fake police calls (Dec 17, 2026)",
+        "url": "https://www.wcvb.com/article/fbi-police-scam-calls-arrest-threat/74734636"
+      },
+      {
+        "name": "WHIO, reporting the Springfield (Ohio) Police Division warning (Dec 17, 2026)",
+        "url": "https://www.whio.com/news/local/springfield-police-warn-residents-about-phone-scams/XGBQWJHXKVGJ7LEZJNBCM2SOSA/"
+      },
+      {
+        "name": "WDAD, reporting the Pennsylvania State Police and Indiana County (Pa.) Sheriff's Office warning (Dec 17, 2026)",
+        "url": "https://www.wdadradio.com/2026/12/17/state-police-sheriffs-office-warning-of-scams/"
       }
-    ]
+    ],
+    "featured": {
+      "since": "2026-12-18",
+      "format": "phone call",
+      "agency": "the FBI and local police",
+      "sample": "This is the county sheriff's office. You missed jury duty and a warrant is out for your arrest. To clear it today you must pay a $1,500 fine. Do not hang up or tell anyone. Call back at 555-0142.",
+      "tells": [
+        "A call saying you missed jury duty or have a warrant",
+        "Pay now or be arrested",
+        "Payment by gift card, payment app or bitcoin"
+      ]
+    }
   },
   {
     "id": "2026-12-16-bitcoin-atm-holiday-scams-mobile-county-da",
@@ -1446,6 +1469,23 @@
       {
         "name": "FBI IC3 Public Service Announcement I-101526-3-PSA",
         "url": "https://www.ic3.gov/PSA/2026/PSA261015-3"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-18-fake-police-charges-gift-cards-nysp",
+    "date": "2026-12-18",
+    "channels": [
+      "Phone call",
+      "Gift cards"
+    ],
+    "title": "Fake police calls about charges, paid in gift cards",
+    "summary": "New York State Police say callers posing as police or government agents claim you face serious criminal charges, such as money laundering, and threaten arrest if you push back. They tell you to keep it secret, take out cash and buy expensive gift cards at stores, stay on the phone for hours feeding you stories to tell bank and store staff, then ask for the card numbers and PINs.",
+    "what_to_do": "Hang up and never pay under threat; law enforcement doesn't call demanding money to settle criminal charges. Talk to someone you trust and contact your local police, and save any voicemails and phone numbers.",
+    "sources": [
+      {
+        "name": "WBNG, reporting the New York State Police warning (Dec 17, 2026)",
+        "url": "https://www.wbng.com/2026/12/17/state-police-warn-phone-scam-demanding-gift-cards-avoid-arrest/"
       }
     ]
   }

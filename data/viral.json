@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-17-ai-video-lego-taj-mahal",
+    "date": "2026-12-17",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "A 5-year-old smashing a $100,000 LEGO Taj Mahal",
+    "summary": "A video shared on Instagram claimed a young boy wrecked a $100,000 LEGO Taj Mahal and his mother refused to pay. Lead Stories found the clip was AI-made: it first appeared on TikTok in June with an AI-generated label, and a detection tool flagged it as AI.",
+    "tell": "The earliest copy on TikTok carries a \"Contains AI-generated media\" label in the corner.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 17, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-5-year-old-boy-destroying-100000-dollar-lego-taj-mahal-masterpiece-it-is-ai-generated.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-false-rumor-bill-gates-last-christmas",
+    "date": "2026-12-17",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Bill Gates blog post calling this \"our last Christmas\"",
+    "summary": "Posts on X claimed Bill Gates wrote a blog post warning Americans to enjoy their final Christmas before a mass die-off. Lead Stories found no such post on his official site or in any established news report, and the Gates Foundation said the claim is false.",
+    "tell": "A supposed post from a famous person that never appears on their own website, said to be a draft that was taken down.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 17, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-bill-gates-did-not-write-a-blog-post-entitled-our-last-christmas-before-everything-changes.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-ai-opening-florida-bodycam",
     "date": "2026-12-16",
     "kind": "AI video",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 9, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-clips-of-nypd-arresting-ice-agents-are-not-real-footage.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-09-ai-video-prince-harry-dinner-collapse",
-    "date": "2026-12-09",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Prince Harry collapsing at a fancy dinner",
-    "summary": "A short clip on X claimed to show Prince Harry fainting at a private dinner while Prince William and Catherine looked on. Lead Stories found no news reports of any such event and said the video was made with AI, closely matching a fake Lil Wayne restaurant video from a week earlier.",
-    "tell": "Harry's chair disappears as people help him down, and William's arm seems to pass right through his.",
-    "sources": [
-      {
-        "name": "Lead Stories via Yahoo News (Dec 9, 2026)",
-        "url": "https://www.yahoo.com/entertainment/celebrity/royals/articles/fact-check-fake-video-shows-023706363.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-09-ai-video-gordons-bay-coastal-flooding",
-    "date": "2026-12-09",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Giant waves swallowing a South African beach town",
-    "summary": "A Facebook reel claimed to show huge waves washing over cars, trees and buildings in Gordon's Bay, South Africa. AFP Fact Check found the clip was made with AI: the earliest upload carried TikTok's AI label, the coastline doesn't match the town, and no weather service or news outlet reported such flooding.",
-    "tell": "Parked cars later turn up on top of a building, and water rolls through cars and trees as if nothing were there.",
-    "sources": [
-      {
-        "name": "AFP Fact Check via Yahoo News (Dec 9, 2026)",
-        "url": "https://malaysia.news.yahoo.com/ai-generated-footage-falsely-shows-120900251.html"
       }
     ]
   }
