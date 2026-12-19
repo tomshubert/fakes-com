@@ -44,7 +44,7 @@ export async function onRequestGet({ request, env }) {
     const micros = Number((await kv.get(`cost:office:${tid}:${month}`)) || 0);
     const billed = await kv.get(`office:billed:${month}:${tid}`);
     let revenue = 0;
-    if (billed) { try { const b = JSON.parse(billed); revenue = Math.round(b.users * b.rate * 100) / 100; } catch {} }
+    if (billed) { try { const b = JSON.parse(billed); revenue = Math.round((b.billedUsers || b.users) * b.rate * 100) / 100; } catch {} }
     const c = clients[tid];
     office.push({ tid, name: c ? c.name : "(no longer a client)", checks: checksBy[tid] || 0, aiCost: dollars(micros), revenue, billed: !!billed });
   }
