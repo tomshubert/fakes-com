@@ -85,7 +85,8 @@ async function checkout() {
   if (!$("accept").checked) { say("payMsg", "Please tick the box to accept the terms."); $("accept").focus(); return; }
   busy(btn, true, "Opening secure payment…"); say("payMsg", "");
   if (!token) token = await silentToken();
-  const d = await api({ action: "checkout", accept: true });
+  let ref = ""; try { ref = sessionStorage.getItem("fakesRef") || ""; } catch {}
+  const d = await api({ action: "checkout", accept: true, ref });
   if (d.error || !d.url) { busy(btn, false, "Continue to payment"); say("payMsg", esc(d.error || "Couldn't start the payment.")); return; }
   location.href = d.url;
 }
@@ -107,6 +108,8 @@ async function activate(btn) {
     ${d.install === "failed"
       ? `<p class="note">We couldn't install the button automatically (${esc(d.note)}). You can add it yourself: in the Microsoft 365 admin center, go to <b>Settings</b>, <b>Integrated apps</b>, <b>Upload custom apps</b>, choose <b>Provide link to manifest file</b>, and paste <span class="mono">https://office.fakes.com/office/addin/manifest.xml</span>. Assign it to everyone. Or come back to this page and choose <b>Install the button again</b>.</p>`
       : `<p>The <b>Check with Fakes</b> button is being added to Outlook for everyone in your organization. Microsoft can take up to 24 hours to show it. People may need to close and reopen Outlook.</p>`}
+    <p>You can see your subscription, update your card, or cancel any time at <a href="/account">office.fakes.com/account</a>.</p>
+    ${d.refCode ? `<p><b>Like it?</b> Tell another office: <span class="mono">https://office.fakes.com/signup?ref=${esc(d.refCode)}</span></p>` : ""}
     <p>Questions or changes: <b>hello@fakes.com</b>.</p>`);
 }
 
@@ -126,6 +129,7 @@ async function init() {
   pca = new PublicClientApplication({ auth: { clientId, authority: "https://login.microsoftonline.com/organizations", redirectUri: location.origin + "/office/admin" }, cache: { cacheLocation: "sessionStorage" } });
   await pca.initialize();
   $("approve").href = approveUrl();
+  if (/^[a-z0-9]{7}$/.test(q.get("ref") || "")) { try { sessionStorage.setItem("fakesRef", q.get("ref")); } catch {} }
   if (q.get("paid")) return activate();
   if (q.get("req")) {
     show("s-approve");

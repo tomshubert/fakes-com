@@ -67,7 +67,7 @@ function render(d) {
     return `<tr>
       <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span></td>
       <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
-      <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Tom invoices"}</td>
+      <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Tom invoices"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
       <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>
       <td>${esc(niceDate(c.start))}</td>
       <td class="num">${ch ? money(ch.total) : "—"}${sent}</td>

@@ -6,10 +6,14 @@
 //   {action:"activate", session}   after payment: install the Outlook button for everyone and enroll the office
 //   {action:"update"}              already subscribed: re-count users and update the subscription
 //   {action:"install"}             already subscribed: install (or re-install) the Outlook button
+//   {action:"status"}              the account page (office.fakes.com/account): subscription status
+//   {action:"portal"}              Stripe's page to update the card, see invoices or cancel
+//   {action:"cancel"} / "resume"   cancel at the end of the paid month, or undo that
+// Only Microsoft 365 admins get anywhere: every action first calls Exchange's admin service with their sign-in.
 import { exchangeTokenOk, claimsOf, countUserMailboxes, orgName, installForEveryone } from "../../../lib/exchange.js";
 import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
 import { stripe, stripeMode } from "../../../lib/stripe.js";
-import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable } from "../../../lib/office-signup.js";
+import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable, billingPortalUrl, cancelAtPeriodEnd, resumeSubscription, newRefCode } from "../../../lib/office-signup.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -50,7 +54,8 @@ export async function onRequestPost({ request, env }) {
     let users, org;
     try { [users, org] = await Promise.all([countUserMailboxes(token, tid), orgName(token, tid)]); }
     catch (e) { return json({ error: friendly(e) }, 400); }
-    const s = await createCheckout(env, { tid, org: org || "Office", users, email, origin });
+    const ref = /^[a-z0-9]{7}$/.test(String(b.ref || "")) ? b.ref : "";
+    const s = await createCheckout(env, { tid, org: org || "Office", users, email, origin, ref });
     return json({ url: s.url });
   }
 
@@ -65,12 +70,52 @@ export async function onRequestPost({ request, env }) {
     let install = "installed", note = "";
     try { install = await installForEveryone(token, tid); } catch (e) { install = "failed"; note = friendly(e); }
     clients[tid].installed = install !== "failed";
+    if (!clients[tid].refCode) clients[tid].refCode = newRefCode();
+    const ref = s.metadata && s.metadata.ref;
+    if (ref && !clients[tid].referredBy) {
+      const by = Object.entries(clients).find(([t, x]) => x.refCode === ref && t !== tid);
+      if (by) clients[tid].referredBy = by[0];
+    }
     clients[tid].installNote = note || null;
     await saveClients(env, clients);
-    return json({ ok: true, install, note, org: clients[tid].name, users, billed: billable(users) });
+    return json({ ok: true, install, note, org: clients[tid].name, users, billed: billable(users), refCode: clients[tid].refCode });
+  }
+
+  if (b.action === "status") {
+    let org;
+    try { org = await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    if (!existing) return json({ org, admin: email, status: "none" });
+    if (existing.billing !== "stripe") return json({ org: existing.name, admin: email, status: "managed", active: !!existing.active });
+    if (!existing.refCode) { existing.refCode = newRefCode(); clients[tid] = existing; await saveClients(env, clients); }
+    let sub = null;
+    try { sub = await stripe(env, `subscriptions/${existing.stripe.subscription}`, null, "GET"); } catch {}
+    const item = sub && sub.items && sub.items.data && sub.items.data[0];
+    const periodEnd = (sub && sub.current_period_end) || (item && item.current_period_end) || null;
+    const referred = Object.values(clients).filter((x) => x.referredBy === tid).length;
+    return json({
+      org: existing.name, admin: email, status: sub ? sub.status : (existing.stripe.status || "unknown"), active: !!existing.active, mode,
+      users: existing.users, billed: billable(existing.users), monthly: quoteFor(existing.users).monthly,
+      nextBill: sub && !sub.cancel_at_period_end ? periodEnd : null, endsOn: sub && sub.cancel_at_period_end ? (sub.cancel_at || periodEnd) : null,
+      installed: existing.installed !== false, refCode: existing.refCode, referred,
+    });
   }
 
   if (!existing || existing.billing !== "stripe") return json({ error: "No subscription found for your organization." }, 404);
+
+  if (b.action === "portal") {
+    try { await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    try { return json({ url: await billingPortalUrl(env, existing.stripe.customer, origin + "/account") }); }
+    catch (e) { return json({ error: "Stripe: " + e.message }, 503); }
+  }
+  if (b.action === "cancel" || b.action === "resume") {
+    try { await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    try {
+      const sub = b.action === "cancel" ? await cancelAtPeriodEnd(env, existing) : await resumeSubscription(env, existing);
+      clients[tid] = { ...existing, stripe: { ...existing.stripe, cancelAt: b.action === "cancel" ? (sub && sub.cancel_at) : null } };
+      await saveClients(env, clients);
+      return json({ ok: true });
+    } catch (e) { return json({ error: "Stripe: " + e.message }, 503); }
+  }
 
   if (b.action === "update") {
     let users;

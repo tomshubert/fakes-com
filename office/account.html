@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your account: Fakes.com for Offices</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fakes.com/assets/site.css">
+<style>
+.office{max-width:720px;margin:0 auto;padding:40px 20px 60px}
+.office h1{font-family:var(--display);font-size:40px;line-height:1.1;margin:8px 0 12px}
+.office ol li,.office ul li{margin:6px 0}
+.office .note{background:var(--paper-2);border-left:4px solid var(--blue);padding:12px 16px;margin:20px 0}
+.office .btn[disabled]{opacity:.6;cursor:wait}
+.office .msg{color:var(--red,var(--ink));min-height:1.2em}
+.office .muted{color:var(--ink2)}
+.office table.price{border-collapse:collapse;width:100%;margin:12px 0}
+.office table.price th,.office table.price td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.office table.price td{text-align:right}
+.office .mono{font-family:ui-monospace,Consolas,monospace;font-size:14px;word-break:break-all}
+.office .check{display:flex;gap:10px;align-items:flex-start;margin:14px 0}
+.office .check input{margin-top:4px;width:18px;height:18px}
+.office .steps{color:var(--ink2);font-size:15px}
+.office h2:focus{outline:none}
+.office [hidden]{display:none!important}
+.office details.invite{margin:22px 0;border:1px solid var(--rule);border-radius:6px;padding:12px 16px}
+.office details.invite summary{cursor:pointer;font-weight:600}
+.office .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.office .grid label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.office .grid input{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
+.office .trap{position:absolute;left:-9999px}
+dialog.pop{max-width:680px;width:calc(100% - 32px);max-height:85vh;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+dialog.pop::backdrop{background:rgba(0,0,0,.45)}
+dialog.pop .bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
+dialog.pop .body{padding:4px 22px 22px}
+dialog.pop .body h1{font-size:28px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding:14px 20px"><a href="https://office.fakes.com/"><img src="/favicon.svg" alt="" width="22" height="26" style="vertical-align:middle"> <b>FAKES.COM</b></a> <span class="label" style="margin-left:8px">for offices</span></div></header>
+<main class="office">
+  <p class="label">Your account</p>
+  <h1>Your Check with Fakes subscription</h1>
+
+  <section class="step" id="a-sign">
+    <h2>Sign in</h2>
+    <p>Sign in with a Microsoft 365 administrator account for your organization (the same kind of account used to sign up).</p>
+    <p><button type="button" class="btn" id="aSign">Sign in with Microsoft</button></p>
+    <p class="msg" id="aSignMsg" role="status"></p>
+    <p class="muted">Not signed up yet? <a href="/signup">Sign up your office</a>.</p>
+  </section>
+
+  <section class="step" id="a-info" hidden>
+    <h2>Subscription</h2>
+    <div id="aInfo" aria-live="polite"></div>
+    <div id="aActions" hidden>
+      <p><button type="button" class="btn" id="aPortal">Card, invoices and receipts</button></p>
+      <p><button type="button" class="btn ghost" id="aUpdate">Re-count my users</button> <button type="button" class="btn ghost" id="aInstall">Install the button again</button></p>
+      <p><button type="button" class="btn ghost" id="aCancel">Cancel my subscription</button> <button type="button" class="btn ghost" id="aResume" hidden>Keep my subscription</button></p>
+      <div id="aCancelConfirm" class="note" hidden><p>Cancel? The button keeps working until the end of the month you've paid for, then turns off. You won't be charged again. Paid months aren't refunded.</p>
+        <p><button type="button" class="btn" id="aCancelYes">Yes, cancel</button> <button type="button" class="btn ghost" id="aCancelNo">Go back</button></p></div>
+      <p class="msg" id="aMsg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="a-refer" hidden>
+    <h2>Like it? Tell another office</h2>
+    <p>Share your link with another business. When they sign up through it, we'll know you sent them.</p>
+    <p><label for="refLink" style="font-weight:600">Your link</label><br><input id="refLink" readonly style="width:100%;max-width:460px;font:inherit;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)"></p>
+    <p><button type="button" class="btn" id="refCopy">Copy link</button> <a class="btn ghost" id="refMail" href="#">Email it</a></p>
+    <p class="msg" id="refMsg" role="status"></p>
+  </section>
+
+  <p class="note">Questions: <b>hello@fakes.com</b>.</p>
+</main>
+<script src="/office/account.js?v=b5c4916e"></script>
+</body>
+</html>
