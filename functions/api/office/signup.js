@@ -14,6 +14,7 @@ import { exchangeTokenOk, claimsOf, countUserMailboxes, orgName, installForEvery
 import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
 import { stripe, stripeMode } from "../../../lib/stripe.js";
 import { addSubscriber } from "../../../lib/subscribe.js";
+import { sendReferrals } from "../../../lib/referrals.js";
 import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable, billingPortalUrl, cancelAtPeriodEnd, resumeSubscription, newRefCode } from "../../../lib/office-signup.js";
 
 const json = (obj, status = 200) =>
@@ -56,6 +57,7 @@ export async function onRequestPost({ request, env }) {
     try { [users, org] = await Promise.all([countUserMailboxes(token, tid), orgName(token, tid)]); }
     catch (e) { return json({ error: friendly(e) }, 400); }
     const ref = /^[a-z0-9]{7}$/.test(String(b.ref || "")) ? b.ref : "";
+    if (!users) return json({ error: "We didn't find any Microsoft 365 (Exchange Online) mailboxes in your organization. The Check with Fakes button works in Outlook with Microsoft 365 email, so there's nothing to install it on yet." }, 400);
     if (b.newsletter && email) await addSubscriber(env, email, "office-signup");
     const s = await createCheckout(env, { tid, org: org || "Office", users, email, origin, ref });
     return json({ url: s.url });
@@ -103,6 +105,12 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!existing || existing.billing !== "stripe") return json({ error: "No subscription found for your organization." }, 404);
+
+  if (b.action === "refer") {
+    try { await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    const r = await sendReferrals(env, { tid, client: existing, fromName: c.name || "", fromEmail: email, to: b.emails });
+    return json(r, r.error ? 400 : 200);
+  }
 
   if (b.action === "portal") {
     try { await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }

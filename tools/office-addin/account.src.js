@@ -2,6 +2,8 @@
 // sign-up, so only admins of that organization get in) and sees the subscription, can open Stripe's page for
 // the card and invoices, re-count users, re-install the button, cancel, and share a referral link.
 import { PublicClientApplication } from "@azure/msal-browser";
+import { openReferral } from "./refer-ui.js";
+let refLinkUrl = "";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const money = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -42,7 +44,7 @@ async function load() {
   </tbody></table>${d.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}`;
   $("aActions").hidden = false;
   $("aCancel").hidden = !!d.endsOn; $("aResume").hidden = !d.endsOn;
-  const link = `https://office.fakes.com/signup?ref=${d.refCode}`;
+  const link = `https://office.fakes.com/?ref=${d.refCode}`; refLinkUrl = link;
   $("a-refer").hidden = false;
   $("refLink").value = link;
   $("refMail").href = "mailto:?subject=" + encodeURIComponent("A one-click scam check for Outlook") + "&body=" + encodeURIComponent(`We use Check with Fakes in Outlook: open a suspicious email, click the button, and it tells you in plain English whether it looks like a scam. It's $1.50 per user a month. Have a look: ${link}`);
@@ -78,6 +80,7 @@ $("aCancel").addEventListener("click", () => { $("aCancelConfirm").hidden = fals
 $("aCancelNo").addEventListener("click", () => { $("aCancelConfirm").hidden = true; });
 $("aCancelYes").addEventListener("click", async () => { $("aCancelConfirm").hidden = true; if (await act("cancel", "Canceled.")) load(); });
 $("aResume").addEventListener("click", async () => { if (await act("resume", "Your subscription will continue.")) load(); });
+$("refSend").addEventListener("click", async () => { token = token || (await getToken(false)); openReferral({ api, link: refLinkUrl }); });
 $("refCopy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("refLink").value); $("refMsg").textContent = "Copied."; }
   catch { $("refLink").select(); $("refMsg").textContent = "Press Ctrl+C to copy."; }

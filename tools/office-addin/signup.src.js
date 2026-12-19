@@ -5,6 +5,7 @@
 // 4. Back here, the button is installed for everyone in the organization and the office is enrolled.
 // The admin's sign-in stays in this browser tab; the server uses it only while answering each request.
 import { PublicClientApplication } from "@azure/msal-browser";
+import { openReferral } from "./refer-ui.js";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const money = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -75,6 +76,10 @@ function renderQuote(d) {
     $("update").hidden = k.users === d.current.users;
     show("s-quote"); return;
   }
+  if (!k.users) {
+    say("quoteBody", `<p>Signed in to <b>${esc(d.org || "your organization")}</b> as ${esc(d.admin)}.</p><p class="note">We didn't find any Microsoft 365 (Exchange Online) mailboxes in your organization. The Check with Fakes button works in Outlook with Microsoft 365 email, so there's nothing to install it on yet. If your email is somewhere else, anyone can still check messages free at <a href="https://fakes.com/check">fakes.com/check</a>. Questions: <b>hello@fakes.com</b>.</p>`);
+    $("buyArea").hidden = true; $("manageArea").hidden = true; show("s-quote"); return;
+  }
   say("quoteBody", `<p>Signed in to <b>${esc(d.org || "your organization")}</b> as ${esc(d.admin)}.</p>${lines}${k.users > 50 ? `<p class="note">More than 50 users? Email <b>hello@fakes.com</b> for a quote before you sign up.</p>` : ""}${testNote}`);
   $("buyArea").hidden = false; $("manageArea").hidden = true;
   show("s-quote");
@@ -109,8 +114,10 @@ async function activate(btn) {
       ? `<p class="note">We couldn't install the button automatically (${esc(d.note)}). You can add it yourself: in the Microsoft 365 admin center, go to <b>Settings</b>, <b>Integrated apps</b>, <b>Upload custom apps</b>, choose <b>Provide link to manifest file</b>, and paste <span class="mono">https://office.fakes.com/office/addin/manifest.xml</span>. Assign it to everyone. Or come back to this page and choose <b>Install the button again</b>.</p>`
       : `<p>The <b>Check with Fakes</b> button is being added to Outlook for everyone in your organization. Microsoft can take up to 24 hours to show it. People may need to close and reopen Outlook.</p>`}
     <p>You can see your subscription, update your card, or cancel any time at <a href="/account">office.fakes.com/account</a>.</p>
-    ${d.refCode ? `<p><b>Like it?</b> Tell another office: <span class="mono">https://office.fakes.com/signup?ref=${esc(d.refCode)}</span></p>` : ""}
+    ${d.refCode ? `<p><b>Know another office that would like this?</b> <button type="button" class="btn ghost" id="doneRefer">Tell another office</button></p>` : ""}
     <p>Questions or changes: <b>hello@fakes.com</b>.</p>`);
+  const rb = $("doneRefer");
+  if (rb) rb.addEventListener("click", () => openReferral({ api, link: `https://office.fakes.com/?ref=${d.refCode}` }));
 }
 
 async function manage(action) {
