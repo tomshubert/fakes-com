@@ -1,6 +1,6 @@
 // /api/office/clients: the office plan client list, for Tom's console at office.fakes.com/office/admin.
 // GET lists clients and this month's charges; POST adds, edits or removes one. Fakes.com admin sign-in only.
-import { loadClients, saveClients, isAdmin, chargesFor, pacificToday, DEFAULT_RATE } from "../../../lib/office-clients.js";
+import { loadClients, saveClients, isAdmin, chargesFor, billedLookup, pacificToday, nextMonth, DEFAULT_RATE } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -9,17 +9,15 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function view(env) {
   const clients = await loadClients(env);
   const month = pacificToday().slice(0, 7);
-  const charges = chargesFor(clients, month);
+  const billed = await billedLookup(env, clients, month);
+  const charges = chargesFor(clients, month, billed);
   const sent = {};
-  for (const tid of Object.keys(clients)) {
-    const s = await env.LIMITS.get(`office:billed:${month}:${tid}`);
-    if (s) sent[tid] = JSON.parse(s);
-  }
+  for (const tid of Object.keys(clients)) if (billed(tid, nextMonth(month))) sent[tid] = true;
   return {
     month, billingEmail: env.OFFICE_BILLING_EMAIL || "", defaultRate: DEFAULT_RATE,
     clients: Object.entries(clients).map(([tid, c]) => ({ tid, ...c, sentThisMonth: sent[tid] || null }))
       .sort((a, b) => a.name.localeCompare(b.name)),
-    charges: charges.map(({ tid, name, users, rate, total }) => ({ tid, name, users, rate, total })),
+    charges: charges.map(({ tid, name, users, rate, total, text }) => ({ tid, name, users, rate, total, text })), aheadMonth: nextMonth(month),
     chargesTotal: Math.round(charges.reduce((a, c) => a + c.total, 0) * 100) / 100,
   };
 }

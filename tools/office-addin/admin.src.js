@@ -42,7 +42,7 @@ async function loadClients() {
 }
 
 function lastDay(month) { const [y, m] = month.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
-function nextMonthFirst() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString("en-CA"); }
+function todayLocal() { return new Date().toLocaleDateString("en-CA"); }
 function niceDate(s) { return s ? new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "right away"; }
 
 function render(d) {
@@ -52,10 +52,11 @@ function render(d) {
   $("billto").textContent = d.billingEmail || "(not set up yet)";
   $("billday").textContent = niceDate(lastDay(d.month));
   $("chargeTotal").textContent = d.charges.length
-    ? `${money(d.chargesTotal)} for ${d.charges.length} client${d.charges.length === 1 ? "" : "s"}` : "nothing to charge yet";
+    ? `${money(d.chargesTotal)} for ${d.charges.length} client${d.charges.length === 1 ? "" : "s"}` : "nothing due";
+  $("preview").innerHTML = d.charges.map((c) => `<p><b>${esc(c.name)}</b></p><pre>${esc(c.text)}</pre>`).join("");
   const rows = d.clients.map((c) => {
     const ch = d.charges.find((x) => x.tid === c.tid);
-    const sent = c.sentThisMonth ? ` <span class="pill ok">sent</span>` : "";
+    const sent = c.sentThisMonth ? ` <span class="pill ok">billed ahead</span>` : "";
     return `<tr>
       <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span></td>
       <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span></td>
@@ -65,7 +66,7 @@ function render(d) {
       <td><button type="button" class="link" data-edit="${esc(c.tid)}">Edit</button></td></tr>`;
   }).join("");
   $("clients").innerHTML = d.clients.length
-    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th class="num">Users</th><th class="num">Per user</th><th>Billing starts</th><th class="num">This month</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th class="num">Users</th><th class="num">Per user</th><th>Billing starts</th><th class="num">Due on last day</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
     : `<p class="none">No clients yet. Add your first one below.</p>`;
   document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => edit(b.dataset.edit)));
 }
@@ -78,7 +79,7 @@ function edit(tid) {
   $("f_tid").readOnly = !!c;
   $("f_users").value = c ? c.users : "";
   $("f_rate").value = c ? Number(c.rate).toFixed(2) : Number(data.defaultRate).toFixed(2);
-  $("f_start").value = c ? c.start || "" : nextMonthFirst();
+  $("f_start").value = c ? c.start || "" : todayLocal();
   $("f_active").checked = c ? !!c.active : true;
   $("remove").hidden = !c;
   $("confirmRemove").hidden = true;

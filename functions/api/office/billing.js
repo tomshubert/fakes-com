@@ -1,8 +1,8 @@
 // /api/office/billing: monthly office plan charges, emailed to OFFICE_BILLING_EMAIL (Tom's costs inbox).
 // GET ?tick=1 is called several times a day by .github/workflows/office-billing.yml. It does nothing except
 // on the last day of the month (Pacific time), and each client's charge is sent only once per month, so it
-// needs no key. POST (Fakes.com admin only) previews a month or sends it by hand: {month, send, force}.
-import { isAdmin, sendCharges, chargesFor, loadClients, pacificToday, lastDayOf } from "../../../lib/office-clients.js";
+// needs no key. POST (Fakes.com admin only) previews or sends a run by hand: {month, send}. Already-billed months are skipped.
+import { isAdmin, sendCharges, chargesFor, loadClients, billedLookup, pacificToday, lastDayOf } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -22,6 +22,6 @@ export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Sign in with the Fakes.com admin account." }, 401);
   let b; try { b = await request.json(); } catch { b = {}; }
   const month = /^\d{4}-\d{2}$/.test(b.month || "") ? b.month : pacificToday().slice(0, 7);
-  if (!b.send) return json({ month, charges: chargesFor(await loadClients(env), month) });
-  return json(await sendCharges(env, month, { force: !!b.force }));
+  if (!b.send) { const c = await loadClients(env); return json({ month, charges: chargesFor(c, month, await billedLookup(env, c, month)) }); }
+  return json(await sendCharges(env, month));
 }
