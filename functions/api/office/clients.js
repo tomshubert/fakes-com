@@ -2,7 +2,7 @@
 // GET lists clients and this month's charges; POST adds, edits or removes one. Fakes.com admin sign-in only.
 import { changeStripeUsers, cancelAtPeriodEnd } from "../../../lib/office-signup.js";
 import { stripeMode } from "../../../lib/stripe.js";
-import { loadClients, saveClients, isAdmin, chargesFor, billedLookup, pacificToday, nextMonth, DEFAULT_RATE, MIN_USERS } from "../../../lib/office-clients.js";
+import { loadClients, saveClients, isAdmin, pacificToday, nextMonth, DEFAULT_RATE, MIN_USERS } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -11,16 +11,12 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function view(env) {
   const clients = await loadClients(env);
   const month = pacificToday().slice(0, 7);
-  const billed = await billedLookup(env, clients, month);
-  const charges = chargesFor(clients, month, billed);
-  const sent = {};
-  for (const tid of Object.keys(clients)) if (billed(tid, nextMonth(month))) sent[tid] = true;
+  const paying = Object.values(clients).filter((c) => c.billing === "stripe" && c.active);
+  const monthly = Math.round(paying.reduce((a, c) => a + Math.max(Number(c.users) || 0, MIN_USERS) * Number(c.rate || DEFAULT_RATE), 0) * 100) / 100;
   return {
-    month, billingEmail: env.OFFICE_BILLING_EMAIL || "", stripeMode: stripeMode(env), defaultRate: DEFAULT_RATE, minUsers: MIN_USERS,
-    clients: Object.entries(clients).map(([tid, c]) => ({ tid, ...c, sentThisMonth: sent[tid] || null }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
-    charges: charges.map(({ tid, name, users, rate, total, text }) => ({ tid, name, users, rate, total, text })), aheadMonth: nextMonth(month),
-    chargesTotal: Math.round(charges.reduce((a, c) => a + c.total, 0) * 100) / 100,
+    month, stripeMode: stripeMode(env), defaultRate: DEFAULT_RATE, minUsers: MIN_USERS, nextBill: nextMonth(month) + "-01",
+    summary: { paying: paying.length, monthly, canceling: paying.filter((c) => c.stripe && c.stripe.cancelAt).length, total: Object.keys(clients).length },
+    clients: Object.entries(clients).map(([tid, c]) => ({ tid, ...c })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 

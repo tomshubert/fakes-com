@@ -56,25 +56,21 @@ function render(d) {
   data = d;
   $("status").textContent = "";
   $("app").hidden = false;
-  $("billto").textContent = d.billingEmail || "(not set up yet)";
-  $("billday").textContent = niceDate(lastDay(d.month));
-  $("chargeTotal").textContent = d.charges.length
-    ? `${money(d.chargesTotal)} for ${d.charges.length} client${d.charges.length === 1 ? "" : "s"}` : "nothing due";
-  $("preview").innerHTML = d.charges.map((c) => `<p><b>${esc(c.name)}</b></p><pre>${esc(c.text)}</pre>`).join("");
+  $("stripeMode").textContent = d.stripeMode === "test" ? " (test mode: no real charges yet)" : d.stripeMode === "off" ? " (Stripe isn't set up)" : "";
+  const sm = d.summary;
+  $("billSummary").textContent = `${sm.paying} paying office${sm.paying === 1 ? "" : "s"}, ${money(sm.monthly)} a month${sm.canceling ? `, ${sm.canceling} canceling` : ""}. Next charge: ${niceDate(d.nextBill)}.`;
   const rows = d.clients.map((c) => {
-    const ch = d.charges.find((x) => x.tid === c.tid);
-    const sent = c.sentThisMonth ? ` <span class="pill ok">billed ahead</span>` : "";
     return `<tr>
       <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span></td>
       <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
-      <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Tom invoices"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
+      <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Not billed (added by hand)"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
       <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>
       <td>${esc(niceDate(c.start))}</td>
-      <td class="num">${ch ? money(ch.total) : "—"}${sent}</td>
+      <td class="num">${c.billing === "stripe" && c.active && !(c.stripe && c.stripe.cancelAt) ? money(Math.max(c.users, d.minUsers) * c.rate) : "—"}</td>
       <td><button type="button" class="link" data-edit="${esc(c.tid)}">Edit</button></td></tr>`;
   }).join("");
   $("clients").innerHTML = d.clients.length
-    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Per user</th><th>Billing starts</th><th class="num">Due on last day</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Per user</th><th>Started</th><th class="num">Monthly</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
     : `<p class="none">No clients yet. Add your first one below.</p>`;
   document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => edit(b.dataset.edit)));
 }
@@ -190,8 +186,5 @@ $("removeNo").addEventListener("click", () => { $("confirmRemove").hidden = true
 $("cancelSub").addEventListener("click", () => { $("confirmCancel").hidden = false; });
 $("cancelYes").addEventListener("click", cancelStripe);
 $("cancelNo").addEventListener("click", () => { $("confirmCancel").hidden = true; });
-$("send").addEventListener("click", () => { $("confirmSend").hidden = false; });
-$("sendYes").addEventListener("click", sendNow);
-$("sendNo").addEventListener("click", () => { $("confirmSend").hidden = true; });
 $("month").addEventListener("change", () => { if (token || CONSOLE) { loadUsage(); loadCosts(); } });
 init().catch((e) => { $("status").textContent = "Couldn't start: " + e.message; });
