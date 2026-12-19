@@ -24,6 +24,11 @@
 .office .steps{color:var(--ink2);font-size:15px}
 .office h2:focus{outline:none}
 .office [hidden]{display:none!important}
+dialog.pop{max-width:680px;width:calc(100% - 32px);max-height:85vh;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+dialog.pop::backdrop{background:rgba(0,0,0,.45)}
+dialog.pop .bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
+dialog.pop .body{padding:4px 22px 22px}
+dialog.pop .body h1{font-size:28px}
 </style>
 </head>
 <body>
@@ -80,6 +85,10 @@
 
   <p class="note">Questions before you start: <b>hello@fakes.com</b>. Anyone can still check messages for free at <a href="https://fakes.com/check">fakes.com/check</a>.</p>
 </main>
+<dialog class="pop" id="pop" aria-labelledby="popTitle">
+  <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
+  <div class="body" id="popBody"></div>
+</dialog>
 <script src="/office/signup.js"></script>
 </body>
 </html>

@@ -133,6 +133,23 @@ async function init() {
   show("s-approve");
 }
 
+// Links to our own pages (the terms) open in a window over this page, so nothing filled in here is lost.
+document.addEventListener("click", async (e) => {
+  const a = e.target.closest && e.target.closest("a[href^='/terms']");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const d = $("pop");
+  try {
+    const html = await (await fetch(a.getAttribute("href"))).text();
+    const main = new DOMParser().parseFromString(html, "text/html").querySelector("main");
+    $("popBody").innerHTML = main ? main.innerHTML : "";
+    const h = $("popBody").querySelector("h1"); if (h) h.id = "popTitle";
+  } catch { window.open(a.href, "_blank", "noopener"); return; }
+  d.showModal();
+  $("popClose").focus();
+});
+$("popClose").addEventListener("click", () => $("pop").close());
+$("pop").addEventListener("click", (e) => { if (e.target === $("pop")) $("pop").close(); });
 $("signBtn").addEventListener("click", (e) => countAndQuote(e.currentTarget));
 $("skipApprove").addEventListener("click", (e) => { e.preventDefault(); show("s-sign"); });
 $("pay").addEventListener("click", checkout);
