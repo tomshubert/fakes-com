@@ -75,7 +75,7 @@ function renderQuote(d) {
     $("update").hidden = k.users === d.current.users;
     show("s-quote"); return;
   }
-  say("quoteBody", `<p>Signed in to <b>${esc(d.org || "your organization")}</b> as ${esc(d.admin)}.</p>${lines}${testNote}`);
+  say("quoteBody", `<p>Signed in to <b>${esc(d.org || "your organization")}</b> as ${esc(d.admin)}.</p>${lines}${k.users > 50 ? `<p class="note">More than 50 users? Email <b>hello@fakes.com</b> for a quote before you sign up.</p>` : ""}${testNote}`);
   $("buyArea").hidden = false; $("manageArea").hidden = true;
   show("s-quote");
 }
