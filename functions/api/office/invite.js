@@ -1,8 +1,13 @@
 // POST /api/office/invite: someone who isn't their organization's Microsoft 365 Global Admin asks their admin
-// to finish the sign-up. Their admin gets a short email (fixed wording, no free text, so it can't be used to
-// send spam) with the link to office.fakes.com/signup, the requester gets a copy, and hello@fakes.com is told.
-// Only when both addresses share the same domain does it go straight to the admin; otherwise it comes to
-// hello@fakes.com to check and forward. Nothing is stored except per-connection and site-wide daily counts.
+// to finish the sign-up. Two steps:
+//  1. {name, email, org, admin}: both addresses must belong to a real Microsoft 365 organization (Microsoft's
+//     public sign-in directory tells us the tenant ID for a domain; personal Outlook/Hotmail addresses don't
+//     count). We email the requester a confirmation link; nothing goes to the admin yet. The request waits
+//     in KV for 24 hours (invite:pending:<token>).
+//  2. {confirm: token}, sent by the sign-up page when they open that link: if both addresses are in the SAME
+//     Microsoft 365 organization, the admin gets the setup link (fixed wording) and the requester a copy;
+//     otherwise it comes to hello@fakes.com to check and forward. hello@fakes.com is told either way.
+// Limits: 3 requests per connection and 30 site-wide a day.
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
@@ -24,10 +29,25 @@ async function send(env, to, subject, text, replyTo) {
   if (!r.ok) throw new Error("email " + r.status);
 }
 
+const CONSUMER_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad"; // personal Microsoft accounts (outlook.com, hotmail.com)
+
+// The Microsoft 365 tenant ID for an email domain, or null if the domain isn't a Microsoft 365 organization.
+export async function tenantOf(domain) {
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)) return null;
+  try {
+    const r = await fetch(`https://login.microsoftonline.com/${encodeURIComponent(domain)}/v2.0/.well-known/openid-configuration`);
+    if (!r.ok) return null;
+    const m = String((await r.json()).issuer || "").match(/microsoftonline\.com\/([0-9a-f-]{36})\//i);
+    const tid = m && m[1].toLowerCase();
+    return tid && tid !== CONSUMER_TENANT ? tid : null;
+  } catch { return null; }
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.LIMITS || !env.BREVO_API_KEY) return json({ error: "This isn't available right now. Email hello@fakes.com." }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "Something went wrong. Please try again." }, 400); }
-  if (b.website) return json({ ok: true }); // bot trap
+  if (b.website) return json({ ok: true, pending: true }); // bot trap
+  if (b.confirm) return confirm(env, String(b.confirm));
   const name = clean(b.name, 80), org = clean(b.org, 100);
   const me = clean(b.email, 254).toLowerCase(), admin = clean(b.admin, 254).toLowerCase();
   if (!name || !org) return json({ error: "Please fill in your name and your organization." }, 400);
@@ -37,7 +57,34 @@ export async function onRequestPost({ request, env }) {
   if (!(await bump(env, `invite:ip:${day}:${ip}`, PER_IP))) return json({ error: "Too many requests from this connection today. Please try again tomorrow." }, 429);
   if (!(await bump(env, `invite:site:${day}`, PER_SITE))) return json({ error: "Too many requests today. Please email hello@fakes.com." }, 429);
 
-  const sameDomain = me.split("@")[1] === admin.split("@")[1];
+  const [myTid, adminTid] = await Promise.all([tenantOf(me.split("@")[1]), tenantOf(admin.split("@")[1])]);
+  if (!myTid) return json({ error: "Please use your work email address. It needs to be on a Microsoft 365 organization (personal Gmail, Outlook.com or Hotmail addresses won't work)." }, 400);
+  if (!adminTid) return json({ error: "Your admin's address doesn't belong to a Microsoft 365 organization. Please check it." }, 400);
+  const token = [...crypto.getRandomValues(new Uint8Array(18))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  await env.LIMITS.put(`invite:pending:${token}`, JSON.stringify({ name, me, org, admin, sameTenant: myTid === adminTid, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 });
+  try {
+    await send(env, me, "Confirm your request to your Microsoft 365 admin", `Hello ${name},
+
+To send your Check with Fakes setup request for ${org} to ${admin}, confirm it's you by opening this link within 24 hours:
+
+https://office.fakes.com/signup?confirm=${token}
+
+If you didn't ask for this, ignore this email and nothing will be sent.
+
+Fakes.com
+FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`, null);
+  } catch (e) { console.error("invite confirm", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com." }, 502); }
+  return json({ ok: true, pending: true });
+}
+
+async function confirm(env, token) {
+  if (!/^[0-9a-f]{36}$/.test(token)) return json({ error: "That confirmation link isn't right." }, 400);
+  const key = `invite:pending:${token}`;
+  const raw = await env.LIMITS.get(key);
+  if (!raw) return json({ error: "That confirmation link has expired or was already used. You can send the request again." }, 404);
+  await env.LIMITS.delete(key);
+  const { name, me, org, admin, sameTenant } = JSON.parse(raw);
+  const direct = sameTenant;
   const link = "https://office.fakes.com/signup";
   const subject = `${name} asked you to set up Check with Fakes for ${org}`.slice(0, 150);
   const toAdmin = `Hello,
@@ -54,14 +101,14 @@ If you weren't expecting this, you can ignore it. Questions: reply to this email
 Fakes.com
 FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`;
   try {
-    if (sameDomain) {
+    if (direct) {
       await send(env, admin, subject, toAdmin, me);
       await send(env, me, `We sent your setup request to ${admin}`, `Hello ${name},\n\nWe emailed ${admin} a link to finish setting up Check with Fakes for ${org}. Here's a copy of what they received:\n\n----\n${toAdmin}`, null);
-      await send(env, "hello@fakes.com", `[Office request] Sent to admin for ${org}`, `${name} <${me}> asked ${admin} to set up ${org}. The setup link went straight to the admin.`, me);
+      await send(env, "hello@fakes.com", `[Office request] Sent to admin for ${org}`, `${name} <${me}> asked ${admin} to set up ${org}. Both addresses are in the same Microsoft 365 organization and the requester confirmed their address, so the setup link went straight to the admin.`, me);
     } else {
-      await send(env, "hello@fakes.com", `[Office request] Please check: ${org}`, `${name} <${me}> asked us to send the setup link to their admin, ${admin}. The two addresses are on different domains, so nothing was sent to the admin. Check it, then forward the text below if it's genuine.\n\n----\nTo: ${admin}\nSubject: ${subject}\n\n${toAdmin}`, me);
-      await send(env, me, `We got your request for ${org}`, `Hello ${name},\n\nThanks. Because ${admin} isn't on the same domain as your address, we'll check the request and then send your admin the setup link, usually within one business day.\n\nFakes.com`, null);
+      await send(env, "hello@fakes.com", `[Office request] Please check: ${org}`, `${name} <${me}> asked us to send the setup link to their admin, ${admin}. The two addresses are in different Microsoft 365 organizations, so nothing was sent to the admin. (The requester confirmed their own address.) Check it, then forward the text below if it's genuine.\n\n----\nTo: ${admin}\nSubject: ${subject}\n\n${toAdmin}`, me);
+      await send(env, me, `We got your request for ${org}`, `Hello ${name},\n\nThanks. Because ${admin} is in a different Microsoft 365 organization from your address, we'll check the request and then send your admin the setup link, usually within one business day.\n\nFakes.com`, null);
     }
   } catch (e) { console.error("invite", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com." }, 502); }
-  return json({ ok: true, direct: sameDomain });
+  return json({ ok: true, direct, admin, org });
 }

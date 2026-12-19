@@ -127,6 +127,17 @@ async function init() {
   await pca.initialize();
   $("approve").href = approveUrl();
   if (q.get("paid")) return activate();
+  if (q.get("confirm")) {
+    show("s-approve"); $("invite").open = true;
+    say("inviteMsg", "Confirming…");
+    history.replaceState(null, "", "/signup");
+    const r = await fetch("/api/office/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirm: q.get("confirm") }) });
+    const d = await r.json().catch(() => ({ error: "Something went wrong. Please try again." }));
+    say("inviteMsg", d.error ? esc(d.error) : d.direct
+      ? `Confirmed. We emailed ${esc(d.admin)} the link to finish setting up ${esc(d.org)}, and sent you a copy.`
+      : `Confirmed. Your admin is in a different Microsoft 365 organization from you, so we'll check the request and send them the setup link, usually within one business day.`);
+    return;
+  }
   if (q.get("approved")) { show("s-sign"); say("signIntro", "Thanks, the app is approved. Now sign in once more so we can count your organization's user mailboxes."); return; }
   if (q.get("declined")) { show("s-approve"); say("approveMsg", "The approval didn't go through. It has to be done by a Global Administrator (or a Privileged Role or Cloud Application Administrator). Try again, or email hello@fakes.com."); return; }
   if (q.get("canceled")) { show("s-approve"); say("approveMsg", "Payment canceled. Nothing was charged. You can start again any time."); return; }
@@ -167,7 +178,7 @@ $("inviteForm").addEventListener("submit", async (e) => {
   busy(btn, false);
   if (d.error) { say("inviteMsg", esc(d.error)); return; }
   e.target.reset();
-  say("inviteMsg", d.direct ? `Sent. We emailed ${esc(body.admin)} the setup link and sent you a copy.` : "Thanks. We'll check the request and send your admin the setup link, usually within one business day. We emailed you a confirmation.");
+  say("inviteMsg", `Almost done: we emailed ${esc(body.email)} a link. Open it within 24 hours to confirm it's you, and then we'll send the request to your admin.`);
 });
 $("signBtn").addEventListener("click", (e) => countAndQuote(e.currentTarget));
 $("skipApprove").addEventListener("click", (e) => { e.preventDefault(); show("s-sign"); });
