@@ -88,6 +88,8 @@ function edit(tid) {
   $("remove").hidden = !c;
   const st = !!(c && c.billing === "stripe");
   $("stripeBox").hidden = !st;
+  $("blockBox").hidden = !(c && c.blocked);
+  if (c && c.blocked) $("blockInfo").textContent = "Blocked from signing up." + (c.lastRequest ? ` ${c.lastRequest.admin} asked to sign up again on ${niceDate(c.lastRequest.at.slice(0, 10))}; unblocking emails them that they're approved.` : "");
   $("confirmCancel").hidden = true; $("endNowBox").hidden = true; $("endRefund").checked = false; $("endBlock").checked = false;
   if (st) $("stripeInfo").textContent = `Pays by card through Stripe${data.stripeMode === "test" ? " (test mode)" : ""}. Changing the user count updates the subscription: added users are charged prorated on the next bill, removed users count from the next bill.${c.adminEmail ? " Signed up by " + c.adminEmail + "." : ""}`;
   $("f_rate").disabled = st; $("f_start").disabled = st;
@@ -193,6 +195,12 @@ $("f_tid").addEventListener("input", updateSetup);
 $("remove").addEventListener("click", () => { $("confirmRemove").hidden = false; });
 $("removeYes").addEventListener("click", removeClient);
 $("removeNo").addEventListener("click", () => { $("confirmRemove").hidden = true; });
+$("unblockBtn").addEventListener("click", async () => {
+  const d = await api("/api/office/clients", { tid: $("f_tid").value.trim(), unblock: true });
+  if (d.error) { $("formMsg").textContent = d.error; return; }
+  $("form").hidden = true; render(d);
+  $("status").textContent = "Unblocked." + (d.notified ? ` We emailed ${d.notified} that they're approved.` : "");
+});
 $("endNowBtn").addEventListener("click", () => { $("endNowBox").hidden = false; $("confirmCancel").hidden = true; });
 $("endNo").addEventListener("click", () => { $("endNowBox").hidden = true; });
 $("endYes").addEventListener("click", endNowClient);

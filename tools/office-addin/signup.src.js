@@ -59,6 +59,10 @@ function renderQuote(d) {
   quote = d.quote;
   const k = d.quote;
   const testNote = d.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : "";
+  if (d.status === "restricted") {
+    say("quoteBody", `<p><b>Your organization's access is restricted.</b></p><p>Your request to sign up <b>${esc(d.org)}</b> has been sent to Fakes.com for review. We'll email you at <b>${esc(d.admin)}</b> once it's been reviewed. Questions: <b>hello@fakes.com</b>.</p>`);
+    $("buyArea").hidden = true; $("manageArea").hidden = true; show("s-quote"); return;
+  }
   if (d.status === "managed") {
     say("quoteBody", `<p><b>${esc(d.org)}</b> is already set up with Fakes.com, and its billing is handled directly. Email <b>hello@fakes.com</b> for any changes.</p>`);
     $("buyArea").hidden = true; $("manageArea").hidden = true; show("s-quote"); return;
@@ -92,6 +96,7 @@ async function checkout() {
   if (!token) token = await silentToken();
   let ref = ""; try { ref = sessionStorage.getItem("fakesRef") || ""; } catch {}
   const d = await api({ action: "checkout", accept: true, ref, newsletter: $("news").checked });
+  if (d.status === "restricted") { renderQuote({ ...d, quote: quote }); return; }
   if (d.error || !d.url) { busy(btn, false, "Continue to payment"); say("payMsg", esc(d.error || "Couldn't start the payment.")); return; }
   location.href = d.url;
 }

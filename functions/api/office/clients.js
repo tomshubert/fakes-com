@@ -2,6 +2,8 @@
 // GET lists clients and this month's charges; POST adds, edits or removes one. Fakes.com admin sign-in only.
 import { changeStripeUsers, cancelAtPeriodEnd, endNow } from "../../../lib/office-signup.js";
 import { stripeMode } from "../../../lib/stripe.js";
+import { sendMail } from "../../../lib/mail.js";
+import { brandedEmail, esc } from "../../../lib/email-template.js";
 import { loadClients, saveClients, isAdmin, pacificToday, nextMonth, DEFAULT_RATE, MIN_USERS } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
@@ -47,8 +49,22 @@ export async function onRequestPost({ request, env }) {
   }
   if (b.unblock) {
     const c = clients[tid];
-    if (c) { clients[tid] = { ...c, blocked: false }; await saveClients(env, clients); }
-    return json(await view(env));
+    if (!c) return json({ error: "No such client." }, 404);
+    clients[tid] = { ...c, blocked: false, endedAt: null };
+    await saveClients(env, clients);
+    const to = c.lastRequest && c.lastRequest.admin;
+    let notified = null;
+    if (to) {
+      try {
+        await sendMail(env, { to, fromName: "Fakes.com for Offices", subject: "You're approved to sign up for Check with Fakes",
+          text: `Hello,\n\nThanks for your patience. ${c.name} can now sign up for Check with Fakes: https://office.fakes.com/signup\n\nQuestions: reply to this email.\n\nFakes.com\nFAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`,
+          html: brandedEmail({ kicker: "Review complete", title: "You're approved to sign up",
+            paras: ["Hello,", `Thanks for your patience. <b>${esc(c.name)}</b> can now sign up for the <b>Check with Fakes</b> button in Outlook.`],
+            button: { label: "Sign up now", url: "https://office.fakes.com/signup" }, note: "Questions? Just reply to this email." }) });
+        notified = to;
+      } catch (e) { console.error("unblock notice", e.message); }
+    }
+    return json({ ...(await view(env)), notified });
   }
   if (b.cancelStripe) {
     const c = clients[tid];

@@ -15,6 +15,8 @@ import { loadClients, saveClients, pacificToday } from "../../../lib/office-clie
 import { stripe, stripeMode } from "../../../lib/stripe.js";
 import { addSubscriber } from "../../../lib/subscribe.js";
 import { sendReferrals } from "../../../lib/referrals.js";
+import { sendMail } from "../../../lib/mail.js";
+import { brandedEmail, esc } from "../../../lib/email-template.js";
 import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable, billingPortalUrl, cancelAtPeriodEnd, resumeSubscription, newRefCode } from "../../../lib/office-signup.js";
 
 const json = (obj, status = 200) =>
@@ -41,6 +43,26 @@ export async function onRequestPost({ request, env }) {
   const existing = clients[tid];
   const mode = stripeMode(env);
 
+  if (existing && existing.blocked && (b.action === "quote" || b.action === "checkout")) {
+    // A blocked organization tried again: tell Tom (once a day per organization) and let them know it's under review.
+    const day = new Date().toISOString().slice(0, 10), key = `office:blockreq:${tid}:${day}`;
+    if (!(await env.LIMITS.get(key))) {
+      await env.LIMITS.put(key, "1", { expirationTtl: 172800 });
+      clients[tid] = { ...existing, lastRequest: { admin: email, at: new Date().toISOString() } };
+      await saveClients(env, clients);
+      let users = null; try { users = await countUserMailboxes(token, tid); } catch {}
+      const text = `A blocked organization tried to sign up again.\n\nOrganization: ${existing.name}\nTenant: ${tid}\nAdmin signing in: ${email}\nUser mailboxes: ${users ?? "unknown"}\nEnded: ${existing.endedAt || "?"}\n\nTo let them sign up, open console.fakes.com, edit ${existing.name} and click Unblock. They'll get an email saying they're approved. To keep them blocked, do nothing.`;
+      try {
+        await sendMail(env, { to: "hello@fakes.com", subject: `[Office review] Blocked organization tried to sign up: ${existing.name}`, text,
+          html: brandedEmail({ kicker: "Needs your review", title: `${existing.name} tried to sign up again`,
+            paras: [`This organization is blocked, and its admin <b>${esc(email)}</b> just tried to sign up${users != null ? ` (${users} user mailboxes)` : ""}.`,
+              `To let them sign up, edit <b>${esc(existing.name)}</b> in the console and click <b>Unblock</b>. They'll get an email saying they're approved. To keep them blocked, do nothing.`],
+            button: { label: "Open the console", url: "https://console.fakes.com/" }, label: "Office review" }), fromName: "Fakes.com for Offices" });
+      } catch (e) { console.error("blocked notice", e.message); }
+    }
+    return json({ status: "restricted", org: existing.name, admin: email }, 200);
+  }
+
   if (b.action === "quote") {
     let users, org;
     try { [users, org] = await Promise.all([countUserMailboxes(token, tid), orgName(token, tid)]); }
@@ -48,8 +70,6 @@ export async function onRequestPost({ request, env }) {
     const status = !existing ? "new" : existing.billing === "stripe" ? (existing.active ? "subscribed" : "lapsed") : "managed";
     return json({ org, tid, admin: email, mode, status, current: existing ? { users: existing.users, installed: !!existing.installed } : null, quote: quoteFor(users) });
   }
-
-  if (existing && existing.blocked) return json({ error: "Sign-up isn't available for your organization. Email hello@fakes.com." }, 403);
 
   if (b.action === "checkout") {
     if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
