@@ -49,6 +49,8 @@ export async function onRequestPost({ request, env }) {
     return json({ org, tid, admin: email, mode, status, current: existing ? { users: existing.users, installed: !!existing.installed } : null, quote: quoteFor(users) });
   }
 
+  if (existing && existing.blocked) return json({ error: "Sign-up isn't available for your organization. Email hello@fakes.com." }, 403);
+
   if (b.action === "checkout") {
     if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
     if (existing && existing.billing !== "stripe") return json({ error: "Your office is already set up with Fakes.com. Email hello@fakes.com for changes." }, 409);

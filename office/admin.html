@@ -75,7 +75,11 @@ details{margin:6px 0 10px}
       </div>
       <div id="stripeBox" class="confirm" hidden>
         <p id="stripeInfo" style="margin:0 0 8px"></p>
-        <button type="button" class="quiet" id="cancelSub">Cancel the subscription</button>
+        <button type="button" class="quiet" id="cancelSub">Cancel at end of month</button> <button type="button" class="quiet" id="endNowBtn">End now…</button>
+        <div id="endNowBox" hidden style="margin-top:8px">End this subscription right now? The Outlook button stops working immediately and they won't be charged again.
+          <label class="check" style="margin-top:6px"><input type="checkbox" id="endRefund"> Also refund their most recent payment in full</label>
+          <label class="check"><input type="checkbox" id="endBlock"> Block this organization from signing up again (fraud)</label>
+          <div class="bar" style="margin-top:8px"><button type="button" class="danger" id="endYes">Yes, end it now</button><button type="button" class="quiet" id="endNo">Keep it</button></div></div>
         <div id="confirmCancel" hidden style="margin-top:8px">Cancel at the end of the month they've paid for? Their button turns off then, and they aren't charged again.
           <div class="bar" style="margin-top:8px"><button type="button" class="danger" id="cancelYes">Yes, cancel</button><button type="button" class="quiet" id="cancelNo">Keep it</button></div></div>
       </div>
@@ -102,6 +106,6 @@ details{margin:6px 0 10px}
     <div id="usage"></div>
   </div>
 </main>
-<script src="/office/admin.js?v=cd31a7ee"></script>
+<script src="/office/admin.js?v=e3109638"></script>
 </body>
 </html>

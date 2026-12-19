@@ -62,7 +62,7 @@ function render(d) {
   const rows = d.clients.map((c) => {
     return `<tr>
       <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span></td>
-      <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
+      <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.blocked ? ` <span class="pill off">blocked</span>` : ""}${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
       <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Not billed (added by hand)"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
       <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>
       <td>${esc(niceDate(c.start))}</td>
@@ -88,7 +88,7 @@ function edit(tid) {
   $("remove").hidden = !c;
   const st = !!(c && c.billing === "stripe");
   $("stripeBox").hidden = !st;
-  $("confirmCancel").hidden = true;
+  $("confirmCancel").hidden = true; $("endNowBox").hidden = true; $("endRefund").checked = false; $("endBlock").checked = false;
   if (st) $("stripeInfo").textContent = `Pays by card through Stripe${data.stripeMode === "test" ? " (test mode)" : ""}. Changing the user count updates the subscription: added users are charged prorated on the next bill, removed users count from the next bill.${c.adminEmail ? " Signed up by " + c.adminEmail + "." : ""}`;
   $("f_rate").disabled = st; $("f_start").disabled = st;
   $("confirmRemove").hidden = true;
@@ -133,6 +133,16 @@ async function cancelStripe() {
   if (d.error) { $("formMsg").textContent = d.error; return; }
   $("form").hidden = true;
   render(d);
+}
+
+async function endNowClient() {
+  $("formMsg").textContent = "Ending…";
+  const d = await api("/api/office/clients", { tid: $("f_tid").value.trim(), endNow: true, refund: $("endRefund").checked, block: $("endBlock").checked });
+  if (d.error) { $("formMsg").textContent = d.error; return; }
+  $("form").hidden = true;
+  render(d);
+  const r = d.ended && d.ended.refunded;
+  $("status").textContent = "Subscription ended." + (r ? ` Refunded ${money(r.amount)}.` : $("endRefund").checked ? " No payment was found to refund." : "");
 }
 
 async function sendNow() {
@@ -183,6 +193,9 @@ $("f_tid").addEventListener("input", updateSetup);
 $("remove").addEventListener("click", () => { $("confirmRemove").hidden = false; });
 $("removeYes").addEventListener("click", removeClient);
 $("removeNo").addEventListener("click", () => { $("confirmRemove").hidden = true; });
+$("endNowBtn").addEventListener("click", () => { $("endNowBox").hidden = false; $("confirmCancel").hidden = true; });
+$("endNo").addEventListener("click", () => { $("endNowBox").hidden = true; });
+$("endYes").addEventListener("click", endNowClient);
 $("cancelSub").addEventListener("click", () => { $("confirmCancel").hidden = false; });
 $("cancelYes").addEventListener("click", cancelStripe);
 $("cancelNo").addEventListener("click", () => { $("confirmCancel").hidden = true; });

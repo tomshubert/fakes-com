@@ -1,6 +1,6 @@
 // /api/office/clients: the office plan client list, for Tom's console at console.fakes.com.
 // GET lists clients and this month's charges; POST adds, edits or removes one. Fakes.com admin sign-in only.
-import { changeStripeUsers, cancelAtPeriodEnd } from "../../../lib/office-signup.js";
+import { changeStripeUsers, cancelAtPeriodEnd, endNow } from "../../../lib/office-signup.js";
 import { stripeMode } from "../../../lib/stripe.js";
 import { loadClients, saveClients, isAdmin, pacificToday, nextMonth, DEFAULT_RATE, MIN_USERS } from "../../../lib/office-clients.js";
 
@@ -33,6 +33,23 @@ export async function onRequestPost({ request, env }) {
   const tid = String(b.tid || "").trim().toLowerCase();
   if (!GUID.test(tid)) return json({ error: "The tenant ID should look like 1a2b3c4d-1234-5678-9abc-1234567890ab." }, 400);
   const clients = await loadClients(env);
+  if (b.endNow) {
+    const c = clients[tid];
+    if (!c) return json({ error: "No such client." }, 404);
+    let out = { status: "canceled", refunded: null };
+    if (c.billing === "stripe" && c.stripe && c.stripe.subscription) {
+      try { out = await endNow(env, c, !!b.refund); } catch (e) { return json({ error: "Stripe: " + e.message }, 502); }
+    }
+    clients[tid] = { ...c, active: false, endedAt: new Date().toISOString(), blocked: !!b.block || !!c.blocked,
+      stripe: c.stripe ? { ...c.stripe, status: out.status, cancelAt: null } : c.stripe, lastRefund: out.refunded || c.lastRefund || null };
+    await saveClients(env, clients);
+    return json({ ...(await view(env)), ended: out });
+  }
+  if (b.unblock) {
+    const c = clients[tid];
+    if (c) { clients[tid] = { ...c, blocked: false }; await saveClients(env, clients); }
+    return json(await view(env));
+  }
   if (b.cancelStripe) {
     const c = clients[tid];
     if (!c || c.billing !== "stripe") return json({ error: "That client isn't billed through Stripe." }, 400);
