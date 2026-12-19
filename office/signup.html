@@ -44,6 +44,14 @@ dialog.pop .body h1{font-size:28px}
   <h1>Add the Check with Fakes button for your office</h1>
   <p class="steps">Approve the app · Count your users · Pay by card · Button installed for everyone</p>
 
+  <div class="note" id="reqBox" hidden>
+    <p id="reqText" style="margin-top:0"></p>
+    <p style="margin-bottom:0"><button type="button" class="btn ghost" id="declineBtn">No thanks, cancel this request</button></p>
+    <div id="declineConfirm" hidden><p>Cancel it? We'll let them know, and we won't send you more requests for 6 months.</p>
+      <p><button type="button" class="btn" id="declineYes">Yes, cancel it</button> <button type="button" class="btn ghost" id="declineNo">Go back</button></p></div>
+    <p class="msg" id="reqMsg" role="status"></p>
+  </div>
+
   <section class="step" id="s-approve">
     <h2>1. Approve Fakes.com in your Microsoft 365</h2>
     <p>This must be done by your Microsoft 365 <b>Global Administrator</b>. Microsoft shows you what Fakes.com asks for and you approve it:</p>
@@ -110,6 +118,6 @@ dialog.pop .body h1{font-size:28px}
   <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
   <div class="body" id="popBody"></div>
 </dialog>
-<script src="/office/signup.js?v=6ae6ac3b"></script>
+<script src="/office/signup.js?v=e7bf6300"></script>
 </body>
 </html>

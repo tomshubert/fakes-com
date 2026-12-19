@@ -127,6 +127,17 @@ async function init() {
   await pca.initialize();
   $("approve").href = approveUrl();
   if (q.get("paid")) return activate();
+  if (q.get("req")) {
+    show("s-approve");
+    const r = await fetch("/api/office/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ request: q.get("req") }) });
+    const d = await r.json().catch(() => ({}));
+    if (d.name) {
+      $("reqBox").hidden = false;
+      if (d.closed === "declined") { say("reqText", "You've already canceled this request. Nothing more will be sent."); $("declineBtn").hidden = true; }
+      else say("reqText", `<b>${esc(d.name)}</b> asked you to set up the Check with Fakes button for <b>${esc(d.org)}</b>. To go ahead, follow the steps below. Not interested? You can cancel the request.`);
+    }
+    return;
+  }
   if (q.get("confirm")) {
     show("s-approve"); $("invite").open = true;
     say("inviteMsg", "Confirming…");
@@ -167,6 +178,18 @@ document.addEventListener("click", async (e) => {
 });
 $("popClose").addEventListener("click", () => $("pop").close());
 $("pop").addEventListener("click", (e) => { if (e.target === $("pop")) $("pop").close(); });
+$("declineBtn").addEventListener("click", () => { $("declineConfirm").hidden = false; $("declineYes").focus(); });
+$("declineNo").addEventListener("click", () => { $("declineConfirm").hidden = true; $("declineBtn").focus(); });
+$("declineYes").addEventListener("click", async () => {
+  busy($("declineYes"), true);
+  const r = await fetch("/api/office/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ decline: q.get("req") }) });
+  const d = await r.json().catch(() => ({ error: "Something went wrong. Please try again." }));
+  busy($("declineYes"), false);
+  if (d.error) { say("reqMsg", esc(d.error)); return; }
+  $("declineConfirm").hidden = true; $("declineBtn").hidden = true;
+  say("reqText", "Request canceled. We've let them know, and we won't send you more requests for 6 months. Nothing was set up and nothing was charged.");
+  $("reqText").tabIndex = -1; $("reqText").focus();
+});
 $("inviteForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = e.submitter || e.target.querySelector("button");

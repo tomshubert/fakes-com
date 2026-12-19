@@ -55,19 +55,22 @@ export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ error: "Something went wrong. Please try again." }, 400); }
   if (b.website) return json({ ok: true, pending: true }); // bot trap
   if (b.confirm) return confirm(env, String(b.confirm));
+  if (b.request) return lookup(env, String(b.request));
+  if (b.decline) return decline(env, String(b.decline));
   const name = clean(b.name, 80), org = clean(b.org, 100);
   const me = clean(b.email, 254).toLowerCase(), admin = clean(b.admin, 254).toLowerCase();
   if (!name || !org) return json({ error: "Please fill in your name and your organization." }, 400);
   if (!EMAIL.test(me) || !EMAIL.test(admin)) return json({ error: "Please check both email addresses." }, 400);
   if (me === admin) return json({ error: "Enter your admin's email address, not your own." }, 400);
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown", day = new Date().toISOString().slice(0, 10);
-  if (!(await bump(env, `invite:ip:${day}:${ip}`, PER_IP))) return json({ error: "Too many requests from this connection today. Please try again tomorrow." }, 429);
-  if (!(await bump(env, `invite:site:${day}`, PER_SITE))) return json({ error: "Too many requests today. Please email hello@fakes.com." }, 429);
 
   const [myTid, adminTid] = await Promise.all([tenantOf(me.split("@")[1]), tenantOf(admin.split("@")[1])]);
   if (!myTid) return json({ error: "Please use your work email address. It needs to be on a Microsoft 365 organization (personal Gmail, Outlook.com or Hotmail addresses won't work)." }, 400);
   if (!adminTid) return json({ error: "Your admin's address doesn't belong to a Microsoft 365 organization. Please check it." }, 400);
-  const token = [...crypto.getRandomValues(new Uint8Array(18))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  if (await env.LIMITS.get(`invite:declined:${admin}`)) return json({ error: "That admin has asked us not to send them setup requests. Please talk to them directly, or email hello@fakes.com." }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown", day = new Date().toISOString().slice(0, 10);
+  if (!(await bump(env, `invite:ip:${day}:${ip}`, PER_IP))) return json({ error: "Too many requests from this connection today. Please try again tomorrow." }, 429);
+  if (!(await bump(env, `invite:site:${day}`, PER_SITE))) return json({ error: "Too many requests today. Please email hello@fakes.com." }, 429);
+  const token = newToken();
   await env.LIMITS.put(`invite:pending:${token}`, JSON.stringify({ name, me, org, admin, sameTenant: myTid === adminTid, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 });
   try {
     await send(env, me, "Confirm your request to your Microsoft 365 admin", `Hello ${name},
@@ -92,7 +95,9 @@ async function confirm(env, token) {
   await env.LIMITS.delete(key);
   const { name, me, org, admin, sameTenant } = JSON.parse(raw);
   const direct = sameTenant;
-  const link = "https://office.fakes.com/signup";
+  const req = newToken();
+  await env.LIMITS.put(`invite:req:${req}`, JSON.stringify({ name, me, org, admin, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 60 });
+  const link = `https://office.fakes.com/signup?req=${req}`;
   const subject = `${name} asked you to set up Check with Fakes for ${org}`.slice(0, 150);
   const toAdmin = `Hello,
 
@@ -103,14 +108,14 @@ Setting it up needs a Microsoft 365 Global Administrator and takes a few minutes
 Finish the setup here: ${link}
 Details and terms: https://office.fakes.com/
 
-If you weren't expecting this, you can ignore it. Questions: reply to this email or write to hello@fakes.com.
+Not interested? Open the same link and choose "No thanks": we'll let ${name} know and won't send you more requests. Questions: reply to this email or write to hello@fakes.com.
 
 Fakes.com
 FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`;
   try {
     if (direct) {
       await send(env, admin, subject, toAdmin, me);
-      await send(env, me, `We sent your setup request to ${admin}`, `Hello ${name},\n\nWe emailed ${admin} a link to finish setting up Check with Fakes for ${org}. Here's a copy of what they received:\n\n----\n${toAdmin}`, null);
+      await send(env, me, `We sent your setup request to ${admin}`, `Hello ${name},\n\nWe emailed ${admin} a link to finish setting up Check with Fakes for ${org}. Here's a copy of what they received:\n\n----\n${toAdmin.split(link).join("https://office.fakes.com/signup")}`, null);
       await send(env, "hello@fakes.com", `[Office request] Sent to admin for ${org}`, `${name} <${me}> asked ${admin} to set up ${org}. Both addresses are in the same Microsoft 365 organization and the requester confirmed their address, so the setup link went straight to the admin.`, me);
     } else {
       await send(env, "hello@fakes.com", `[Office request] Please check: ${org}`, `${name} <${me}> asked us to send the setup link to their admin, ${admin}. The two addresses are in different Microsoft 365 organizations, so nothing was sent to the admin. (The requester confirmed their own address.) Check it, then forward the text below if it's genuine.\n\n----\nTo: ${admin}\nSubject: ${subject}\n\n${toAdmin}`, me);
@@ -119,3 +124,37 @@ FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`;
   } catch (e) { console.error("invite", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com.", detail: e.message.slice(0, 60) }, 503); }
   return json({ ok: true, direct, admin, org });
 }
+
+function newToken() { return [...crypto.getRandomValues(new Uint8Array(18))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+
+// The admin opened the link in our email: show who asked (their own request, so nothing new is revealed).
+async function lookup(env, token) {
+  if (!/^[0-9a-f]{36}$/.test(token)) return json({ error: "bad" }, 400);
+  const raw = await env.LIMITS.get(`invite:req:${token}`);
+  if (!raw) return json({ error: "gone" }, 404);
+  const { name, org, closed } = JSON.parse(raw);
+  return json({ name, org, closed: closed || null });
+}
+
+// "No thanks": tell the requester and hello@fakes.com, and send this admin no more requests for 6 months.
+async function decline(env, token) {
+  if (!/^[0-9a-f]{36}$/.test(token)) return json({ error: "That link isn't right." }, 400);
+  const key = `invite:req:${token}`;
+  const raw = await env.LIMITS.get(key);
+  if (!raw) return json({ error: "That request has expired. Nothing more will be sent." }, 404);
+  const r = JSON.parse(raw);
+  if (r.closed) return json({ ok: true, already: true });
+  await env.LIMITS.put(key, JSON.stringify({ ...r, closed: "declined", closedAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 60 });
+  await env.LIMITS.put(`invite:declined:${r.admin}`, new Date().toISOString(), { expirationTtl: 60 * 60 * 24 * 180 });
+  try {
+    await send(env, r.me, `Your admin declined the Check with Fakes setup for ${r.org}`, `Hello ${r.name},
+
+${r.admin} chose not to set up Check with Fakes for ${r.org}, so nothing more will be sent to them. You can still check any suspicious message for free at https://fakes.com/check.
+
+Fakes.com
+FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`, null);
+    await send(env, "hello@fakes.com", `[Office request] Declined: ${r.org}`, `${r.admin} declined ${r.name} <${r.me}>'s request to set up ${r.org}. They won't get more requests for 6 months.`, null);
+  } catch (e) { console.error("invite decline", e.message); }
+  return json({ ok: true });
+}
+
