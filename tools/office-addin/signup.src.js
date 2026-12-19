@@ -144,6 +144,12 @@ document.addEventListener("click", async (e) => {
     const main = new DOMParser().parseFromString(html, "text/html").querySelector("main");
     $("popBody").innerHTML = main ? main.innerHTML : "";
     const h = $("popBody").querySelector("h1"); if (h) h.id = "popTitle";
+    // Cloudflare hides email addresses in pages it serves; its decoder doesn't run on copied-in text, so decode here.
+    $("popBody").querySelectorAll("[data-cfemail]").forEach((el) => {
+      const x = el.getAttribute("data-cfemail"), k = parseInt(x.slice(0, 2), 16);
+      let m = ""; for (let i = 2; i < x.length; i += 2) m += String.fromCharCode(parseInt(x.slice(i, i + 2), 16) ^ k);
+      const b = document.createElement("b"); b.textContent = m; (el.closest("a.__cf_email__") || el).replaceWith(b);
+    });
   } catch { window.open(a.href, "_blank", "noopener"); return; }
   d.showModal();
   $("popClose").focus();
