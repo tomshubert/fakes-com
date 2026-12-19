@@ -26,15 +26,22 @@ async function send(env, to, subject, text, replyTo) {
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ sender: { name: "Fakes.com for Offices", email: "hello@fakes.com" }, to: [{ email: to }], subject, textContent: text, ...(replyTo ? { replyTo: { email: replyTo } } : {}) }),
   });
-  if (!r.ok) throw new Error("email " + r.status);
+  if (!r.ok) throw new Error("email " + r.status + " " + (await r.text()).slice(0, 120));
 }
 
 const CONSUMER_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad"; // personal Microsoft accounts (outlook.com, hotmail.com)
 
-// The Microsoft 365 tenant ID for an email domain, or null if the domain isn't a Microsoft 365 organization.
+// The Microsoft 365 tenant ID for an email domain, or null if the domain isn't a real Microsoft 365
+// organization. Two public Microsoft lookups: getuserrealm says whether the domain is "Managed" (or federated
+// to the organization's own sign-in) and whether it's an unclaimed "viral" tenant; the OpenID page gives the
+// tenant ID. Gmail, Outlook.com and similar come back federated to Microsoft's consumer service and are refused.
 export async function tenantOf(domain) {
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)) return null;
   try {
+    const realm = await (await fetch(`https://login.microsoftonline.com/getuserrealm.srf?login=${encodeURIComponent("x@" + domain)}&json=1`)).json();
+    const org = (realm.NameSpaceType === "Managed" || (realm.NameSpaceType === "Federated" && String(realm.DomainName || "").toLowerCase() === domain.toLowerCase()))
+      && !realm.IsViral && !/live\.com$/i.test(realm.DomainName || "");
+    if (!org) return null;
     const r = await fetch(`https://login.microsoftonline.com/${encodeURIComponent(domain)}/v2.0/.well-known/openid-configuration`);
     if (!r.ok) return null;
     const m = String((await r.json()).issuer || "").match(/microsoftonline\.com\/([0-9a-f-]{36})\//i);
@@ -73,7 +80,7 @@ If you didn't ask for this, ignore this email and nothing will be sent.
 
 Fakes.com
 FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`, null);
-  } catch (e) { console.error("invite confirm", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com." }, 502); }
+  } catch (e) { console.error("invite confirm", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com.", detail: e.message.slice(0, 60) }, 503); }
   return json({ ok: true, pending: true });
 }
 
@@ -109,6 +116,6 @@ FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`;
       await send(env, "hello@fakes.com", `[Office request] Please check: ${org}`, `${name} <${me}> asked us to send the setup link to their admin, ${admin}. The two addresses are in different Microsoft 365 organizations, so nothing was sent to the admin. (The requester confirmed their own address.) Check it, then forward the text below if it's genuine.\n\n----\nTo: ${admin}\nSubject: ${subject}\n\n${toAdmin}`, me);
       await send(env, me, `We got your request for ${org}`, `Hello ${name},\n\nThanks. Because ${admin} is in a different Microsoft 365 organization from your address, we'll check the request and then send your admin the setup link, usually within one business day.\n\nFakes.com`, null);
     }
-  } catch (e) { console.error("invite", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com." }, 502); }
+  } catch (e) { console.error("invite", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com.", detail: e.message.slice(0, 60) }, 503); }
   return json({ ok: true, direct, admin, org });
 }
