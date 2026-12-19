@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-19-fake-bank-refund-remote-access-chambersburg",
+    "date": "2026-12-19",
+    "channels": [
+      "Phone call",
+      "Remote access"
+    ],
+    "title": "Fake bank calls that fake a refund, then ask it back",
+    "summary": "Chambersburg (Pa.) police say a caller claiming to be from your bank reports a charge on your account and offers to remove it by getting remote access to your computer. The caller then makes it look as if too big a refund was sent, pleads for the money back because their job is on the line, and asks for your banking details, which are used to drain the account.",
+    "what_to_do": "Never let an unexpected caller into your computer or give them banking details. Hang up and call your bank at a number you know is real.",
+    "sources": [
+      {
+        "name": "Tri-State Alert, reporting the Chambersburg (Pa.) Police Department warning (Dec 18, 2026)",
+        "url": "https://www.tristatealert.com/chambersburg-police-warn-residents-of-phone-scam-targeting-bank-accounts"
+      }
+    ]
+  },
+  {
     "id": "2026-12-17-fake-jury-duty-papers-jefferson-county-ar",
     "date": "2026-12-17",
     "channels": [
@@ -8,7 +25,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio and Pennsylvania have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey and Massachusetts have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -34,6 +51,14 @@
       {
         "name": "WDAD, reporting the Pennsylvania State Police and Indiana County (Pa.) Sheriff's Office warning (Dec 17, 2026)",
         "url": "https://www.wdadradio.com/2026/12/17/state-police-sheriffs-office-warning-of-scams/"
+      },
+      {
+        "name": "Courier-Post via Yahoo News, reporting the Vineland (N.J.) Police Department warning (Dec 18, 2026)",
+        "url": "https://www.yahoo.com/news/articles/vineland-police-warn-residents-scammers-191025015.html"
+      },
+      {
+        "name": "WCVB, reporting the Norfolk County (Mass.) Sheriff's Office warning (Dec 18, 2026)",
+        "url": "https://wcvb.com/article/jury-duty-scam-warning-dec-18-2026/74744321"
       }
     ],
     "featured": {

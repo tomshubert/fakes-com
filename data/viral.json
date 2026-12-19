@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-18-airshow-skit-student-pilot",
+    "date": "2026-12-18",
+    "kind": "Old video, new claim",
+    "verdict": "Misleading",
+    "political": false,
+    "title": "A student pilot taking off without an instructor",
+    "summary": "A video on Threads claimed a flight student accidentally took off alone and didn't know how to land. Lead Stories found it shows a staged comedy act by an air show team that has performed it for years.",
+    "tell": "The plane has the air show team's website painted on its side, and that site lists the comedy act.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 18, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-video-does-not-show-real-flight-school-mishap-airshow.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-18-fake-marvel-doomsday-apology",
+    "date": "2026-12-18",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Marvel apologizing for Avengers: Doomsday",
+    "summary": "Posts on X claimed Marvel Studios put out a statement apologizing for the new Avengers movie as it opened. Lead Stories found no such statement: the article the post linked to doesn't mention one, no major outlet reported it, and the director's own statement had no apology.",
+    "tell": "The \"statement\" exists only as text in an image, and the article the post links to says nothing about it.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 18, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-marvel-did-not-apologize-for-avengers-doomsday.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-17-ai-video-lego-taj-mahal",
     "date": "2026-12-17",
     "kind": "AI video",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 11, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-bodycam-video-did-not-show-meijer-manager-shoot-teen-employee-accused-of-stealing-food.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-10-fake-post-jensen-huang-i-love-alice",
-    "date": "2026-12-10",
-    "kind": "Fake post",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Jensen Huang post hiding the words \"I love Alice\"",
-    "summary": "A post shared on X claimed the Nvidia CEO had written lines whose first letters spell \"I love Alice.\" Lead Stories found it is not on his account and is dated weeks before he made his first post on X.",
-    "tell": "The post is dated before his account's first real post, and a search of his account turns up nothing.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 10, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-jensen-huang-did-not-make-x-post-with-first-letters-of-each-line-spelling-i-love-alice-he-was-not-on-x-yet.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-09-ai-video-nypd-arresting-ice-agents",
-    "date": "2026-12-09",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": true,
-    "title": "NYPD officers arresting ICE agents in New York",
-    "summary": "Clips shared on X claimed to show New York police arresting immigration agents, one said to be in Times Square. Lead Stories found no news reports of any such event, and an AI detection tool rated both videos 99.9% likely to be AI-made.",
-    "tell": "The police patches show made-up logos with jumbled letters instead of the word \"police.\"",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 9, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-clips-of-nypd-arresting-ice-agents-are-not-real-footage.html"
       }
     ]
   }
