@@ -24,6 +24,12 @@
 .office .steps{color:var(--ink2);font-size:15px}
 .office h2:focus{outline:none}
 .office [hidden]{display:none!important}
+.office details.invite{margin:22px 0;border:1px solid var(--rule);border-radius:6px;padding:12px 16px}
+.office details.invite summary{cursor:pointer;font-weight:600}
+.office .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.office .grid label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.office .grid input{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
+.office .trap{position:absolute;left:-9999px}
 dialog.pop{max-width:680px;width:calc(100% - 32px);max-height:85vh;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
 dialog.pop::backdrop{background:rgba(0,0,0,.45)}
 dialog.pop .bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
@@ -48,6 +54,21 @@ dialog.pop .body h1{font-size:28px}
     <p class="msg" id="approveMsg" role="status"></p>
     <p><a class="btn" id="approve" href="#">Approve with Microsoft</a></p>
     <p class="muted">Already approved? <a href="#" id="skipApprove">Skip to sign in</a>.</p>
+    <details class="invite" id="invite">
+      <summary>Not your organization's Global Admin? Ask them to finish it</summary>
+      <p>Fill this in and we'll email your admin a link to finish the setup. You'll get a copy.</p>
+      <form id="inviteForm" novalidate>
+        <div class="grid">
+          <label>Your name <input id="i_name" required maxlength="80" autocomplete="name"></label>
+          <label>Your work email <input id="i_email" type="email" required maxlength="254" autocomplete="email"></label>
+          <label>Organization <input id="i_org" required maxlength="100" autocomplete="organization"></label>
+          <label>Your Global Admin's email <input id="i_admin" type="email" required maxlength="254" autocomplete="off"></label>
+          <label class="trap" aria-hidden="true">Website <input id="i_website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <p><button type="submit" class="btn">Send to my admin</button></p>
+        <p class="msg" id="inviteMsg" role="status"></p>
+      </form>
+    </details>
   </section>
 
   <section class="step" id="s-sign" hidden>
@@ -89,6 +110,6 @@ dialog.pop .body h1{font-size:28px}
   <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
   <div class="body" id="popBody"></div>
 </dialog>
-<script src="/office/signup.js?v=bb4553cf"></script>
+<script src="/office/signup.js?v=bce8a728"></script>
 </body>
 </html>

@@ -156,6 +156,19 @@ document.addEventListener("click", async (e) => {
 });
 $("popClose").addEventListener("click", () => $("pop").close());
 $("pop").addEventListener("click", (e) => { if (e.target === $("pop")) $("pop").close(); });
+$("inviteForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.submitter || e.target.querySelector("button");
+  const body = { name: $("i_name").value, email: $("i_email").value, org: $("i_org").value, admin: $("i_admin").value, website: $("i_website").value };
+  if (!body.name.trim() || !body.org.trim() || !body.email.includes("@") || !body.admin.includes("@")) { say("inviteMsg", "Please fill in all four boxes."); return; }
+  busy(btn, true); say("inviteMsg", "Sending…");
+  const r = await fetch("/api/office/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({ error: "Something went wrong. Please try again." }));
+  busy(btn, false);
+  if (d.error) { say("inviteMsg", esc(d.error)); return; }
+  e.target.reset();
+  say("inviteMsg", d.direct ? `Sent. We emailed ${esc(body.admin)} the setup link and sent you a copy.` : "Thanks. We'll check the request and send your admin the setup link, usually within one business day. We emailed you a confirmation.");
+});
 $("signBtn").addEventListener("click", (e) => countAndQuote(e.currentTarget));
 $("skipApprove").addEventListener("click", (e) => { e.preventDefault(); show("s-sign"); });
 $("pay").addEventListener("click", checkout);
