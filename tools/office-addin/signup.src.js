@@ -1,0 +1,142 @@
+// office.fakes.com/office/signup : self-serve sign-up for the "Check with Fakes" Outlook button.
+// 1. The office's Microsoft 365 admin approves the Fakes.com app (Microsoft's own approval page).
+// 2. They sign in; we count their user mailboxes and show the price.
+// 3. They accept the terms and pay by card through Stripe Checkout.
+// 4. Back here, the button is installed for everyone in the organization and the office is enrolled.
+// The admin's sign-in stays in this browser tab; the server uses it only while answering each request.
+import { PublicClientApplication } from "@azure/msal-browser";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+const money = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const EXO = ["https://outlook.office365.com/Exchange.Manage"];
+const q = new URLSearchParams(location.search);
+let pca, clientId = "", token = "", quote = null;
+
+function show(id) { for (const s of document.querySelectorAll(".step")) s.hidden = s.id !== id; const h = $(id).querySelector("h2"); if (h) { h.tabIndex = -1; h.focus(); } }
+function say(id, html) { $(id).innerHTML = html; }
+function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+
+async function api(body) {
+  const r = await fetch("/api/office/signup", { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({ error: "Unexpected answer from the server. Please try again." }));
+  if (r.status === 401) token = "";
+  return d;
+}
+
+async function silentToken() {
+  const acct = pca.getAllAccounts()[0];
+  if (!acct) return "";
+  try { return (await pca.acquireTokenSilent({ scopes: EXO, account: acct })).accessToken; } catch { return ""; }
+}
+async function signIn() {
+  const r = await pca.loginPopup({ scopes: EXO, prompt: "select_account" });
+  pca.setActiveAccount(r.account);
+  return r.accessToken || (await silentToken());
+}
+
+function approveUrl() {
+  return `https://login.microsoftonline.com/organizations/adminconsent?client_id=${clientId}&redirect_uri=${encodeURIComponent(location.origin + "/office/admin")}`;
+}
+
+async function countAndQuote(btn) {
+  say("signMsg", "");
+  try {
+    busy(btn, true, "Signing in…");
+    token = await signIn();
+    busy(btn, true, "Counting your mailboxes…");
+    const d = await api({ action: "quote" });
+    busy(btn, false, "Sign in and count my users");
+    if (d.error) { say("signMsg", esc(d.error)); return; }
+    renderQuote(d);
+  } catch (e) {
+    busy(btn, false, "Sign in and count my users");
+    say("signMsg", e && e.errorCode === "user_cancelled" ? "Sign-in was closed before it finished." : "Sign-in didn't finish: " + esc((e && (e.errorMessage || e.message)) || e).slice(0, 200));
+  }
+}
+
+function renderQuote(d) {
+  quote = d.quote;
+  const k = d.quote;
+  const testNote = d.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : "";
+  if (d.status === "managed") {
+    say("quoteBody", `<p><b>${esc(d.org)}</b> is already set up with Fakes.com, and its billing is handled directly. Email <b>hello@fakes.com</b> for any changes.</p>`);
+    $("buyArea").hidden = true; $("manageArea").hidden = true; show("s-quote"); return;
+  }
+  const lines = `<table class="price"><tbody>
+    <tr><th scope="row">User mailboxes found</th><td>${k.users}</td></tr>
+    <tr><th scope="row">Billed users</th><td>${k.billed}${k.users < k.minUsers ? ` <span class="muted">(${k.minUsers}-user minimum)</span>` : ""}</td></tr>
+    <tr><th scope="row">Monthly, from ${esc(k.renewsOn)}</th><td>${k.billed} × ${money(k.rate)} = <b>${money(k.monthly)}</b></td></tr>
+    <tr><th scope="row">Today, for the rest of this month</th><td>about <b>${money(k.firstCharge)}</b> <span class="muted">(${k.daysLeft} of ${k.daysInMonth} days)</span></td></tr>
+  </tbody></table>`;
+  if (d.status === "subscribed") {
+    say("quoteBody", `<p><b>${esc(d.org)}</b> already subscribes, for ${d.current.users} user${d.current.users === 1 ? "" : "s"}.${d.current.installed ? "" : " The Outlook button isn't installed yet."}</p>
+      <p>We counted <b>${k.users}</b> user mailboxes just now.${k.users !== d.current.users ? " Update the subscription to match? Added users are charged for the rest of the month on your next bill; fewer users count from your next bill." : ""}</p>`);
+    $("buyArea").hidden = true; $("manageArea").hidden = false;
+    $("update").hidden = k.users === d.current.users;
+    show("s-quote"); return;
+  }
+  say("quoteBody", `<p>Signed in to <b>${esc(d.org || "your organization")}</b> as ${esc(d.admin)}.</p>${lines}${testNote}`);
+  $("buyArea").hidden = false; $("manageArea").hidden = true;
+  show("s-quote");
+}
+
+async function checkout() {
+  const btn = $("pay");
+  if (!$("accept").checked) { say("payMsg", "Please tick the box to accept the terms."); $("accept").focus(); return; }
+  busy(btn, true, "Opening secure payment…"); say("payMsg", "");
+  if (!token) token = await silentToken();
+  const d = await api({ action: "checkout", accept: true });
+  if (d.error || !d.url) { busy(btn, false, "Continue to payment"); say("payMsg", esc(d.error || "Couldn't start the payment.")); return; }
+  location.href = d.url;
+}
+
+async function activate(btn) {
+  show("s-finish");
+  say("finishMsg", "Finishing setup…");
+  token = token || (await silentToken());
+  if (!token) {
+    say("finishMsg", "Payment received. Sign in once more as the same admin so we can install the button for everyone.");
+    $("finishSignin").hidden = false; return;
+  }
+  $("finishSignin").hidden = true;
+  const d = await api({ action: "activate", session: q.get("paid") });
+  if (d.error) { say("finishMsg", esc(d.error)); $("finishSignin").hidden = false; return; }
+  history.replaceState(null, "", "/office/signup?done=1");
+  show("s-done");
+  say("doneBody", `<p><b>${esc(d.org)}</b> is subscribed for ${d.billed} user${d.billed === 1 ? "" : "s"}. A receipt is on its way to your email.</p>
+    ${d.install === "failed"
+      ? `<p class="note">We couldn't install the button automatically (${esc(d.note)}). You can add it yourself: in the Microsoft 365 admin center, go to <b>Settings</b>, <b>Integrated apps</b>, <b>Upload custom apps</b>, choose <b>Provide link to manifest file</b>, and paste <span class="mono">https://office.fakes.com/office/addin/manifest.xml</span>. Assign it to everyone. Or come back to this page and choose <b>Install the button again</b>.</p>`
+      : `<p>The <b>Check with Fakes</b> button is being added to Outlook for everyone in your organization. Microsoft can take up to 24 hours to show it. People may need to close and reopen Outlook.</p>`}
+    <p>Questions or changes: <b>hello@fakes.com</b>.</p>`);
+}
+
+async function manage(action) {
+  const btn = $(action === "update" ? "update" : "reinstall");
+  busy(btn, true);
+  token = token || (await silentToken());
+  const d = await api({ action });
+  busy(btn, false);
+  if (d.error) { say("manageMsg", esc(d.error)); return; }
+  say("manageMsg", action === "update" ? `Done: now ${d.billed} billed user${d.billed === 1 ? "" : "s"} (${money(d.quote.monthly)} a month).` : "Done. Microsoft can take up to 24 hours to show the button.");
+}
+
+async function init() {
+  const cfg = await (await fetch("/api/office/config", { cache: "no-store" })).json();
+  clientId = cfg.clientId;
+  pca = new PublicClientApplication({ auth: { clientId, authority: "https://login.microsoftonline.com/organizations", redirectUri: location.origin + "/office/admin" }, cache: { cacheLocation: "sessionStorage" } });
+  await pca.initialize();
+  $("approve").href = approveUrl();
+  if (q.get("paid")) return activate();
+  if (q.get("approved")) { show("s-sign"); say("signIntro", "Thanks, the app is approved. Now sign in once more so we can count your organization's user mailboxes."); return; }
+  if (q.get("declined")) { show("s-approve"); say("approveMsg", "The approval didn't go through. It has to be done by a Global Administrator (or a Privileged Role or Cloud Application Administrator). Try again, or email hello@fakes.com."); return; }
+  if (q.get("canceled")) { show("s-approve"); say("approveMsg", "Payment canceled. Nothing was charged. You can start again any time."); return; }
+  show("s-approve");
+}
+
+$("signBtn").addEventListener("click", (e) => countAndQuote(e.currentTarget));
+$("skipApprove").addEventListener("click", (e) => { e.preventDefault(); show("s-sign"); });
+$("pay").addEventListener("click", checkout);
+$("finishSignin").addEventListener("click", async () => { try { token = await signIn(); activate(); } catch (e) { say("finishMsg", "Sign-in didn't finish."); } });
+$("update").addEventListener("click", () => manage("update"));
+$("reinstall").addEventListener("click", () => manage("install"));
+init().catch((e) => { show("s-approve"); say("approveMsg", "Something went wrong starting this page: " + esc(e.message)); });

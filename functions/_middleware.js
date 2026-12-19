@@ -3,8 +3,12 @@
 //    has one address. Preview builds (<id>.fakes-com.pages.dev) are left alone.
 // 1. Keeps the repository's private working files (notes, build scripts, source) from being served as web pages.
 // 2. Serves the office app (office.fakes.com) from the /office/ folder.
+// 3. console.fakes.com is Tom's admin console. Cloudflare Access (policy "Tom only") sits in front of it;
+//    as a second lock every request there must carry a valid Access sign-in (lib/access.js).
 const PRIVATE = [/^\/claude\.md$/i, /^\/readme\.md$/i, /^\/build\.py$/i, /^\/_routes\.json$/i,
   /^\/(tools|lib|content|functions|\.github)(\/|$)/i];
+
+import { accessEmail } from "../lib/access.js";
 
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
@@ -17,7 +21,18 @@ export async function onRequest(ctx) {
     const page = await ctx.env.ASSETS.fetch(new URL("/404.html", url));
     return new Response(page.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
   }
+  if (url.hostname === "console.fakes.com") {
+    if (!(await accessEmail(ctx.request, ctx.env))) return new Response("Sign in required.", { status: 403, headers: { "content-type": "text/plain" } });
+    if (path === "/" || path === "/index.html") return ctx.env.ASSETS.fetch(new URL("/office/admin.html", url));
+    if (path.startsWith("/api/office/") || path.startsWith("/office/") || path === "/favicon.svg") return ctx.next();
+    return Response.redirect("https://console.fakes.com/", 302);
+  }
   const office = url.hostname === "office.fakes.com";
+  // The old console address: sign-in pop-ups and Microsoft's approval page come back here, so it stays,
+  // but people are sent on (office/auth.html).
+  if (office && (path === "/office/admin" || path === "/office/admin.html")) {
+    return ctx.env.ASSETS.fetch(new URL("/office/auth.html", url));
+  }
   if (office && path === "/") {
     return ctx.env.ASSETS.fetch(new URL("/office/", url));
   }

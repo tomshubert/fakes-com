@@ -1,5 +1,7 @@
-// /api/office/clients: the office plan client list, for Tom's console at office.fakes.com/office/admin.
+// /api/office/clients: the office plan client list, for Tom's console at console.fakes.com.
 // GET lists clients and this month's charges; POST adds, edits or removes one. Fakes.com admin sign-in only.
+import { changeStripeUsers, cancelAtPeriodEnd } from "../../../lib/office-signup.js";
+import { stripeMode } from "../../../lib/stripe.js";
 import { loadClients, saveClients, isAdmin, chargesFor, billedLookup, pacificToday, nextMonth, DEFAULT_RATE, MIN_USERS } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
@@ -14,7 +16,7 @@ async function view(env) {
   const sent = {};
   for (const tid of Object.keys(clients)) if (billed(tid, nextMonth(month))) sent[tid] = true;
   return {
-    month, billingEmail: env.OFFICE_BILLING_EMAIL || "", defaultRate: DEFAULT_RATE, minUsers: MIN_USERS,
+    month, billingEmail: env.OFFICE_BILLING_EMAIL || "", stripeMode: stripeMode(env), defaultRate: DEFAULT_RATE, minUsers: MIN_USERS,
     clients: Object.entries(clients).map(([tid, c]) => ({ tid, ...c, sentThisMonth: sent[tid] || null }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     charges: charges.map(({ tid, name, users, rate, total, text }) => ({ tid, name, users, rate, total, text })), aheadMonth: nextMonth(month),
@@ -35,7 +37,17 @@ export async function onRequestPost({ request, env }) {
   const tid = String(b.tid || "").trim().toLowerCase();
   if (!GUID.test(tid)) return json({ error: "The tenant ID should look like 1a2b3c4d-1234-5678-9abc-1234567890ab." }, 400);
   const clients = await loadClients(env);
+  if (b.cancelStripe) {
+    const c = clients[tid];
+    if (!c || c.billing !== "stripe") return json({ error: "That client isn't billed through Stripe." }, 400);
+    try { const sub = await cancelAtPeriodEnd(env, c); clients[tid] = { ...c, stripe: { ...c.stripe, cancelAt: sub && sub.cancel_at } }; }
+    catch (e) { return json({ error: "Stripe: " + e.message }, 502); }
+    await saveClients(env, clients);
+    return json(await view(env));
+  }
   if (b.remove) {
+    if (clients[tid] && clients[tid].billing === "stripe" && clients[tid].active)
+      return json({ error: "This office pays through Stripe. Cancel its subscription first; the button turns off when the paid month ends." }, 400);
     delete clients[tid];
     await saveClients(env, clients);
     return json(await view(env));
@@ -56,6 +68,9 @@ export async function onRequestPost({ request, env }) {
     const i = history.findIndex((h) => h.date === today);
     if (!history.length) history.push({ date: prev.start || (prev.added || today).slice(0, 10), users: Number(prev.users) });
     if (i >= 0) history[i].users = users; else history.push({ date: today, users });
+  }
+  if (prev && prev.billing === "stripe" && Number(prev.users) !== users) {
+    try { await changeStripeUsers(env, prev, users); } catch (e) { return json({ error: "Stripe didn't take the new count: " + e.message }, 502); }
   }
   clients[tid] = { ...(prev || {}), name, users, rate, start, active: !!b.active, history: history.slice(-60), updated: new Date().toISOString() };
   if (!clients[tid].added) clients[tid].added = clients[tid].updated;

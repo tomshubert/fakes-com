@@ -55,7 +55,7 @@ details{margin:6px 0 10px}
   <div id="app" hidden>
     <section class="card">
       <h3>Monthly charges</h3>
-      <p>Charged in advance. On <b id="billday"></b>, each client's charge for next month (plus a prorated part of this month for a client who just started) is emailed to <b id="billto"></b>. Due then: <b id="chargeTotal"></b>.</p>
+      <p>For clients you invoice (offices that signed up at office.fakes.com pay by card through Stripe instead). Charged in advance. On <b id="billday"></b>, each client's charge for next month (plus a prorated part of this month for a client who just started) is emailed to <b id="billto"></b>. Due then: <b id="chargeTotal"></b>.</p>
       <details><summary>Preview the emails</summary><div id="preview"></div></details>
       <div class="bar"><button type="button" class="quiet" id="send">Send the charges now</button> <span id="sendMsg" class="muted"></span></div>
       <div id="confirmSend" class="confirm" hidden>Send the charges now instead of waiting for the last day? Months already billed are skipped.
@@ -75,6 +75,12 @@ details{margin:6px 0 10px}
         <label>Price per user per month ($) <input id="f_rate" type="number" min="0" step="0.01" required></label>
         <label>Billing starts <input id="f_start" type="date"></label>
         <label class="check"><input id="f_active" type="checkbox" checked> Button on for this office</label>
+      </div>
+      <div id="stripeBox" class="confirm" hidden>
+        <p id="stripeInfo" style="margin:0 0 8px"></p>
+        <button type="button" class="quiet" id="cancelSub">Cancel the subscription</button>
+        <div id="confirmCancel" hidden style="margin-top:8px">Cancel at the end of the month they've paid for? Their button turns off then, and they aren't charged again.
+          <div class="bar" style="margin-top:8px"><button type="button" class="danger" id="cancelYes">Yes, cancel</button><button type="button" class="quiet" id="cancelNo">Keep it</button></div></div>
       </div>
       <div id="setup" class="confirm" hidden>
         <b>To finish setting up this office:</b>
@@ -99,6 +105,6 @@ details{margin:6px 0 10px}
     <div id="usage"></div>
   </div>
 </main>
-<script src="admin.js"></script>
+<script src="/office/admin.js"></script>
 </body>
 </html>

@@ -1,0 +1,99 @@
+// /api/office/signup: self-serve sign-up for the office plan (office.fakes.com/office/signup).
+// The customer's Microsoft 365 admin signs in on the page; their Exchange Online token comes here in the
+// Authorization header and is used only during this request, then forgotten (never stored).
+//   {action:"quote"}               count their user mailboxes and price it
+//   {action:"checkout", accept}    start Stripe Checkout for that count (terms must be accepted)
+//   {action:"activate", session}   after payment: install the Outlook button for everyone and enroll the office
+//   {action:"update"}              already subscribed: re-count users and update the subscription
+//   {action:"install"}             already subscribed: install (or re-install) the Outlook button
+import { exchangeTokenOk, claimsOf, countUserMailboxes, orgName, installForEveryone } from "../../../lib/exchange.js";
+import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
+import { stripe, stripeMode } from "../../../lib/stripe.js";
+import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable } from "../../../lib/office-signup.js";
+
+const json = (obj, status = 200) =>
+  new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+
+function friendly(e) {
+  const m = String((e && e.message) || e);
+  if (e && (e.status === 401 || e.status === 403) || /access denied|not authorized|isn't allowed|permission|RBAC|role/i.test(m))
+    return "Your account doesn't have Exchange admin rights. Sign in as a Global Administrator or Exchange Administrator.";
+  return "Microsoft 365 answered: " + m.slice(0, 200);
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.LIMITS) return json({ error: "not configured" }, 503);
+  if (!env.STRIPE_SECRET_KEY) return json({ error: "Sign-up isn't open yet. Email hello@fakes.com." }, 503);
+  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!exchangeTokenOk(token)) return json({ error: "Please sign in with your Microsoft 365 admin account." }, 401);
+  const c = claimsOf(token);
+  const tid = c.tid.toLowerCase();
+  const email = c.upn || c.unique_name || c.email || "";
+  let b; try { b = await request.json(); } catch { b = {}; }
+  const origin = new URL(request.url).origin;
+  const clients = await loadClients(env);
+  const existing = clients[tid];
+  const mode = stripeMode(env);
+
+  if (b.action === "quote") {
+    let users, org;
+    try { [users, org] = await Promise.all([countUserMailboxes(token, tid), orgName(token, tid)]); }
+    catch (e) { return json({ error: friendly(e) }, 400); }
+    const status = !existing ? "new" : existing.billing === "stripe" ? (existing.active ? "subscribed" : "lapsed") : "managed";
+    return json({ org, tid, admin: email, mode, status, current: existing ? { users: existing.users, installed: !!existing.installed } : null, quote: quoteFor(users) });
+  }
+
+  if (b.action === "checkout") {
+    if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
+    if (existing && existing.billing !== "stripe") return json({ error: "Your office is already set up with Fakes.com. Email hello@fakes.com for changes." }, 409);
+    if (existing && existing.active) return json({ error: "Your office already has a subscription." }, 409);
+    let users, org;
+    try { [users, org] = await Promise.all([countUserMailboxes(token, tid), orgName(token, tid)]); }
+    catch (e) { return json({ error: friendly(e) }, 400); }
+    const s = await createCheckout(env, { tid, org: org || "Office", users, email, origin });
+    return json({ url: s.url });
+  }
+
+  if (b.action === "activate") {
+    const id = String(b.session || "");
+    if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return json({ error: "Bad request." }, 400);
+    const s = await stripe(env, `checkout/sessions/${id}`, { expand: ["subscription"] }, "GET");
+    if (s.client_reference_id !== tid) return json({ error: "This payment belongs to a different Microsoft 365 organization. Sign in with the admin account you used to subscribe." }, 403);
+    if (s.status !== "complete" || !s.subscription) return json({ error: "The payment hasn't gone through yet. Try again in a minute." }, 409);
+    const users = Number((s.metadata && s.metadata.users) || 0);
+    applySubscription(clients, s.subscription, { users, name: (s.metadata && s.metadata.org) || "Office", adminEmail: email, start: (existing && existing.start) || pacificToday() });
+    let install = "installed", note = "";
+    try { install = await installForEveryone(token, tid); } catch (e) { install = "failed"; note = friendly(e); }
+    clients[tid].installed = install !== "failed";
+    clients[tid].installNote = note || null;
+    await saveClients(env, clients);
+    return json({ ok: true, install, note, org: clients[tid].name, users, billed: billable(users) });
+  }
+
+  if (!existing || existing.billing !== "stripe") return json({ error: "No subscription found for your organization." }, 404);
+
+  if (b.action === "update") {
+    let users;
+    try { users = await countUserMailboxes(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    if (users !== Number(existing.users)) {
+      await changeStripeUsers(env, existing, users);
+      const today = pacificToday();
+      const history = [...(existing.history || [])];
+      const i = history.findIndex((h) => h.date === today);
+      if (i >= 0) history[i].users = users; else history.push({ date: today, users });
+      clients[tid] = { ...existing, users, history: history.slice(-60), updated: new Date().toISOString() };
+      await saveClients(env, clients);
+    }
+    return json({ ok: true, users, billed: billable(users), quote: quoteFor(users) });
+  }
+
+  if (b.action === "install") {
+    try {
+      const r = await installForEveryone(token, tid);
+      clients[tid] = { ...existing, installed: true, installNote: null };
+      await saveClients(env, clients);
+      return json({ ok: true, install: r });
+    } catch (e) { return json({ error: friendly(e) }, 400); }
+  }
+  return json({ error: "Bad request." }, 400);
+}

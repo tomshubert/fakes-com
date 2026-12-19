@@ -1,22 +1,29 @@
-// office.fakes.com/office/admin : Tom's console for the office plan (sign in with the Fakes.com admin account).
+// console.fakes.com : Tom's console for the office plan, behind Cloudflare Access (his Cloudflare sign-in).
+// (On other addresses it still works with a Microsoft sign-in from the Fakes.com tenant.)
 // Clients (who may use the Outlook button, users and price), this month's charges, and usage.
 import { PublicClientApplication } from "@azure/msal-browser";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const money = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let pca, token = "", data = null, clientId = "";
+const CONSOLE = location.hostname === "console.fakes.com";
+const OFFICE = "https://office.fakes.com";
 
 async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify(body) }
-    : { headers: { authorization: "Bearer " + token }, cache: "no-store" });
+  const auth = token ? { authorization: "Bearer " + token } : {};
+  const r = await fetch(path, body ? { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" }
+    : { headers: auth, cache: "no-store", credentials: "same-origin" });
   const d = await r.json().catch(() => ({ error: "Unexpected answer from the server." }));
-  if (r.status === 401) { token = ""; $("signin").hidden = false; }
+  if (r.status === 401 && !CONSOLE) { token = ""; $("signin").hidden = false; }
+  if (r.status === 403 && CONSOLE) location.reload();
   return d;
 }
 
 async function init() {
   const cfg = await (await fetch("/api/office/config", { cache: "no-store" })).json();
   clientId = cfg.clientId;
+  $("month").value = new Date().toISOString().slice(0, 7);
+  if (CONSOLE) { loadAll(); return; }
   pca = new PublicClientApplication({ auth: { clientId, authority: "https://login.microsoftonline.com/organizations", redirectUri: location.origin + "/office/admin" }, cache: { cacheLocation: "sessionStorage" } });
   await pca.initialize();
   const r = await pca.handleRedirectPromise().catch(() => null);
@@ -59,14 +66,15 @@ function render(d) {
     const sent = c.sentThisMonth ? ` <span class="pill ok">billed ahead</span>` : "";
     return `<tr>
       <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span></td>
-      <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span></td>
+      <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
+      <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Tom invoices"}</td>
       <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>
       <td>${esc(niceDate(c.start))}</td>
       <td class="num">${ch ? money(ch.total) : "—"}${sent}</td>
       <td><button type="button" class="link" data-edit="${esc(c.tid)}">Edit</button></td></tr>`;
   }).join("");
   $("clients").innerHTML = d.clients.length
-    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th class="num">Users</th><th class="num">Per user</th><th>Billing starts</th><th class="num">Due on last day</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Per user</th><th>Billing starts</th><th class="num">Due on last day</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
     : `<p class="none">No clients yet. Add your first one below.</p>`;
   document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => edit(b.dataset.edit)));
 }
@@ -82,6 +90,11 @@ function edit(tid) {
   $("f_start").value = c ? c.start || "" : todayLocal();
   $("f_active").checked = c ? !!c.active : true;
   $("remove").hidden = !c;
+  const st = !!(c && c.billing === "stripe");
+  $("stripeBox").hidden = !st;
+  $("confirmCancel").hidden = true;
+  if (st) $("stripeInfo").textContent = `Pays by card through Stripe${data.stripeMode === "test" ? " (test mode)" : ""}. Changing the user count updates the subscription: added users are charged prorated on the next bill, removed users count from the next bill.${c.adminEmail ? " Signed up by " + c.adminEmail + "." : ""}`;
+  $("f_rate").disabled = st; $("f_start").disabled = st;
   $("confirmRemove").hidden = true;
   $("formMsg").textContent = "";
   updateSetup();
@@ -94,9 +107,9 @@ function updateSetup() {
   const ok = /^[0-9a-f-]{36}$/i.test(tid);
   $("setup").hidden = !ok;
   if (!ok) return;
-  const consent = `https://login.microsoftonline.com/${tid}/adminconsent?client_id=${clientId}&redirect_uri=${encodeURIComponent(location.origin + "/office/admin")}`;
+  const consent = `https://login.microsoftonline.com/${tid}/adminconsent?client_id=${clientId}&redirect_uri=${encodeURIComponent(OFFICE + "/office/admin")}`;
   $("consentLink").href = consent;
-  $("manifestUrl").textContent = location.origin + "/office/addin/manifest.xml";
+  $("manifestUrl").textContent = OFFICE + "/office/addin/manifest.xml";
 }
 
 async function save(ev) {
@@ -113,6 +126,14 @@ async function save(ev) {
 
 async function removeClient() {
   const d = await api("/api/office/clients", { tid: $("f_tid").value.trim(), remove: true });
+  if (d.error) { $("formMsg").textContent = d.error; return; }
+  $("form").hidden = true;
+  render(d);
+}
+
+async function cancelStripe() {
+  $("formMsg").textContent = "Canceling…";
+  const d = await api("/api/office/clients", { tid: $("f_tid").value.trim(), cancelStripe: true });
   if (d.error) { $("formMsg").textContent = d.error; return; }
   $("form").hidden = true;
   render(d);
@@ -166,8 +187,11 @@ $("f_tid").addEventListener("input", updateSetup);
 $("remove").addEventListener("click", () => { $("confirmRemove").hidden = false; });
 $("removeYes").addEventListener("click", removeClient);
 $("removeNo").addEventListener("click", () => { $("confirmRemove").hidden = true; });
+$("cancelSub").addEventListener("click", () => { $("confirmCancel").hidden = false; });
+$("cancelYes").addEventListener("click", cancelStripe);
+$("cancelNo").addEventListener("click", () => { $("confirmCancel").hidden = true; });
 $("send").addEventListener("click", () => { $("confirmSend").hidden = false; });
 $("sendYes").addEventListener("click", sendNow);
 $("sendNo").addEventListener("click", () => { $("confirmSend").hidden = true; });
-$("month").addEventListener("change", () => { if (token) { loadUsage(); loadCosts(); } });
+$("month").addEventListener("change", () => { if (token || CONSOLE) { loadUsage(); loadCosts(); } });
 init().catch((e) => { $("status").textContent = "Couldn't start: " + e.message; });

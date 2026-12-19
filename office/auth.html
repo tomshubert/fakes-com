@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fakes.com for Offices</title>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<p id="m" style="font:16px system-ui,sans-serif;padding:20px">One moment…</p>
+<script>
+// Microsoft sends sign-ins and approvals back to this address.
+// - Inside a sign-in pop-up: do nothing; the page that opened it reads the answer and closes it.
+// - Back from Microsoft's "approve this app" page: continue the office sign-up.
+// - Anyone else: the console moved to console.fakes.com.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var inPopup = window.opener && window.opener !== window;
+  if (inPopup && /[#?&](code|error|state)=/.test(location.href)) return;
+  if (q.has("admin_consent") || q.has("error")) {
+    var dest = "/office/signup?" + (q.get("admin_consent") === "True" ? "approved=1&tenant=" + encodeURIComponent(q.get("tenant") || "") : "declined=1");
+    location.replace(dest);
+    return;
+  }
+  location.replace("https://console.fakes.com/");
+})();
+</script>
+</body>
+</html>
