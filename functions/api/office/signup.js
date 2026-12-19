@@ -13,6 +13,7 @@
 import { exchangeTokenOk, claimsOf, countUserMailboxes, orgName, installForEveryone } from "../../../lib/exchange.js";
 import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
 import { stripe, stripeMode } from "../../../lib/stripe.js";
+import { addSubscriber } from "../../../lib/subscribe.js";
 import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable, billingPortalUrl, cancelAtPeriodEnd, resumeSubscription, newRefCode } from "../../../lib/office-signup.js";
 
 const json = (obj, status = 200) =>
@@ -55,6 +56,7 @@ export async function onRequestPost({ request, env }) {
     try { [users, org] = await Promise.all([countUserMailboxes(token, tid), orgName(token, tid)]); }
     catch (e) { return json({ error: friendly(e) }, 400); }
     const ref = /^[a-z0-9]{7}$/.test(String(b.ref || "")) ? b.ref : "";
+    if (b.newsletter && email) await addSubscriber(env, email, "office-signup");
     const s = await createCheckout(env, { tid, org: org || "Office", users, email, origin, ref });
     return json({ url: s.url });
   }

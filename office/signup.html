@@ -71,6 +71,7 @@ dialog.pop .body h1{font-size:28px}
           <label>Your work email <input id="i_email" type="email" required maxlength="254" autocomplete="email"></label>
           <label>Organization <input id="i_org" required maxlength="100" autocomplete="organization"></label>
           <label>Your Global Admin's email <input id="i_admin" type="email" required maxlength="254" autocomplete="off"></label>
+          <label class="check" style="grid-column:1/-1;font-weight:400;flex-direction:row"><input type="checkbox" id="i_news" checked> <span>Also send me Fakes.com's free weekly email about the scams going around. Unsubscribe any time.</span></label>
           <label class="trap" aria-hidden="true">Website <input id="i_website" tabindex="-1" autocomplete="off"></label>
         </div>
         <p><button type="submit" class="btn">Send to my admin</button></p>
@@ -90,6 +91,7 @@ dialog.pop .body h1{font-size:28px}
     <h2>3. Your price</h2>
     <div id="quoteBody" aria-live="polite"></div>
     <div id="buyArea" hidden>
+      <label class="check"><input type="checkbox" id="news" checked> <span>Also send me Fakes.com's free weekly email about the scams going around. Unsubscribe any time.</span></label>
       <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</span></label>
       <p><button type="button" class="btn" id="pay">Continue to payment</button></p>
       <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card number.</p>
@@ -118,6 +120,6 @@ dialog.pop .body h1{font-size:28px}
   <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
   <div class="body" id="popBody"></div>
 </dialog>
-<script src="/office/signup.js?v=64151de7"></script>
+<script src="/office/signup.js?v=4d56cf09"></script>
 </body>
 </html>

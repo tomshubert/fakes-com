@@ -86,7 +86,7 @@ async function checkout() {
   busy(btn, true, "Opening secure payment…"); say("payMsg", "");
   if (!token) token = await silentToken();
   let ref = ""; try { ref = sessionStorage.getItem("fakesRef") || ""; } catch {}
-  const d = await api({ action: "checkout", accept: true, ref });
+  const d = await api({ action: "checkout", accept: true, ref, newsletter: $("news").checked });
   if (d.error || !d.url) { busy(btn, false, "Continue to payment"); say("payMsg", esc(d.error || "Couldn't start the payment.")); return; }
   location.href = d.url;
 }
@@ -197,7 +197,7 @@ $("declineYes").addEventListener("click", async () => {
 $("inviteForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = e.submitter || e.target.querySelector("button");
-  const body = { name: $("i_name").value, email: $("i_email").value, org: $("i_org").value, admin: $("i_admin").value, website: $("i_website").value };
+  const body = { name: $("i_name").value, email: $("i_email").value, org: $("i_org").value, admin: $("i_admin").value, website: $("i_website").value, newsletter: $("i_news").checked };
   if (!body.name.trim() || !body.org.trim() || !body.email.includes("@") || !body.admin.includes("@")) { say("inviteMsg", "Please fill in all four boxes."); return; }
   busy(btn, true); say("inviteMsg", "Sending…");
   const r = await fetch("/api/office/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

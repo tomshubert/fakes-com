@@ -9,6 +9,8 @@
 //     otherwise it comes to hello@fakes.com to check and forward. hello@fakes.com is told either way.
 // Limits: 3 requests per connection and 30 site-wide a day.
 import { sendMail, mailReady } from "../../../lib/mail.js";
+import { brandedEmail, esc } from "../../../lib/email-template.js";
+import { addSubscriber } from "../../../lib/subscribe.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -22,9 +24,10 @@ async function bump(env, key, max) {
   await env.LIMITS.put(key, String(n + 1), { expirationTtl: 60 * 60 * 48 });
   return true;
 }
-async function send(env, to, subject, text, replyTo) {
-  return sendMail(env, { to, subject, text, replyTo, fromName: "Fakes.com for Offices" });
+async function send(env, to, subject, text, replyTo, html) {
+  return sendMail(env, { to, subject, text, html, replyTo, fromName: "Fakes.com for Offices" });
 }
+const FOOT = "\n\nFakes.com\nFAKES.COM, PO Box 8922, Calabasas, CA 91372-8922";
 
 const CONSUMER_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad"; // personal Microsoft accounts (outlook.com, hotmail.com)
 
@@ -68,18 +71,15 @@ export async function onRequestPost({ request, env }) {
   if (!(await bump(env, `invite:ip:${day}:${ip}`, PER_IP))) return json({ error: "Too many requests from this connection today. Please try again tomorrow." }, 429);
   if (!(await bump(env, `invite:site:${day}`, PER_SITE))) return json({ error: "Too many requests today. Please email hello@fakes.com." }, 429);
   const token = newToken();
-  await env.LIMITS.put(`invite:pending:${token}`, JSON.stringify({ name, me, org, admin, sameTenant: myTid === adminTid, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 });
+  await env.LIMITS.put(`invite:pending:${token}`, JSON.stringify({ name, me, org, admin, sameTenant: myTid === adminTid, newsletter: !!b.newsletter, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 });
   try {
-    await send(env, me, "Confirm your request to your Microsoft 365 admin", `Hello ${name},
-
-To send your Check with Fakes setup request for ${org} to ${admin}, confirm it's you by opening this link within 24 hours:
-
-https://office.fakes.com/signup?confirm=${token}
-
-If you didn't ask for this, ignore this email and nothing will be sent.
-
-Fakes.com
-FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`, null);
+    const url = `https://office.fakes.com/signup?confirm=${token}`;
+    await send(env, me, "Please confirm your Check with Fakes request",
+      `Hi ${name},\n\nYou asked us to invite ${admin} to set up the Check with Fakes button in Outlook for ${org}. Before we email them, please confirm the request came from you:\n\n${url}\n\nThe link works for 24 hours. Didn't ask for this? Ignore this email and we won't contact anyone.` + FOOT, null,
+      brandedEmail({ preheader: `Confirm before we email ${admin}.`, kicker: "One quick step", title: "Please confirm your request",
+        paras: [`Hi ${esc(name)},`, `You asked us to invite <b>${esc(admin)}</b> to set up the <b>Check with Fakes</b> button in Outlook for <b>${esc(org)}</b>. Before we email them, please confirm the request came from you.`],
+        button: { label: "Confirm and notify my admin", url },
+        note: "The link works for 24 hours. Didn't ask for this? Ignore this email and we won't contact anyone." }));
   } catch (e) { console.error("invite confirm", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com.", detail: e.message.slice(0, 60) }, 503); }
   return json({ ok: true, pending: true });
 }
@@ -91,32 +91,45 @@ async function confirm(env, token) {
   if (!raw) return json({ error: "That confirmation link has expired or was already used. You can send the request again." }, 404);
   await env.LIMITS.delete(key);
   const { name, me, org, admin, sameTenant } = JSON.parse(raw);
+  if (JSON.parse(raw).newsletter) await addSubscriber(env, me, "office-request");
   const direct = sameTenant;
   const req = newToken();
   await env.LIMITS.put(`invite:req:${req}`, JSON.stringify({ name, me, org, admin, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 60 });
   const link = `https://office.fakes.com/signup?req=${req}`;
-  const subject = `${name} asked you to set up Check with Fakes for ${org}`.slice(0, 150);
+  const subject = `${name} asked you to add Check with Fakes to Outlook`.slice(0, 150);
+  const adminParas = (u) => [
+    "Hello,",
+    `<b>${esc(name)}</b> (${esc(me)}) would like <b>${esc(org)}</b> to have the <b>Check with Fakes</b> button in Outlook. When an email looks suspicious, anyone in the office clicks one button and gets a plain-English answer in about 20 seconds: whether it looks like a scam, why, and what to do.`,
+    `Setting it up takes a Microsoft 365 Global Administrator a few minutes: approve the app, see the price for your number of users ($1.50 per user per month, 5-user minimum), pay by card, and the button appears in everyone's Outlook automatically. Nothing to install.`,
+  ];
+  const adminHtml = (u) => brandedEmail({ preheader: `${name} would like a one-click scam check in Outlook for ${org}.`, kicker: "For Microsoft 365 admins", title: "Your team would like a one-click scam check",
+    paras: adminParas(u), button: { label: "See the details and set it up", url: u },
+    note: `Not interested? Open the same link and choose <b>No thanks</b>. We'll let ${esc(name)} know and won't contact you about this again. Questions? Just reply to this email.` });
   const toAdmin = `Hello,
 
-${name} (${me}) would like ${org} to have the Check with Fakes button in Outlook. It lets anyone in your office check a suspicious email with one click and get a plain-English answer in about 20 seconds.
+${name} (${me}) would like ${org} to have the Check with Fakes button in Outlook. When an email looks suspicious, anyone in the office clicks one button and gets a plain-English answer in about 20 seconds: whether it looks like a scam, why, and what to do.
 
-Setting it up needs a Microsoft 365 Global Administrator and takes a few minutes: approve the app, see the price for your number of users ($1.50 per user per month, 5-user minimum), pay by card, and the button is added to Outlook for everyone.
+Setting it up takes a Microsoft 365 Global Administrator a few minutes: approve the app, see the price for your number of users ($1.50 per user per month, 5-user minimum), pay by card, and the button appears in everyone's Outlook automatically. Nothing to install.
 
-Finish the setup here: ${link}
-Details and terms: https://office.fakes.com/
+See the details and set it up: ${link}
 
-Not interested? Open the same link and choose "No thanks": we'll let ${name} know and won't send you more requests. Questions: reply to this email or write to hello@fakes.com.
-
-Fakes.com
-FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`;
+Not interested? Open the same link and choose "No thanks". We'll let ${name} know and won't contact you about this again. Questions? Just reply to this email.` + FOOT;
+  const plain = "https://office.fakes.com/signup";
   try {
     if (direct) {
-      await send(env, admin, subject, toAdmin, me);
-      await send(env, me, `We sent your setup request to ${admin}`, `Hello ${name},\n\nWe emailed ${admin} a link to finish setting up Check with Fakes for ${org}. Here's a copy of what they received:\n\n----\n${toAdmin.split(link).join("https://office.fakes.com/signup")}`, null);
+      await send(env, admin, subject, toAdmin, me, adminHtml(link));
+      await send(env, me, `We've sent your request to ${admin}`,
+        `Hi ${name},\n\nThanks. We've emailed ${admin} a link to set up Check with Fakes for ${org}. If they decide not to, we'll let you know.\n\nHere's what they received:\n\n----\n${toAdmin.split(link).join(plain)}`, null,
+        brandedEmail({ preheader: `Your admin has the setup link.`, kicker: "Request sent", title: "We've sent your request",
+          paras: [`Hi ${esc(name)},`, `Thanks. We've emailed <b>${esc(admin)}</b> a link to set up the Check with Fakes button for <b>${esc(org)}</b>. If they decide not to, we'll let you know.`, `Until then, anyone can check a suspicious message for free at fakes.com.`],
+          button: { label: "Check a message free", url: "https://fakes.com/check" } }));
       await send(env, "hello@fakes.com", `[Office request] Sent to admin for ${org}`, `${name} <${me}> asked ${admin} to set up ${org}. Both addresses are in the same Microsoft 365 organization and the requester confirmed their address, so the setup link went straight to the admin.`, me);
     } else {
       await send(env, "hello@fakes.com", `[Office request] Please check: ${org}`, `${name} <${me}> asked us to send the setup link to their admin, ${admin}. The two addresses are in different Microsoft 365 organizations, so nothing was sent to the admin. (The requester confirmed their own address.) Check it, then forward the text below if it's genuine.\n\n----\nTo: ${admin}\nSubject: ${subject}\n\n${toAdmin}`, me);
-      await send(env, me, `We got your request for ${org}`, `Hello ${name},\n\nThanks. Because ${admin} is in a different Microsoft 365 organization from your address, we'll check the request and then send your admin the setup link, usually within one business day.\n\nFakes.com`, null);
+      await send(env, me, `We got your request for ${org}`,
+        `Hi ${name},\n\nThanks. ${admin} is in a different Microsoft 365 organization from your address, so we'll check the request and then send your admin the setup link, usually within one business day.` + FOOT, null,
+        brandedEmail({ preheader: `We'll check it and send your admin the link.`, kicker: "Request received", title: "We got your request",
+          paras: [`Hi ${esc(name)},`, `Thanks. <b>${esc(admin)}</b> is in a different Microsoft 365 organization from your address, so we'll check the request first and then send your admin the setup link, usually within one business day.`] }));
     }
   } catch (e) { console.error("invite", e.message); return json({ error: "We couldn't send that just now. Please try again, or email hello@fakes.com.", detail: e.message.slice(0, 60) }, 503); }
   return json({ ok: true, direct, admin, org });
@@ -144,12 +157,11 @@ async function decline(env, token) {
   await env.LIMITS.put(key, JSON.stringify({ ...r, closed: "declined", closedAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 60 });
   await env.LIMITS.put(`invite:declined:${r.admin}`, new Date().toISOString(), { expirationTtl: 60 * 60 * 24 * 180 });
   try {
-    await send(env, r.me, `Your admin declined the Check with Fakes setup for ${r.org}`, `Hello ${r.name},
-
-${r.admin} chose not to set up Check with Fakes for ${r.org}, so nothing more will be sent to them. You can still check any suspicious message for free at https://fakes.com/check.
-
-Fakes.com
-FAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`, null);
+    await send(env, r.me, `Your admin decided not to set up Check with Fakes`,
+      `Hi ${r.name},\n\n${r.admin} decided not to set up Check with Fakes for ${r.org}, so we won't contact them about it again. You can still check any suspicious message for free at https://fakes.com/check.` + FOOT, null,
+      brandedEmail({ preheader: `We won't contact your admin again about this.`, kicker: "Request update", title: "Your admin said no thanks",
+        paras: [`Hi ${esc(r.name)},`, `<b>${esc(r.admin)}</b> decided not to set up Check with Fakes for <b>${esc(r.org)}</b>, so we won't contact them about it again.`, `You can still check any suspicious message for free at fakes.com.`],
+        button: { label: "Check a message free", url: "https://fakes.com/check" } }));
     await send(env, "hello@fakes.com", `[Office request] Declined: ${r.org}`, `${r.admin} declined ${r.name} <${r.me}>'s request to set up ${r.org}. They won't get more requests for 6 months.`, null);
   } catch (e) { console.error("invite decline", e.message); }
   return json({ ok: true });
