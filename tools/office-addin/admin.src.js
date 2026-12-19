@@ -31,7 +31,7 @@ async function signIn() {
   catch (e) { $("status").textContent = "Sign-in didn't finish: " + (e.errorCode || e.message); }
 }
 
-async function loadAll() { await loadClients(); await loadUsage(); }
+async function loadAll() { await loadClients(); await loadUsage(); await loadCosts(); }
 
 // ---------- Clients ----------
 async function loadClients() {
@@ -127,6 +127,26 @@ async function sendNow() {
   loadClients();
 }
 
+// ---------- Costs ----------
+const usd = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: n > 0 && n < 0.1 ? 3 : 2 });
+async function loadCosts() {
+  const d = await api("/api/office/costs?month=" + encodeURIComponent($("month").value));
+  if (d.error) { $("costs").innerHTML = `<p class="none">${esc(d.error)}</p>`; return; }
+  const pct = Math.min(100, d.totals.creditUsedPct);
+  const officeCost = d.office.reduce((a, o) => a + o.aiCost, 0);
+  const rows = d.office.map((o) => `<tr><td>${esc(o.name)}</td><td class="num">${o.checks}</td><td class="num">${usd(o.aiCost)}</td>
+    <td class="num">${o.billed ? usd(o.revenue) : "—"}</td><td class="num">${o.billed ? usd(o.revenue - o.aiCost) : "—"}</td></tr>`).join("");
+  $("costs").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><span>AI cost this month</span><b>${usd(d.totals.aiCost)}</b><span>${d.totals.creditUsedPct}% of the $${d.monthlyCredit} monthly credit</span><div class="meter"><i style="width:${pct}%"></i></div></div>
+      <div class="kpi"><span>Free site (fakes.com)</span><b>${usd(d.web.aiCost)}</b><span>${d.web.checks} checks${d.web.perCheck != null ? ` · about ${usd(d.web.perCheck)} each` : ""}</span></div>
+      <div class="kpi"><span>Office clients</span><b>${usd(officeCost)}</b><span>charged ${usd(d.totals.officeRevenue)} for this month</span></div>
+    </div>
+    ${d.office.length ? `<div class="scroll"><table><thead><tr><th>Client</th><th class="num">Checks</th><th class="num">AI cost</th><th class="num">Charged</th><th class="num">Left over</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="none">No office clients yet.</p>`}
+    <details><summary>Other running costs</summary><ul>${d.other.map((x) => `<li>${esc(x.name)}: ${esc(x.cost)}</li>`).join("")}</ul></details>
+    ${$("month").value <= d.trackingSince.slice(0, 7) ? `<p class="muted">Cost tracking started ${esc(d.trackingSince)}; earlier checks aren't included.</p>` : ""}`;
+}
+
 // ---------- Usage ----------
 async function loadUsage() {
   const d = await api("/api/office/usage?month=" + encodeURIComponent($("month").value));
@@ -149,5 +169,5 @@ $("removeNo").addEventListener("click", () => { $("confirmRemove").hidden = true
 $("send").addEventListener("click", () => { $("confirmSend").hidden = false; });
 $("sendYes").addEventListener("click", sendNow);
 $("sendNo").addEventListener("click", () => { $("confirmSend").hidden = true; });
-$("month").addEventListener("change", () => token && loadUsage());
+$("month").addEventListener("change", () => { if (token) { loadUsage(); loadCosts(); } });
 init().catch((e) => { $("status").textContent = "Couldn't start: " + e.message; });

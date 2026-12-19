@@ -6,6 +6,7 @@
 import { runCheck } from "../../../lib/checker.js";
 import { verifyMsIdToken } from "../../../lib/msauth.js";
 import { enrolledOrg } from "../../../lib/office-clients.js";
+import { recordCost } from "../../../lib/costs.js";
 
 const MAX_EML_B64 = 1_400_000;   // about 1 MB of email
 const PER_USER_PER_DAY = 25;     // safety net only
@@ -92,6 +93,7 @@ async function handle({ request, env, waitUntil }) {
   }
 
   const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, OFFICE_NOTE);
+  await recordCost(env, `office:${claims.tid}`, out.cost);
   if (out.status !== 200 || out.body.error) return json(out.body, out.status);
 
   // Counts for billing (per user per month) and the daily safety limit. No email content is kept.

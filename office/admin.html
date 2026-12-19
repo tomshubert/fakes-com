@@ -39,6 +39,12 @@ label.check{flex-direction:row;align-items:center;gap:8px}
 ol{padding-left:20px;margin:6px 0}
 pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:8px;margin:4px 0 10px}
 details{margin:6px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--ink2)}
+.meter{height:8px;border-radius:4px;background:var(--offbg);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--blue)}
 .confirm{background:var(--offbg);border-radius:4px;padding:10px;margin-top:10px}
 </style>
 </head>
@@ -83,6 +89,10 @@ details{margin:6px 0 10px}
       <div id="confirmRemove" class="confirm" hidden>Remove this client? Their Outlook button stops working right away. Past charges are not affected.
         <div class="bar" style="margin-top:8px"><button type="button" class="danger" id="removeYes">Yes, remove</button><button type="button" class="quiet" id="removeNo">Cancel</button></div></div>
     </form>
+
+    <h2>Costs</h2>
+    <p class="muted">What the checker cost to run in the month chosen under Usage. AI costs are worked out from each answer's size at list price; the Claude Console's Cost page is the exact bill.</p>
+    <div id="costs"></div>
 
     <h2>Usage</h2>
     <div class="bar"><label class="check" for="month">Month</label><input type="month" id="month"> <span id="usageSummary" class="muted"></span></div>

@@ -3,6 +3,7 @@
 // Nothing is stored. Links are inspected from Fakes.com's server (never the visitor's
 // computer): Google Web Risk, domain age, and a read-only look at the page.
 import { runCheck } from "../../lib/checker.js";
+import { recordCost } from "../../lib/costs.js";
 
 const MAX_TEXT = 6000;            // characters
 const MAX_IMAGE_B64 = 2_000_000;  // ~1.5 MB per image
@@ -116,6 +117,7 @@ async function handleCheck({ request, env }) {
   if (limited) return json({ error: limited }, 429);
 
   const out = await runCheck(env, { mode, text, images, pdf, email, att });
+  await recordCost(env, "web", out.cost);
   if (out.status === 200 && !out.body.error) await countCheck(env, ip, mode);
   return json(out.body, out.status);
 }
