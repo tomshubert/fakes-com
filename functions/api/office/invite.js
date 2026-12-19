@@ -8,6 +8,8 @@
 //     Microsoft 365 organization, the admin gets the setup link (fixed wording) and the requester a copy;
 //     otherwise it comes to hello@fakes.com to check and forward. hello@fakes.com is told either way.
 // Limits: 3 requests per connection and 30 site-wide a day.
+import { sendMail, mailReady } from "../../../lib/mail.js";
+
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
@@ -21,12 +23,7 @@ async function bump(env, key, max) {
   return true;
 }
 async function send(env, to, subject, text, replyTo) {
-  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "Fakes.com for Offices", email: "hello@fakes.com" }, to: [{ email: to }], subject, textContent: text, ...(replyTo ? { replyTo: { email: replyTo } } : {}) }),
-  });
-  if (!r.ok) throw new Error("email " + r.status + " " + (await r.text()).slice(0, 120));
+  return sendMail(env, { to, subject, text, replyTo, fromName: "Fakes.com for Offices" });
 }
 
 const CONSUMER_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad"; // personal Microsoft accounts (outlook.com, hotmail.com)
@@ -51,7 +48,7 @@ export async function tenantOf(domain) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.LIMITS || !env.BREVO_API_KEY) return json({ error: "This isn't available right now. Email hello@fakes.com." }, 503);
+  if (!env.LIMITS || !mailReady(env)) return json({ error: "This isn't available right now. Email hello@fakes.com." }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "Something went wrong. Please try again." }, 400); }
   if (b.website) return json({ ok: true, pending: true }); // bot trap
   if (b.confirm) return confirm(env, String(b.confirm));

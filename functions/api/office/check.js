@@ -24,6 +24,8 @@ const OFFICE_NOTE = `
 
 OFFICE ADD-IN: This submission comes from the "Check with Fakes" button in Outlook at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it; and if they already clicked, typed a password or opened an attachment, tell their IT person right away. Their IT person is automatically told when a scam is caught, so they don't need to forward it.`;
 
+import { sendMail, mailReady } from "../../../lib/mail.js";
+
 async function bump(env, key, ttl) {
   const n = Number((await env.LIMITS.get(key)) || 0) + 1;
   await env.LIMITS.put(key, String(n), { expirationTtl: ttl });
@@ -31,7 +33,7 @@ async function bump(env, key, ttl) {
 }
 
 async function alertAdmin(env, info) {
-  if (!env.BREVO_API_KEY || !env.OFFICE_ALERT_EMAIL) return;
+  if (!mailReady(env) || !env.OFFICE_ALERT_EMAIL) return;
   const esc = s => String(s || "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
   const word = info.verdict === "likely_scam" ? "Likely scam" : "Suspicious email";
   const html = `<p><b>${esc(word)}</b> caught at <b>${esc(info.org)}</b>.</p>
@@ -40,17 +42,7 @@ async function alertAdmin(env, info) {
 ${info.flags.length ? "<p>Red flags:</p><ul>" + info.flags.map(f => `<li>${esc(f)}</li>`).join("") + "</ul>" : ""}
 <p style="color:#666">Sent by the Fakes.com office add-in. The email itself is not stored.</p>`;
   try {
-    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({
-        sender: { name: "Fakes.com Office", email: "hello@fakes.com" },
-        to: [{ email: env.OFFICE_ALERT_EMAIL }],
-        subject: `[Fakes Office] ${word} at ${info.org}: ${info.subject}`.slice(0, 180),
-        htmlContent: html,
-      }),
-    });
-    if (!r.ok) console.error("office alert failed", r.status, (await r.text()).slice(0, 300));
+    await sendMail(env, { to: env.OFFICE_ALERT_EMAIL, subject: `[Fakes Office] ${word} at ${info.org}: ${info.subject}`.slice(0, 180), html, fromName: "Fakes.com Office" });
   } catch (e) { console.error("office alert error", e && e.message); }
 }
 
