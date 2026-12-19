@@ -33,6 +33,13 @@ export async function onRequest(ctx) {
   if (office && (path === "/office/admin" || path === "/office/admin.html")) {
     return ctx.env.ASSETS.fetch(new URL("/office/auth.html", url));
   }
+  // Short addresses on office.fakes.com: /signup and /terms.
+  if (office && (path === "/signup" || path === "/terms")) {
+    return ctx.env.ASSETS.fetch(new URL("/office" + path + url.search, url));
+  }
+  if (office && (path === "/office/signup" || path === "/office/terms")) {
+    return Response.redirect("https://office.fakes.com" + path.slice(7) + url.search, 301);
+  }
   if (office && path === "/") {
     return ctx.env.ASSETS.fetch(new URL("/office/", url));
   }

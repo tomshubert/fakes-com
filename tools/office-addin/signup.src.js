@@ -1,4 +1,4 @@
-// office.fakes.com/office/signup : self-serve sign-up for the "Check with Fakes" Outlook button.
+// office.fakes.com/signup : self-serve sign-up for the "Check with Fakes" Outlook button.
 // 1. The office's Microsoft 365 admin approves the Fakes.com app (Microsoft's own approval page).
 // 2. They sign in; we count their user mailboxes and show the price.
 // 3. They accept the terms and pay by card through Stripe Checkout.
@@ -101,7 +101,7 @@ async function activate(btn) {
   $("finishSignin").hidden = true;
   const d = await api({ action: "activate", session: q.get("paid") });
   if (d.error) { say("finishMsg", esc(d.error)); $("finishSignin").hidden = false; return; }
-  history.replaceState(null, "", "/office/signup?done=1");
+  history.replaceState(null, "", "/signup?done=1");
   show("s-done");
   say("doneBody", `<p><b>${esc(d.org)}</b> is subscribed for ${d.billed} user${d.billed === 1 ? "" : "s"}. A receipt is on its way to your email.</p>
     ${d.install === "failed"

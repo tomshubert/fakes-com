@@ -19,7 +19,7 @@
   var inPopup = window.opener && window.opener !== window;
   if (inPopup && /[#?&](code|error|state)=/.test(location.href)) return;
   if (q.has("admin_consent") || q.has("error")) {
-    var dest = "/office/signup?" + (q.get("admin_consent") === "True" ? "approved=1&tenant=" + encodeURIComponent(q.get("tenant") || "") : "declined=1");
+    var dest = "/signup?" + (q.get("admin_consent") === "True" ? "approved=1&tenant=" + encodeURIComponent(q.get("tenant") || "") : "declined=1");
     location.replace(dest);
     return;
   }

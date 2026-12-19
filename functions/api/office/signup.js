@@ -1,4 +1,4 @@
-// /api/office/signup: self-serve sign-up for the office plan (office.fakes.com/office/signup).
+// /api/office/signup: self-serve sign-up for the office plan (office.fakes.com/signup).
 // The customer's Microsoft 365 admin signs in on the page; their Exchange Online token comes here in the
 // Authorization header and is used only during this request, then forgotten (never stored).
 //   {action:"quote"}               count their user mailboxes and price it
