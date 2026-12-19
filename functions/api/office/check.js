@@ -1,20 +1,17 @@
 // POST /api/office/check: the "Check with Fakes" Outlook add-in for offices on the Fakes office plan.
 // The add-in sends the whole email (as an .eml file, the same as "forward as attachment") plus the
-// user's Microsoft 365 sign-in token. Only organizations listed in OFFICE_TENANTS are served.
+// user's Microsoft 365 sign-in token. Only active clients in the office console (lib/office-clients.js) are served.
 // Nothing from the email is stored: only a per-user monthly count for billing (and the user's name and
 // work email, so the usage report can say who used it).
 import { runCheck } from "../../../lib/checker.js";
 import { verifyMsIdToken } from "../../../lib/msauth.js";
+import { enrolledOrg } from "../../../lib/office-clients.js";
 
 const MAX_EML_B64 = 1_400_000;   // about 1 MB of email
 const PER_USER_PER_DAY = 25;     // safety net only
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-
-function tenants(env) {
-  try { return JSON.parse(env.OFFICE_TENANTS || "{}"); } catch { return {}; }
-}
 
 function headerOf(raw, name) {
   const head = raw.split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, " ");
@@ -64,7 +61,7 @@ async function handle({ request, env, waitUntil }) {
   try { claims = await verifyMsIdToken(auth.replace(/^Bearer\s+/i, ""), env.OFFICE_CLIENT_ID); }
   catch (e) { console.error("office auth:", e && e.message); return json({ error: "Your Microsoft sign-in couldn't be confirmed. Close this panel and try again.", code: "signin" }, 401); }
 
-  const org = tenants(env)[claims.tid];
+  const org = await enrolledOrg(env, claims.tid);
   if (!org) return json({ error: "Your organization isn't on the Fakes.com office plan yet. Ask your IT person to set it up. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
 
   let body;

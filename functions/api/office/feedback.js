@@ -2,6 +2,7 @@
 // If someone says an email we cleared ("no red flags") was actually wrong, Tom gets a [Fakes Office] alert.
 import { saveFeedback, VOTES } from "../../../lib/feedback.js";
 import { verifyMsIdToken } from "../../../lib/msauth.js";
+import { enrolledOrg } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -11,8 +12,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let claims;
   try { claims = await verifyMsIdToken((request.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), env.OFFICE_CLIENT_ID); }
   catch { return json({ ok: false }, 401); }
-  let tenants = {}; try { tenants = JSON.parse(env.OFFICE_TENANTS || "{}"); } catch {}
-  const org = tenants[claims.tid];
+  const org = await enrolledOrg(env, claims.tid);
   if (!org) return json({ ok: false }, 403);
   let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
   if (!VOTES.includes(b.vote)) return json({ ok: false }, 400);

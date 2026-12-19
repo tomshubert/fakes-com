@@ -1,0 +1,17 @@
+name: Office plan monthly charges
+
+# Calls https://fakes.com/api/office/billing several times a day. The endpoint does nothing except on the
+# last day of the month (Pacific time), and sends each client's charge only once, so repeated or late runs
+# are harmless. Several runs a day cover GitHub's occasional delays.
+on:
+  schedule:
+    - cron: "11 16 * * *"   # about 8 AM Pacific (winter)
+    - cron: "11 22 * * *"   # about 2 PM Pacific
+    - cron: "41 5 * * *"    # about 9:40 PM Pacific
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS "https://fakes.com/api/office/billing?tick=1"

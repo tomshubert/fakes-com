@@ -1,37 +1,152 @@
-// office.fakes.com/office/admin : usage report for Tom (sign in with the Fakes.com admin account).
+// office.fakes.com/office/admin : Tom's console for the office plan (sign in with the Fakes.com admin account).
+// Clients (who may use the Outlook button, users and price), this month's charges, and usage.
 import { PublicClientApplication } from "@azure/msal-browser";
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
-let pca, token = "";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+const money = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let pca, token = "", data = null, clientId = "";
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify(body) }
+    : { headers: { authorization: "Bearer " + token }, cache: "no-store" });
+  const d = await r.json().catch(() => ({ error: "Unexpected answer from the server." }));
+  if (r.status === 401) { token = ""; $("signin").hidden = false; }
+  return d;
+}
 
 async function init() {
   const cfg = await (await fetch("/api/office/config", { cache: "no-store" })).json();
-  pca = new PublicClientApplication({ auth: { clientId: cfg.clientId, authority: "https://login.microsoftonline.com/organizations", redirectUri: location.origin + "/office/admin" }, cache: { cacheLocation: "sessionStorage" } });
+  clientId = cfg.clientId;
+  pca = new PublicClientApplication({ auth: { clientId, authority: "https://login.microsoftonline.com/organizations", redirectUri: location.origin + "/office/admin" }, cache: { cacheLocation: "sessionStorage" } });
   await pca.initialize();
   const r = await pca.handleRedirectPromise().catch(() => null);
   const acct = (r && r.account) || pca.getAllAccounts()[0];
   if (acct) { try { token = (await pca.acquireTokenSilent({ scopes: ["User.Read"], account: acct })).idToken; } catch {} }
   $("month").value = new Date().toISOString().slice(0, 7);
-  if (token) load(); else { $("signin").hidden = false; $("status").textContent = "Sign in with the Fakes.com admin account to see usage."; }
+  if (token) loadAll(); else { $("signin").hidden = false; $("status").textContent = "Sign in with the Fakes.com admin account."; }
 }
 
 async function signIn() {
-  try { const r = await pca.loginPopup({ scopes: ["User.Read"], prompt: "select_account" }); token = r.idToken; $("signin").hidden = true; load(); }
+  try { const r = await pca.loginPopup({ scopes: ["User.Read"], prompt: "select_account" }); token = r.idToken; $("signin").hidden = true; loadAll(); }
   catch (e) { $("status").textContent = "Sign-in didn't finish: " + (e.errorCode || e.message); }
 }
 
-async function load() {
+async function loadAll() { await loadClients(); await loadUsage(); }
+
+// ---------- Clients ----------
+async function loadClients() {
   $("status").textContent = "Loading…";
-  const r = await fetch("/api/office/usage?month=" + encodeURIComponent($("month").value), { headers: { authorization: "Bearer " + token } });
-  const d = await r.json();
-  if (d.error) { $("status").textContent = d.error; $("signin").hidden = false; return; }
-  $("status").textContent = `${d.month}: ${d.total_users} user${d.total_users === 1 ? "" : "s"}, ${d.total_checks} check${d.total_checks === 1 ? "" : "s"} across ${d.organizations.length} organization${d.organizations.length === 1 ? "" : "s"}.`;
-  $("report").innerHTML = d.organizations.map(o => `
-    <section class="org"><h2>${esc(o.org)} <span>${o.users} user${o.users === 1 ? "" : "s"} · ${o.checks} checks</span></h2>
-    ${o.people.length ? `<table><thead><tr><th>Person</th><th>Checks</th></tr></thead><tbody>${o.people.map(p => `<tr><td>${esc(p.who)}</td><td>${p.checks}</td></tr>`).join("")}</tbody></table>` : `<p class="none">No use this month.</p>`}
-    </section>`).join("");
+  const d = await api("/api/office/clients");
+  if (d.error) { $("status").textContent = d.error; return; }
+  render(d);
+}
+
+function lastDay(month) { const [y, m] = month.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
+function nextMonthFirst() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString("en-CA"); }
+function niceDate(s) { return s ? new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "right away"; }
+
+function render(d) {
+  data = d;
+  $("status").textContent = "";
+  $("app").hidden = false;
+  $("billto").textContent = d.billingEmail || "(not set up yet)";
+  $("billday").textContent = niceDate(lastDay(d.month));
+  $("chargeTotal").textContent = d.charges.length
+    ? `${money(d.chargesTotal)} for ${d.charges.length} client${d.charges.length === 1 ? "" : "s"}` : "nothing to charge yet";
+  const rows = d.clients.map((c) => {
+    const ch = d.charges.find((x) => x.tid === c.tid);
+    const sent = c.sentThisMonth ? ` <span class="pill ok">sent</span>` : "";
+    return `<tr>
+      <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span></td>
+      <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span></td>
+      <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>
+      <td>${esc(niceDate(c.start))}</td>
+      <td class="num">${ch ? money(ch.total) : "—"}${sent}</td>
+      <td><button type="button" class="link" data-edit="${esc(c.tid)}">Edit</button></td></tr>`;
+  }).join("");
+  $("clients").innerHTML = d.clients.length
+    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th class="num">Users</th><th class="num">Per user</th><th>Billing starts</th><th class="num">This month</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<p class="none">No clients yet. Add your first one below.</p>`;
+  document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => edit(b.dataset.edit)));
+}
+
+function edit(tid) {
+  const c = tid ? data.clients.find((x) => x.tid === tid) : null;
+  $("formTitle").textContent = c ? `Edit ${c.name}` : "Add a client";
+  $("f_name").value = c ? c.name : "";
+  $("f_tid").value = c ? c.tid : "";
+  $("f_tid").readOnly = !!c;
+  $("f_users").value = c ? c.users : "";
+  $("f_rate").value = c ? Number(c.rate).toFixed(2) : Number(data.defaultRate).toFixed(2);
+  $("f_start").value = c ? c.start || "" : nextMonthFirst();
+  $("f_active").checked = c ? !!c.active : true;
+  $("remove").hidden = !c;
+  $("confirmRemove").hidden = true;
+  $("formMsg").textContent = "";
+  updateSetup();
+  $("form").hidden = false;
+  $("f_name").focus();
+}
+
+function updateSetup() {
+  const tid = $("f_tid").value.trim();
+  const ok = /^[0-9a-f-]{36}$/i.test(tid);
+  $("setup").hidden = !ok;
+  if (!ok) return;
+  const consent = `https://login.microsoftonline.com/${tid}/adminconsent?client_id=${clientId}&redirect_uri=${encodeURIComponent(location.origin + "/office/admin")}`;
+  $("consentLink").href = consent;
+  $("manifestUrl").textContent = location.origin + "/office/addin/manifest.xml";
+}
+
+async function save(ev) {
+  ev.preventDefault();
+  $("formMsg").textContent = "Saving…";
+  const d = await api("/api/office/clients", {
+    tid: $("f_tid").value.trim(), name: $("f_name").value, users: Number($("f_users").value || 0),
+    rate: Number($("f_rate").value), start: $("f_start").value, active: $("f_active").checked,
+  });
+  if (d.error) { $("formMsg").textContent = d.error; return; }
+  $("form").hidden = true;
+  render(d);
+}
+
+async function removeClient() {
+  const d = await api("/api/office/clients", { tid: $("f_tid").value.trim(), remove: true });
+  if (d.error) { $("formMsg").textContent = d.error; return; }
+  $("form").hidden = true;
+  render(d);
+}
+
+async function sendNow() {
+  $("sendMsg").textContent = "Sending…";
+  const d = await api("/api/office/billing", { month: data.month, send: true });
+  if (d.error) { $("sendMsg").textContent = d.error; return; }
+  $("sendMsg").textContent = d.results.length ? d.results.map((r) => `${r.name}: ${r.status}`).join(" · ") : "Nothing to send.";
+  $("confirmSend").hidden = true;
+  loadClients();
+}
+
+// ---------- Usage ----------
+async function loadUsage() {
+  const d = await api("/api/office/usage?month=" + encodeURIComponent($("month").value));
+  if (d.error) { $("usage").innerHTML = `<p class="none">${esc(d.error)}</p>`; return; }
+  $("usageSummary").textContent = `${d.total_users} user${d.total_users === 1 ? "" : "s"}, ${d.total_checks} check${d.total_checks === 1 ? "" : "s"}.`;
+  $("usage").innerHTML = d.organizations.map((o) => `
+    <section class="org"><h3>${esc(o.org)} <span>${o.users} user${o.users === 1 ? "" : "s"} · ${o.checks} checks</span></h3>
+    ${o.people.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th class="num">Checks</th></tr></thead><tbody>${o.people.map((p) => `<tr><td>${esc(p.who)}</td><td class="num">${p.checks}</td></tr>`).join("")}</tbody></table></div>` : `<p class="none">No use this month.</p>`}
+    </section>`).join("") || `<p class="none">No use this month.</p>`;
 }
 
 $("signin").addEventListener("click", signIn);
-$("month").addEventListener("change", () => token && load());
-init().catch(e => { $("status").textContent = "Couldn't start: " + e.message; });
+$("add").addEventListener("click", () => edit(null));
+$("cancel").addEventListener("click", () => { $("form").hidden = true; });
+$("form").addEventListener("submit", save);
+$("f_tid").addEventListener("input", updateSetup);
+$("remove").addEventListener("click", () => { $("confirmRemove").hidden = false; });
+$("removeYes").addEventListener("click", removeClient);
+$("removeNo").addEventListener("click", () => { $("confirmRemove").hidden = true; });
+$("send").addEventListener("click", () => { $("confirmSend").hidden = false; });
+$("sendYes").addEventListener("click", sendNow);
+$("sendNo").addEventListener("click", () => { $("confirmSend").hidden = true; });
+$("month").addEventListener("change", () => token && loadUsage());
+init().catch((e) => { $("status").textContent = "Couldn't start: " + e.message; });
