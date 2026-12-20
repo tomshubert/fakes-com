@@ -61,9 +61,9 @@ export async function onRequestGet({ request, env }) {
     if (billed) { try { const b = JSON.parse(billed); income = (b.billedUsers || b.users) * b.rate; } catch {} }
     else if (c.billing === "stripe" && !c.test) {
       // Expected income for the month, until real Stripe amounts are read. An office that ended on the day it
-      // started (a trial run) never paid, so it counts nothing.
+      // started or the next (a trial run) never paid, so it counts nothing.
       const u = usersAt(c, m), started = (c.start || "9999") <= m + "-31", ended = c.endedAt && c.endedAt.slice(0, 7) < m;
-      const neverPaid = c.endedAt && c.endedAt.slice(0, 10) <= (c.start || "");
+      const neverPaid = c.endedAt && c.start && (new Date(c.endedAt) - new Date(c.start + "T00:00:00Z")) < 2 * 86400000; // ended within a day (UTC vs Pacific dates)
       if (u != null && started && !ended && !neverPaid && (c.active || c.endedAt)) income = Math.max(u, MIN_USERS) * Number(c.rate || DEFAULT_RATE);
     }
     byMonth.push({ month: m, checks, users: Object.values(people).filter((p) => p.months[m]).length, found, feedback, aiCost: Math.round(aiCost * 100) / 100, income: Math.round(income * 100) / 100 });
