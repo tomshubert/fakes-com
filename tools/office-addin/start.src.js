@@ -36,7 +36,7 @@ function render(extra = "") {
       return view(`${extra}<p class="label">Step 1 of 3</p><h2>You and your domain have been verified</h2>
         <p><b>${esc(S.email)}</b> is confirmed, and <b>${esc(d)}</b> uses Microsoft 365. Let's continue the subscription.</p>
         <p>The service needs a one-time approval from your organization's Microsoft 365 <b>Global Administrator</b>. Which is you?</p>
-        <div class="choices">
+        <div class="paths">
           <button type="button" class="btn big" id="iam">I am the Global Administrator for ${esc(d)}</button>
           <button type="button" class="btn big" id="iamnot">I am NOT the Global Administrator for ${esc(d)}</button>
         </div>
@@ -108,7 +108,7 @@ function renderAdmin(extra = "") {
     <li>The app gets the Exchange rights it needs to add the Check with Fakes button to Outlook for everyone, and to count your mailboxes for billing.</li>
     <li>${who} then finishes the subscription and pays. Nothing is charged to you.</li>
     <li>You can remove the app at any time, in one click, from your Microsoft Entra admin center.</li></ul>
-    <p class="choices"><button type="button" class="btn big" id="approve">Approve for ${esc(S.domain)}</button> <button type="button" class="btn ghost" id="decline">No thanks</button></p>
+    <p class="paths"><button type="button" class="btn big" id="approve">Approve for ${esc(S.domain)}</button> <button type="button" class="btn ghost" id="decline">No thanks</button></p>
     <div id="declineBox" hidden class="note"><p>Say no thanks? We'll let ${who} know, and we won't send you this request again.</p><p><button type="button" class="btn" id="declineYes">Yes, no thanks</button> <button type="button" class="btn ghost" id="declineNo">Go back</button></p></div>
     <p class="msg" id="aMsg" role="status"></p>`, "Approval requested");
   $("approve").addEventListener("click", () => { location.href = S.consentUrl; });
