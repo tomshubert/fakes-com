@@ -142,8 +142,11 @@ export async function onRequestPost({ request, env }) {
     if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
     if (client && client.active) return json({ error: "Your organization already subscribes." }, 409);
     if (!rec.users) return json({ error: "We didn't find any Microsoft 365 mailboxes in your organization, so there's nothing to install the button on yet." }, 400);
-    const s = await createCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, users: rec.users, email: rec.email, origin, ref: rec.ref, flow: rec.id,
-      successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1` });
+    let s;
+    try {
+      s = await createCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, users: rec.users, email: rec.email, origin, ref: rec.ref, flow: rec.id,
+        successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1` });
+    } catch (e) { console.error("checkout", e.message); return json({ error: "We couldn't open the payment page just now. Please try again in a minute, or email hello@fakes.com." }, 503); }
     return json({ url: s.url });
   }
 
