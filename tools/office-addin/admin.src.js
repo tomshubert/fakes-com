@@ -78,7 +78,7 @@ async function openDetail(tid) {
   const c = d.client, k = c.contacts || {}, s = k.subscriber || {}, a = k.admin || {}, ap = k.approvedBy || {};
   const mail = (e) => e ? `<a href="mailto:${esc(e)}">${esc(e)}</a>` : "";
   const status = c.test ? "Test" : c.blocked ? "Blocked" : !c.active ? "Ended" : c.stripe && c.stripe.cancelAt ? "Canceling" : c.stripe && c.stripe.status === "past_due" ? "Payment failed" : "Active";
-  const billed = Math.max(Number(c.users) || 0, 5);
+  const billed = c.active ? Math.max(Number(c.users) || 0, 5) : 0;
   const cur = d.byMonth[d.byMonth.length - 1] || {};
   const tot = d.byMonth.reduce((x, r) => ({ cost: x.cost + r.aiCost, income: x.income + r.income }), { cost: 0, income: 0 });
   box.innerHTML = `
@@ -94,8 +94,8 @@ async function openDetail(tid) {
     </div>
     <h3>Contacts</h3>
     <table><tbody>
-      <tr><th scope="row">Subscriber</th><td>${esc(s.name || "")}${s.title ? `, ${esc(s.title)}` : ""}<br>${mail(s.email)}${s.phone ? ` · ${esc(s.phone)}` : ""}${s.verifiedAt ? `<br><span class="muted">email confirmed ${dt(s.verifiedAt)}</span>` : ""}</td></tr>
-      <tr><th scope="row">Global Admin</th><td>${esc(a.name || "")} ${mail(a.email)}${ap.email ? `<br><span class="muted">approved by ${esc(ap.name || "")} ${esc(ap.email)}, ${dt(ap.at)}</span>` : ""}</td></tr>
+      <tr><th scope="row">Subscriber</th><td>${!s.name && !s.email ? `<span class="muted">Not recorded${c.adminEmail ? `; signed up by ${esc(c.adminEmail)}` : ""}</span>` : ""}${esc(s.name || "")}${s.title ? `, ${esc(s.title)}` : ""}<br>${mail(s.email)}${s.phone ? ` · ${esc(s.phone)}` : ""}${s.verifiedAt ? `<br><span class="muted">email confirmed ${dt(s.verifiedAt)}</span>` : ""}</td></tr>
+      <tr><th scope="row">Global Admin</th><td>${!a.name && !a.email && !ap.email ? `<span class="muted">Not recorded</span>` : ""}${esc(a.name || "")} ${mail(a.email)}${ap.email ? `<br><span class="muted">approved by ${esc(ap.name || "")} ${esc(ap.email)}, ${dt(ap.at)}</span>` : ""}</td></tr>
       ${d.referredBy ? `<tr><th scope="row">Referred by</th><td>${esc(d.referredBy)}</td></tr>` : ""}
       ${d.referred.length ? `<tr><th scope="row">Has referred</th><td>${d.referred.map((r) => esc(r.name)).join(", ")}</td></tr>` : ""}
     </tbody></table>
@@ -103,12 +103,12 @@ async function openDetail(tid) {
     <table><tbody>
       <tr><th scope="row">Billing</th><td>${c.billing === "stripe" ? `Stripe${d.mode === "test" ? " (test)" : ""}, ${esc((c.stripe && c.stripe.status) || "")}${c.stripe && c.stripe.cancelAt ? `, ends ${dt(new Date(c.stripe.cancelAt * 1000).toISOString())}` : ""}${d.stripeUrl ? ` · <a href="${esc(d.stripeUrl)}" target="_blank" rel="noopener">open in Stripe</a>` : ""}` : "Not billed (added by hand)"}</td></tr>
       <tr><th scope="row">Mailboxes</th><td>${Number(c.users) || 0} now${(c.history || []).length > 1 ? ` · ${(c.history || []).slice(-6).map((h) => `${dt(h.date)}: ${h.users}`).join(" · ")}` : ""}</td></tr>
-      <tr><th scope="row">Outlook button</th><td>${c.installed === false ? `Not installed${c.installNote ? ` (${esc(c.installNote)})` : ""}` : c.test ? `Installed for ${esc(c.test.showTo)} only (test)` : "Installed for everyone"}</td></tr>
+      <tr><th scope="row">Outlook button</th><td>${!c.active ? "Removed (office not active)" : c.installed === false ? `Not installed${c.installNote ? ` (${esc(c.installNote)})` : ""}` : c.test ? `Installed for ${esc(c.test.showTo)} only (test)` : "Installed for everyone"}</td></tr>
       <tr><th scope="row">Started</th><td>${dt(c.start)}${c.endedAt ? ` · ended ${dt(c.endedAt)}` : ""}</td></tr>
     </tbody></table>
     <p><button type="button" id="detailEdit">Edit, cancel or end…</button></p>
     <h3>Month by month</h3>
-    <div class="scroll"><table><thead><tr><th>Month</th><th class="num">People</th><th class="num">Checks</th><th class="num">Likely scam</th><th class="num">Suspicious</th><th class="num">No red flags</th><th class="num">"Looked wrong"</th><th class="num">AI cost</th><th class="num">Income</th></tr></thead><tbody>
+    <div class="scroll"><table><thead><tr><th>Month</th><th class="num">People</th><th class="num">Checks</th><th class="num">Likely scam</th><th class="num">Suspicious</th><th class="num">No red flags</th><th class="num">"Looked wrong"</th><th class="num">AI cost</th><th class="num">Income (expected)</th></tr></thead><tbody>
       ${d.byMonth.slice().reverse().map((r) => `<tr><td>${monthName(r.month)}</td><td class="num">${r.users}</td><td class="num">${r.checks}</td><td class="num">${r.found.likely_scam}</td><td class="num">${r.found.suspicious}</td><td class="num">${r.found.no_red_flags_found}</td><td class="num">${r.feedback.wrong}</td><td class="num">${money(r.aiCost)}</td><td class="num">${money(r.income)}</td></tr>`).join("")}
     </tbody></table></div>
     <p class="muted">What the button found is counted from Dec 20, 2026. Checks of the same email by coworkers are answered from memory and not counted.</p>
