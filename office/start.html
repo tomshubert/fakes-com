@@ -40,6 +40,7 @@ dialog.pop .in .note p{margin:0 0 10px}
 .office .grid input{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
 .office .trap{position:absolute;left:-9999px}
 dialog.pop{max-width:680px;width:calc(100% - 32px);max-height:85vh;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+dialog.pop.pay{max-width:1040px;max-height:92vh}
 dialog.pop::backdrop{background:rgba(0,0,0,.45)}
 dialog.pop .bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
 dialog.pop .body{padding:4px 22px 22px}
@@ -75,6 +76,10 @@ dialog.pop .body h1{font-size:28px}
   <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
   <div class="body" id="popBody"></div>
 </dialog>
-<script src="/office/start.js?v=362f6c4f"></script>
+<dialog class="pop pay" id="payDlg" aria-label="Secure payment">
+  <div class="bar"><span style="margin-right:auto;font-weight:600">Secure payment by Stripe</span><button type="button" class="btn ghost" id="payClose">Cancel</button></div>
+  <div class="body"><div id="payBox" style="min-height:420px"></div></div>
+</dialog>
+<script src="/office/start.js?v=09f03ddf"></script>
 </body>
 </html>

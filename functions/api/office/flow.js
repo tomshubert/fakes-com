@@ -135,7 +135,7 @@ export async function onRequestPost({ request, env }) {
     catch (e) { console.error("quote", e.status, e.message); return json({ error: friendlyApp(e), retry: true, detail: String(e.message).slice(0, 200) }, 503); }
     rec.users = users; rec.org = org || rec.domain; await saveFlow(env, rec);
     return json({ org: rec.org, users, quote: quoteFor(users), mode: stripeMode(env), paid: rec.stage === "paid",
-      tax: taxOn(env), cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(users) * 1000) / 10 } : null });
+      tax: taxOn(env), pk: env.STRIPE_PUBLISHABLE_KEY || null, cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(users) * 1000) / 10 } : null });
   }
 
   if (b.action === "checkout") {
@@ -145,9 +145,10 @@ export async function onRequestPost({ request, env }) {
     let s;
     try {
       s = await createCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, users: rec.users, email: rec.email, origin, ref: rec.ref, flow: rec.id,
-        successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1` });
+        successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1`,
+        embedded: !!(b.embedded && env.STRIPE_PUBLISHABLE_KEY), returnUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}` });
     } catch (e) { console.error("checkout", e.message); return json({ error: "We couldn't open the payment page just now. Please try again in a minute, or email hello@fakes.com." }, 503); }
-    return json({ url: s.url });
+    return s.client_secret ? json({ clientSecret: s.client_secret }) : json({ url: s.url });
   }
 
   if (b.action === "activate") {

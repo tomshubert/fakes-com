@@ -189,10 +189,33 @@ async function quote(extra = "") {
   $("pay").addEventListener("click", async () => {
     if (!$("accept").checked) { $("payMsg").textContent = "Please tick the box to accept the terms."; $("accept").focus(); return; }
     $("pay").disabled = true; $("payMsg").textContent = "Opening secure payment…";
+    if (r.pk) { try { await payInPopup(r.pk); $("pay").disabled = false; $("payMsg").textContent = ""; return; } catch (e) { /* fall back to Stripe's own page */ } }
     const c = await api({ action: "checkout", accept: true });
     if (c.error || !c.url) { $("pay").disabled = false; $("payMsg").textContent = c.error || "Couldn't start the payment."; return; }
     location.href = c.url;
   });
+}
+
+// Stripe's checkout inside a pop-up on our page (Stripe.js embedded checkout). When the payment is done,
+// Stripe sends the page to our return address (?paid=<session>), which finishes setup as before.
+let stripeJs;
+function loadStripe() {
+  if (window.Stripe) return Promise.resolve();
+  return stripeJs || (stripeJs = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.onload = ok; s.onerror = () => { stripeJs = null; no(new Error("Stripe didn't load")); }; document.head.appendChild(s); }));
+}
+async function payInPopup(pk) {
+  await loadStripe();
+  const c = await api({ action: "checkout", accept: true, embedded: true });
+  if (c.error) { $("payMsg").textContent = c.error; throw new Error(c.error); }
+  if (!c.clientSecret) throw new Error("no client secret");
+  const dlg = $("payDlg"), box = $("payBox");
+  box.innerHTML = "";
+  const checkout = await window.Stripe(pk).initEmbeddedCheckout({ fetchClientSecret: async () => c.clientSecret });
+  checkout.mount(box);
+  const done = () => { try { checkout.destroy(); } catch {} };
+  $("payClose").onclick = () => { dlg.close(); };
+  dlg.addEventListener("close", done, { once: true });
+  dlg.showModal();
 }
 
 async function activate(session) {
