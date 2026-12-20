@@ -60,6 +60,69 @@ function contactsHtml(c) {
     `${a.email || ap.email ? `<br>Admin: ${esc(a.name || ap.name || "")}${mail(a.email || ap.email)}${ap.email ? ` · approved by ${esc(ap.email)}${ap.at ? " " + esc(niceDate(ap.at.slice(0, 10))) : ""}` : ""}` : ""}</div>`;
 }
 
+// ----- One office's detail page (opened from the client list; address console.fakes.com/#office=<tenant>) -----
+function showFromHash() {
+  const m = location.hash.match(/^#office=([0-9a-f-]{36})$/i);
+  if (m) openDetail(m[1]); else { const s = $("detail"); if (s) s.hidden = true; }
+}
+window.addEventListener("hashchange", showFromHash);
+const dt = (s) => s ? new Date(s.length <= 10 ? s + "T12:00:00Z" : s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+const monthName = (m) => new Date(m + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric" });
+let detailBusy = "";
+async function openDetail(tid) {
+  if (detailBusy === tid) return; detailBusy = tid;
+  const box = $("detail"); box.hidden = false; box.innerHTML = "<p>Loading…</p>"; box.scrollIntoView({ block: "start" });
+  const d = await api("/api/office/detail?tid=" + encodeURIComponent(tid));
+  detailBusy = "";
+  if (d.error) { box.innerHTML = `<p>${esc(d.error)}</p>`; return; }
+  const c = d.client, k = c.contacts || {}, s = k.subscriber || {}, a = k.admin || {}, ap = k.approvedBy || {};
+  const mail = (e) => e ? `<a href="mailto:${esc(e)}">${esc(e)}</a>` : "";
+  const status = c.test ? "Test" : c.blocked ? "Blocked" : !c.active ? "Ended" : c.stripe && c.stripe.cancelAt ? "Canceling" : c.stripe && c.stripe.status === "past_due" ? "Payment failed" : "Active";
+  const billed = Math.max(Number(c.users) || 0, 5);
+  const cur = d.byMonth[d.byMonth.length - 1] || {};
+  const tot = d.byMonth.reduce((x, r) => ({ cost: x.cost + r.aiCost, income: x.income + r.income }), { cost: 0, income: 0 });
+  box.innerHTML = `
+    <p><a href="#" id="detailBack">← All offices</a></p>
+    <h2 style="margin-top:0">${esc(c.name)} <span class="pill ${c.active ? "ok" : "off"}">${esc(status)}</span></h2>
+    <p class="mono">${esc(d.tid)}</p>
+    <div class="kpis">
+      <div class="kpi"><b>${billed}</b><span>users billed</span></div>
+      <div class="kpi"><b>${money(c.billing === "stripe" && c.active && !c.test ? billed * Number(c.rate || 1.5) : 0)}</b><span>a month</span></div>
+      <div class="kpi"><b>${cur.checks || 0}</b><span>checks this month</span></div>
+      <div class="kpi"><b>${(cur.found && (cur.found.likely_scam + cur.found.suspicious)) || 0}</b><span>scams or suspicious this month</span></div>
+      <div class="kpi"><b>${money(tot.income - tot.cost)}</b><span>income minus AI cost, last 6 months</span></div>
+    </div>
+    <h3>Contacts</h3>
+    <table><tbody>
+      <tr><th scope="row">Subscriber</th><td>${esc(s.name || "")}${s.title ? `, ${esc(s.title)}` : ""}<br>${mail(s.email)}${s.phone ? ` · ${esc(s.phone)}` : ""}${s.verifiedAt ? `<br><span class="muted">email confirmed ${dt(s.verifiedAt)}</span>` : ""}</td></tr>
+      <tr><th scope="row">Global Admin</th><td>${esc(a.name || "")} ${mail(a.email)}${ap.email ? `<br><span class="muted">approved by ${esc(ap.name || "")} ${esc(ap.email)}, ${dt(ap.at)}</span>` : ""}</td></tr>
+      ${d.referredBy ? `<tr><th scope="row">Referred by</th><td>${esc(d.referredBy)}</td></tr>` : ""}
+      ${d.referred.length ? `<tr><th scope="row">Has referred</th><td>${d.referred.map((r) => esc(r.name)).join(", ")}</td></tr>` : ""}
+    </tbody></table>
+    <h3>Billing and button</h3>
+    <table><tbody>
+      <tr><th scope="row">Billing</th><td>${c.billing === "stripe" ? `Stripe${d.mode === "test" ? " (test)" : ""}, ${esc((c.stripe && c.stripe.status) || "")}${c.stripe && c.stripe.cancelAt ? `, ends ${dt(new Date(c.stripe.cancelAt * 1000).toISOString())}` : ""}${d.stripeUrl ? ` · <a href="${esc(d.stripeUrl)}" target="_blank" rel="noopener">open in Stripe</a>` : ""}` : "Not billed (added by hand)"}</td></tr>
+      <tr><th scope="row">Mailboxes</th><td>${Number(c.users) || 0} now${(c.history || []).length > 1 ? ` · ${(c.history || []).slice(-6).map((h) => `${dt(h.date)}: ${h.users}`).join(" · ")}` : ""}</td></tr>
+      <tr><th scope="row">Outlook button</th><td>${c.installed === false ? `Not installed${c.installNote ? ` (${esc(c.installNote)})` : ""}` : c.test ? `Installed for ${esc(c.test.showTo)} only (test)` : "Installed for everyone"}</td></tr>
+      <tr><th scope="row">Started</th><td>${dt(c.start)}${c.endedAt ? ` · ended ${dt(c.endedAt)}` : ""}</td></tr>
+    </tbody></table>
+    <p><button type="button" id="detailEdit">Edit, cancel or end…</button></p>
+    <h3>Month by month</h3>
+    <div class="scroll"><table><thead><tr><th>Month</th><th class="num">People</th><th class="num">Checks</th><th class="num">Likely scam</th><th class="num">Suspicious</th><th class="num">No red flags</th><th class="num">"Looked wrong"</th><th class="num">AI cost</th><th class="num">Income</th></tr></thead><tbody>
+      ${d.byMonth.slice().reverse().map((r) => `<tr><td>${monthName(r.month)}</td><td class="num">${r.users}</td><td class="num">${r.checks}</td><td class="num">${r.found.likely_scam}</td><td class="num">${r.found.suspicious}</td><td class="num">${r.found.no_red_flags_found}</td><td class="num">${r.feedback.wrong}</td><td class="num">${money(r.aiCost)}</td><td class="num">${money(r.income)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="muted">What the button found is counted from Dec 20, 2026. Checks of the same email by coworkers are answered from memory and not counted.</p>
+    <h3>People</h3>
+    ${d.people.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th class="num">This month</th>${d.months.slice(0, -1).reverse().map((m) => `<th class="num">${monthName(m)}</th>`).join("")}<th class="num">Flagged</th><th>Last used</th></tr></thead><tbody>
+      ${d.people.map((p) => `<tr><td>${esc(p.name)}</td><td class="num">${p.thisMonth}</td>${d.months.slice(0, -1).reverse().map((m) => `<td class="num">${p.months[m] || 0}</td>`).join("")}<td class="num">${p.flagged}</td><td>${dt(p.last)}</td></tr>`).join("")}
+    </tbody></table></div>` : "<p>Nobody has used the button yet.</p>"}
+    <h3>History</h3>
+    ${d.timeline.length ? `<ul>${d.timeline.slice().reverse().map((h) => `<li>${dt(h.at)}: ${esc(h.what)}</li>`).join("")}</ul>` : "<p>No history yet.</p>"}`;
+  $("detailBack").addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname); box.hidden = true; $("clients").scrollIntoView(); });
+  $("detailEdit").addEventListener("click", () => edit(tid));
+  box.focus();
+}
+
 function render(d) {
   data = d;
   $("status").textContent = "";
@@ -69,7 +132,7 @@ function render(d) {
   $("billSummary").textContent = `${sm.paying} paying office${sm.paying === 1 ? "" : "s"}, ${money(sm.monthly)} a month${sm.canceling ? `, ${sm.canceling} canceling` : ""}. Next charge: ${niceDate(d.nextBill)}.`;
   const rows = d.clients.map((c) => {
     return `<tr>
-      <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span>${contactsHtml(c)}</td>
+      <td><button type="button" class="link" data-open="${esc(c.tid)}" style="font-weight:700;font-size:inherit">${esc(c.name)}</button><br><span class="mono">${esc(c.tid)}</span>${contactsHtml(c)}</td>
       <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.blocked ? ` <span class="pill off">blocked</span>` : ""}${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
       <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Not billed (added by hand)"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
       <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>
@@ -81,6 +144,8 @@ function render(d) {
     ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Per user</th><th>Started</th><th class="num">Monthly</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
     : `<p class="none">No clients yet. Add your first one below.</p>`;
   document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => edit(b.dataset.edit)));
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = "office=" + b.dataset.open; }));
+  showFromHash();
 }
 
 function edit(tid) {

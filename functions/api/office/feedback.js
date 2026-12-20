@@ -18,6 +18,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
   if (!VOTES.includes(b.vote)) return json({ ok: false }, 400);
   await saveFeedback(env, { vote: b.vote, verdict: b.verdict, mode: "office", note: b.note, source: "office", org });
+  {
+    const k = `office:fb:${claims.tid}:${new Date().toISOString().slice(0, 7)}:${b.vote}`;
+    await env.LIMITS.put(k, String(Number((await env.LIMITS.get(k)) || 0) + 1), { expirationTtl: 60 * 60 * 24 * 400 });
+  }
 
   if (b.vote === "wrong" && b.verdict === "no_red_flags_found" && mailReady(env) && env.OFFICE_ALERT_EMAIL) {
     const esc = s => String(s || "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));

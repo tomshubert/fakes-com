@@ -97,6 +97,12 @@ async function handle({ request, env, waitUntil }) {
 
   if (cacheKey) await env.LIMITS.put(cacheKey, JSON.stringify(out.body), { expirationTtl: 60 * 60 * 24 * 30 });
   const v = out.body.verdict;
+  // Counts for Tom's console (office detail page): what the button found, per office and per person, and when
+  // each person last used it. Counts only; nothing about the email itself.
+  const keep = 60 * 60 * 24 * 400;
+  await bump(env, `office:vt:${claims.tid}:${month}:${["likely_scam", "suspicious"].includes(v) ? v : "no_red_flags_found"}`, keep);
+  if (v === "likely_scam" || v === "suspicious") await bump(env, `office:uf:${claims.tid}:${month}:${user}`, keep);
+  await env.LIMITS.put(`office:last:${claims.tid}:${user}`, day, { expirationTtl: keep });
   if (v === "likely_scam" || v === "suspicious") {
     const p = alertAdmin(env, {
       verdict: v, org, user: `${claims.name || ""} <${claims.preferred_username || claims.email || "unknown"}>`.trim(),
