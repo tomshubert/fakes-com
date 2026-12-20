@@ -33,8 +33,8 @@ export async function onRequest(ctx) {
   if (office && (path === "/office/admin" || path === "/office/admin.html")) {
     return ctx.env.ASSETS.fetch(new URL("/office/auth.html", url));
   }
-  // Short addresses on office.fakes.com: /signup, /terms and /account.
-  if (office && (path === "/signup" || path === "/terms" || path === "/account" || path === "/optout")) {
+  // Short addresses on office.fakes.com: /signup, /start, /terms, /account and /optout.
+  if (office && (path === "/signup" || path === "/terms" || path === "/account" || path === "/optout" || path === "/start")) {
     return ctx.env.ASSETS.fetch(new URL("/office" + path + url.search, url));
   }
   if (office && (path === "/office/signup" || path === "/office/terms")) {

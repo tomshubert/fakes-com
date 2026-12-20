@@ -10,9 +10,11 @@ const money = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDi
 const day = (t) => new Date(t * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const EXO = ["https://outlook.office365.com/Exchange.Manage"];
 let pca, token = "";
+// The personal link from our emails (account?t=...) works without a Microsoft sign-in.
+const LINK = new URLSearchParams(location.search).get("t") || "";
 
 async function api(body) {
-  const r = await fetch("/api/office/signup", { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch("/api/office/signup", { method: "POST", headers: { ...(token ? { authorization: "Bearer " + token } : {}), "content-type": "application/json" }, body: JSON.stringify(LINK ? { ...body, t: LINK } : body) });
   return r.json().catch(() => ({ error: "Unexpected answer from the server. Please try again." }));
 }
 async function getToken(interactive) {
@@ -26,7 +28,7 @@ async function getToken(interactive) {
 async function load() {
   $("aSignMsg").textContent = "Loading…";
   const d = await api({ action: "status" });
-  if (d.error) { $("aSignMsg").textContent = d.error; return; }
+  if (d.error) { $("a-sign").hidden = false; $("aSignMsg").textContent = d.error; return; }
   $("aSignMsg").textContent = "";
   $("a-sign").hidden = true; $("a-info").hidden = false;
   const who = `<p>Signed in to <b>${esc(d.org)}</b> as ${esc(d.admin)}.</p>`;
@@ -53,7 +55,7 @@ async function load() {
 
 async function act(action, okText) {
   $("aMsg").textContent = "Working…";
-  token = token || (await getToken(false));
+  if (!LINK) token = token || (await getToken(false));
   const d = await api({ action });
   if (d.error) { $("aMsg").textContent = d.error; return null; }
   if (d.url) { location.href = d.url; return d; }
@@ -62,6 +64,7 @@ async function act(action, okText) {
 }
 
 async function init() {
+  if (LINK) { $("a-sign").hidden = true; return load(); }
   const cfg = await (await fetch("/api/office/config", { cache: "no-store" })).json();
   pca = new PublicClientApplication({ auth: { clientId: cfg.clientId, authority: "https://login.microsoftonline.com/organizations", redirectUri: location.origin + "/office/admin" }, cache: { cacheLocation: "sessionStorage" } });
   await pca.initialize();
@@ -80,7 +83,7 @@ $("aCancel").addEventListener("click", () => { $("aCancelConfirm").hidden = fals
 $("aCancelNo").addEventListener("click", () => { $("aCancelConfirm").hidden = true; });
 $("aCancelYes").addEventListener("click", async () => { $("aCancelConfirm").hidden = true; if (await act("cancel", "Canceled.")) load(); });
 $("aResume").addEventListener("click", async () => { if (await act("resume", "Your subscription will continue.")) load(); });
-$("refSend").addEventListener("click", async () => { token = token || (await getToken(false)); openReferral({ api, link: refLinkUrl }); });
+$("refSend").addEventListener("click", async () => { if (!LINK) token = token || (await getToken(false)); openReferral({ api, link: refLinkUrl }); });
 $("refCopy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("refLink").value); $("refMsg").textContent = "Copied."; }
   catch { $("refLink").select(); $("refMsg").textContent = "Press Ctrl+C to copy."; }

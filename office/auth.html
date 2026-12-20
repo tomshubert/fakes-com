@@ -18,6 +18,11 @@
   var q = new URLSearchParams(location.search);
   var inPopup = window.opener && window.opener !== window;
   if (inPopup && /[#?&](code|error|state)=/.test(location.href)) return;
+  var st = q.get("state") || "";
+  if (/^[0-9a-f]{36}$/.test(st) && (q.has("admin_consent") || q.has("error"))) {
+    location.replace("/start?t=" + st + (q.get("admin_consent") === "True" ? "&consent=1" : "&notapproved=1"));
+    return;
+  }
   if (q.has("admin_consent") || q.has("error")) {
     var dest = "/signup?" + (q.get("admin_consent") === "True" ? "approved=1&tenant=" + encodeURIComponent(q.get("tenant") || "") : "declined=1");
     location.replace(dest);

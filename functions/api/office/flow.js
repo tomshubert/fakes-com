@@ -1,0 +1,177 @@
+// /api/office/flow: the office sign-up journey (see lib/flow.js for the steps). Everything after "begin" is
+// authorized by the personal link token (t) from our emails; approving also needs the admin's own Microsoft
+// sign-in (Graph token in the Authorization header, used only during that request).
+import { tenantOf } from "../../../lib/tenant.js";
+import { newFlow, saveFlow, byToken, adminTokenFor, log, sendVerify, sendAdminRequest, sendApproved, sendDeclined, sendWelcome, adminNote, START } from "../../../lib/flow.js";
+import { appToken, appReady, grantExchangeRole } from "../../../lib/apptoken.js";
+import { countUserMailboxes, orgName, installForEveryone, claimsOf } from "../../../lib/exchange.js";
+import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
+import { stripe, stripeMode } from "../../../lib/stripe.js";
+import { quoteFor, createCheckout, applySubscription, billable, newRefCode } from "../../../lib/office-signup.js";
+import { addSubscriber } from "../../../lib/subscribe.js";
+import { sendMail } from "../../../lib/mail.js";
+
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
+const clean = (s, n) => String(s || "").replace(/[\r\n\t<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const CLIENT_ID = "cba71fe9-c223-42f6-acc9-d9355b862dbe";
+
+async function bump(env, key, max) {
+  const n = Number((await env.LIMITS.get(key)) || 0);
+  if (n >= max) return false;
+  await env.LIMITS.put(key, String(n + 1), { expirationTtl: 172800 });
+  return true;
+}
+function friendlyApp(e) {
+  const m = String((e && e.message) || e);
+  if (/AADSTS7000215|invalid_client|secret/i.test(m)) return "Our sign-up system needs attention. Please try again later or email hello@fakes.com.";
+  if (e && (e.status === 401 || e.status === 403) || /AADSTS700016|AADSTS65001|unauthorized|access denied|role/i.test(m))
+    return "Microsoft is still finishing the approval (it can take a few minutes). Please try again shortly.";
+  return "Microsoft 365 answered: " + m.slice(0, 160);
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.LIMITS) return json({ error: "not configured" }, 503);
+  let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
+  const origin = "https://office.fakes.com";
+
+  // 1. Start: work email -> Microsoft 365 check -> personal link by email.
+  if (b.action === "begin") {
+    if (b.website) return json({ ok: true });
+    const email = clean(b.email, 254).toLowerCase();
+    if (!EMAIL.test(email)) return json({ error: "Please enter your work email address." }, 400);
+    const domain = email.split("@")[1];
+    const tid = await tenantOf(domain);
+    if (!tid) return json({ error: `${domain} doesn't use Microsoft 365 email, so the Outlook button can't be installed there. Please use your work address on your company's Microsoft 365. (Personal Gmail, Outlook.com and Hotmail addresses won't work.)`, notM365: true }, 400);
+    const ip = request.headers.get("CF-Connecting-IP") || "?", day = new Date().toISOString().slice(0, 10);
+    if (!(await bump(env, `flow:ip:${day}:${ip}`, 5)) || !(await bump(env, `flow:site:${day}`, 100))) return json({ error: "Too many requests today. Please try again tomorrow or email hello@fakes.com." }, 429);
+    const clients = await loadClients(env), c = clients[tid];
+    if (c && c.blocked) return json({ error: "Sign-up for your organization is restricted. Please email hello@fakes.com.", restricted: true }, 403);
+    if (c && c.active) return json({ error: "Your organization already subscribes. To manage it, use the account link from your welcome email, or email hello@fakes.com.", already: true }, 409);
+    const rec = await newFlow(env, { email, domain, tid, ref: /^[a-z0-9]{7}$/.test(b.ref || "") ? b.ref : "", newsletter: b.newsletter !== false });
+    log(rec, "started"); await saveFlow(env, rec);
+    try { await sendVerify(env, rec); } catch (e) { console.error("verify mail", e.message); return json({ error: "We couldn't send the email just now. Please try again." }, 503); }
+    return json({ ok: true, email, domain });
+  }
+
+  const found = await byToken(env, b.t);
+  if (!found) return json({ error: "This link has expired or isn't valid. Please start again at office.fakes.com.", expired: true }, 404);
+  const { rec, role } = found;
+  const clients = await loadClients(env), client = clients[rec.tid];
+
+  // 2. Opening a personal link: where are we?
+  if (b.action === "state") {
+    if (role === "requester" && rec.stage === "verify") {
+      rec.stage = "verified"; rec.verifiedAt = new Date().toISOString(); log(rec, "email verified"); await saveFlow(env, rec);
+      if (rec.newsletter) await addSubscriber(env, rec.email, "office-start");
+    }
+    return json({
+      role, stage: rec.stage, email: rec.email, domain: rec.domain, tid: rec.tid, mode: stripeMode(env),
+      requester: rec.requester || null, admin: rec.admin || null, approvedBy: rec.approvedBy || null,
+      org: rec.org || (client && client.name) || null, clientActive: !!(client && client.active),
+      note: role === "admin" && rec.requester ? adminNote(rec, true) : null,
+      consentUrl: `https://login.microsoftonline.com/${rec.tid}/adminconsent?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(origin + "/office/admin")}&state=${b.t}`,
+    });
+  }
+
+  // 3b. Not the admin: send the note to the Global Admin.
+  if (b.action === "askadmin") {
+    if (role !== "requester") return json({ error: "Bad request." }, 400);
+    if (rec.stage === "approved" || rec.stage === "paid") return json({ error: "Your organization is already approved." }, 409);
+    const me = { name: clean(b.me && b.me.name, 80), title: clean(b.me && b.me.title, 80), phone: clean(b.me && b.me.phone, 40) };
+    const admin = { name: clean(b.admin && b.admin.name, 80), email: clean(b.admin && b.admin.email, 254).toLowerCase() };
+    if (!me.name || !admin.name) return json({ error: "Please fill in your name and your admin's name." }, 400);
+    if (!EMAIL.test(admin.email)) return json({ error: "Please check your admin's email address." }, 400);
+    if (admin.email === rec.email) return json({ error: "That's your own address. Enter your Global Admin's email." }, 400);
+    if (await env.LIMITS.get(`invite:declined:${admin.email}`)) return json({ error: "That admin has asked us not to send them requests. Please talk to them directly, or email hello@fakes.com." }, 400);
+    if (!(await bump(env, `flow:ask:${rec.id}:${new Date().toISOString().slice(0, 10)}`, 3))) return json({ error: "You've sent this a few times today. Please try again tomorrow." }, 429);
+    rec.requester = me; rec.admin = admin;
+    const adminTid = await tenantOf(admin.email.split("@")[1]);
+    if (adminTid !== rec.tid) {
+      // Different organization: Tom checks it first.
+      log(rec, `admin ${admin.email} is outside the organization: sent to Fakes.com for review`); rec.stage = "review"; await saveFlow(env, rec);
+      const at = await adminTokenFor(env, rec);
+      await sendMail(env, { to: "hello@fakes.com", fromName: "Fakes.com for Offices", replyTo: rec.email, subject: `[Office review] Admin outside the organization: ${rec.domain}`,
+        text: `${me.name} <${rec.email}> (${rec.domain}) named ${admin.name} <${admin.email}> as their Global Admin, but that address isn't in the same Microsoft 365 organization, so nothing was sent.\n\nIf it's genuine, forward this link to the admin (it's their personal approval link): ${START}${at}\n\nTheir note:\n\n${adminNote(rec).join("\n\n")}` }).catch(() => {});
+      return json({ ok: true, review: true });
+    }
+    rec.stage = "admin-asked"; log(rec, `asked ${admin.email} to approve`); await saveFlow(env, rec);
+    const at = await adminTokenFor(env, rec);
+    try { await sendAdminRequest(env, rec, at); } catch (e) { console.error("admin mail", e.message); return json({ error: "We couldn't send the email just now. Please try again." }, 503); }
+    return json({ ok: true });
+  }
+
+  // Admin says no thanks.
+  if (b.action === "decline") {
+    if (role !== "admin") return json({ error: "Bad request." }, 400);
+    if (rec.stage === "approved" || rec.stage === "paid") return json({ error: "This was already approved." }, 409);
+    rec.stage = "declined"; rec.declinedAt = new Date().toISOString(); log(rec, "admin declined"); await saveFlow(env, rec);
+    if (rec.admin) await env.LIMITS.put(`invite:declined:${rec.admin.email}`, rec.declinedAt, { expirationTtl: 60 * 60 * 24 * 180 });
+    await sendDeclined(env, rec).catch(() => {});
+    return json({ ok: true });
+  }
+
+  // 3. Approve: after Microsoft's approval page, the admin signs in once (Graph) and we give our app its role.
+  if (b.action === "approve") {
+    const graph = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    const cl = claimsOf(graph);
+    if (!cl.tid || cl.tid.toLowerCase() !== rec.tid) return json({ error: `Please sign in with an admin account from ${rec.domain}'s Microsoft 365.` }, 403);
+    try { await grantExchangeRole(graph); }
+    catch (e) {
+      const notAdmin = e.status === 403 || /Authorization_RequestDenied|Insufficient privileges/i.test(e.message);
+      return json({ error: notAdmin ? "That account isn't a Global Administrator, so it can't approve this." : "Microsoft answered: " + e.message.slice(0, 160), notAdmin }, notAdmin ? 403 : 502);
+    }
+    const who = { name: cl.name || "", email: (cl.upn || cl.preferred_username || cl.unique_name || "").toLowerCase(), at: new Date().toISOString() };
+    rec.approvedBy = who; rec.stage = "approved"; log(rec, `approved by ${who.email}`); await saveFlow(env, rec);
+    if (role === "admin" || who.email !== rec.email) await sendApproved(env, rec).catch(() => {});
+    return json({ ok: true, selfAdmin: role === "requester" });
+  }
+
+  // 4. Price, payment, install: the requester's link only, after approval.
+  if (role !== "requester") return json({ error: "Bad request." }, 400);
+  if (!["approved", "paid"].includes(rec.stage)) return json({ error: "Your organization hasn't approved the app yet." }, 409);
+
+  if (b.action === "quote") {
+    if (!appReady(env)) return json({ error: "Our sign-up system needs attention. Please try again later." }, 503);
+    let users, org;
+    try { const tok = await appToken(env, rec.tid); [users, org] = await Promise.all([countUserMailboxes(tok, rec.tid), orgName(tok, rec.tid)]); }
+    catch (e) { return json({ error: friendlyApp(e), retry: true }, 503); }
+    rec.users = users; rec.org = org || rec.domain; await saveFlow(env, rec);
+    return json({ org: rec.org, users, quote: quoteFor(users), mode: stripeMode(env), paid: rec.stage === "paid" });
+  }
+
+  if (b.action === "checkout") {
+    if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
+    if (client && client.active) return json({ error: "Your organization already subscribes." }, 409);
+    if (!rec.users) return json({ error: "We didn't find any Microsoft 365 mailboxes in your organization, so there's nothing to install the button on yet." }, 400);
+    const s = await createCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, users: rec.users, email: rec.email, origin, ref: rec.ref, flow: rec.id,
+      successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1` });
+    return json({ url: s.url });
+  }
+
+  if (b.action === "activate") {
+    const id = String(b.session || "");
+    if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return json({ error: "Bad request." }, 400);
+    const s = await stripe(env, `checkout/sessions/${id}`, { expand: ["subscription"] }, "GET");
+    if (!s.metadata || s.metadata.flow !== rec.id) return json({ error: "This payment doesn't match your sign-up." }, 403);
+    if (s.status !== "complete" || !s.subscription) return json({ error: "The payment hasn't gone through yet. Try again in a minute." }, 409);
+    const prev = clients[rec.tid] || {};
+    applySubscription(clients, s.subscription, {
+      users: rec.users, name: rec.org || rec.domain, start: prev.start || pacificToday(), appApproved: true,
+      contacts: { subscriber: { ...(rec.requester || {}), email: rec.email, verifiedAt: rec.verifiedAt }, admin: rec.admin || null, approvedBy: rec.approvedBy || null },
+      flow: rec.id, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail,
+    });
+    let install = "installed", note = "";
+    try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid); } catch (e) { install = "failed"; note = friendlyApp(e); }
+    clients[rec.tid].installed = install !== "failed"; clients[rec.tid].installNote = note || null;
+    if (!clients[rec.tid].refCode) clients[rec.tid].refCode = newRefCode();
+    if (rec.ref && !clients[rec.tid].referredBy) { const by = Object.entries(clients).find(([t, x]) => x.refCode === rec.ref && t !== rec.tid); if (by) clients[rec.tid].referredBy = by[0]; }
+    await saveClients(env, clients);
+    const first = rec.stage !== "paid";
+    rec.stage = "paid"; rec.paidAt = rec.paidAt || new Date().toISOString(); log(rec, `paid; button ${install}`); await saveFlow(env, rec);
+    if (first) await sendWelcome(env, rec, clients[rec.tid]);
+    return json({ ok: true, install, note, org: clients[rec.tid].name, billed: billable(rec.users), refCode: clients[rec.tid].refCode });
+  }
+
+  return json({ error: "Bad request." }, 400);
+}

@@ -40,86 +40,41 @@ dialog.pop .body h1{font-size:28px}
 <body>
 <header class="top"><div class="wrap" style="padding:14px 20px"><a href="https://office.fakes.com/"><img src="/favicon.svg" alt="" width="22" height="26" style="vertical-align:middle"> <b>FAKES.COM</b></a> <span class="label" style="margin-left:8px">for offices</span></div></header>
 <main class="office">
-  <p class="label">Sign up</p>
+  <p class="label">Get started</p>
   <h1>Add the Check with Fakes button for your office</h1>
-  <p class="steps">Approve the app · Count your users · Pay by card · Button installed for everyone</p>
+  <p>Enter your work email. We'll check that your company uses Microsoft 365 and email you a personal link to continue. You don't need to be your company's IT administrator: if you're not, we'll help you ask them.</p>
+  <form id="gsForm" novalidate>
+  <label for="gsEmail" style="font-weight:600">Your work email</label>
+  <input id="gsEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@yourcompany.com" style="display:block;width:100%;max-width:420px;box-sizing:border-box;font:inherit;padding:10px 12px;margin:6px 0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--card,var(--paper));color:var(--ink)">
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="gsNews" checked style="margin-top:4px;width:18px;height:18px"> <span>Also send me Fakes.com's free weekly email about the scams going around. Unsubscribe any time.</span></label>
+  <label style="position:absolute;left:-9999px" aria-hidden="true">Website <input id="gsWebsite" tabindex="-1" autocomplete="off"></label>
+  <p style="margin:14px 0 0"><button type="submit" class="btn" id="gsGo">Continue</button></p>
+  <p id="gsMsg" role="status" style="min-height:1.2em"></p>
+</form>
 
-  <div class="note" id="reqBox" hidden>
-    <p id="reqText" style="margin-top:0"></p>
-    <p style="margin-bottom:0"><button type="button" class="btn ghost" id="declineBtn">No thanks, cancel this request</button></p>
-    <div id="declineConfirm" hidden><p>Cancel it? We'll let them know, and we won't send you more requests for 6 months.</p>
-      <p><button type="button" class="btn" id="declineYes">Yes, cancel it</button> <button type="button" class="btn ghost" id="declineNo">Go back</button></p></div>
-    <p class="msg" id="reqMsg" role="status"></p>
-  </div>
-
-  <section class="step" id="s-approve">
-    <h2>1. Approve Fakes.com in your Microsoft 365</h2>
-    <p>This must be done by your Microsoft 365 <b>Global Administrator</b>. Microsoft shows you what Fakes.com asks for and you approve it:</p>
-    <ul>
-      <li>Sign people in to the Outlook button with their work account (their name and email address).</li>
-      <li>While you, the admin, are signed in on this page: count your user mailboxes and install the button for everyone. Fakes.com does nothing in your Exchange when you aren't signed in here.</li>
-    </ul>
-    <p class="msg" id="approveMsg" role="status"></p>
-    <p><a class="btn" id="approve" href="#">Approve with Microsoft</a></p>
-    <p class="muted">Already approved? <a href="#" id="skipApprove">Skip to sign in</a>.</p>
-    <details class="invite" id="invite">
-      <summary>Not your organization's Global Admin? Ask them to finish it</summary>
-      <p>Fill this in and we'll email your admin a link to finish the setup. Use your work email: first we'll send you a link to confirm it's you, and both addresses must be on Microsoft 365.</p>
-      <form id="inviteForm" novalidate>
-        <div class="grid">
-          <label>Your name <input id="i_name" required maxlength="80" autocomplete="name"></label>
-          <label>Your work email <input id="i_email" type="email" required maxlength="254" autocomplete="email"></label>
-          <label>Organization <input id="i_org" required maxlength="100" autocomplete="organization"></label>
-          <label>Your Global Admin's email <input id="i_admin" type="email" required maxlength="254" autocomplete="off"></label>
-          <label class="check" style="grid-column:1/-1;font-weight:400;flex-direction:row"><input type="checkbox" id="i_news" checked> <span>Also send me Fakes.com's free weekly email about the scams going around. Unsubscribe any time.</span></label>
-          <label class="trap" aria-hidden="true">Website <input id="i_website" tabindex="-1" autocomplete="off"></label>
-        </div>
-        <p><button type="submit" class="btn">Send to my admin</button></p>
-        <p class="msg" id="inviteMsg" role="status"></p>
-      </form>
-    </details>
-  </section>
-
-  <section class="step" id="s-sign" hidden>
-    <h2>2. Count your users</h2>
-    <p id="signIntro">Sign in as your Microsoft 365 admin so we can count your organization's user mailboxes.</p>
-    <p><button type="button" class="btn" id="signBtn">Sign in and count my users</button></p>
-    <p class="msg" id="signMsg" role="status"></p>
-  </section>
-
-  <section class="step" id="s-quote" hidden>
-    <h2>3. Your price</h2>
-    <div id="quoteBody" aria-live="polite"></div>
-    <div id="buyArea" hidden>
-      <label class="check"><input type="checkbox" id="news" checked> <span>Also send me Fakes.com's free weekly email about the scams going around. Unsubscribe any time.</span></label>
-      <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</span></label>
-      <p><button type="button" class="btn" id="pay">Continue to payment</button></p>
-      <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card number.</p>
-      <p class="msg" id="payMsg" role="status"></p>
-    </div>
-    <div id="manageArea" hidden>
-      <p><button type="button" class="btn" id="update">Update my user count</button> <button type="button" class="btn ghost" id="reinstall">Install the button again</button></p>
-      <p class="msg" id="manageMsg" role="status"></p>
-    </div>
-  </section>
-
-  <section class="step" id="s-finish" hidden>
-    <h2>Finishing setup</h2>
-    <p id="finishMsg" role="status">Finishing setup…</p>
-    <p><button type="button" class="btn" id="finishSignin" hidden>Sign in to finish</button></p>
-  </section>
-
-  <section class="step" id="s-done" hidden>
-    <h2>You're all set</h2>
-    <div id="doneBody"></div>
-  </section>
-
-  <p class="note">Questions before you start: <b>hello@fakes.com</b>. Anyone can still check messages for free at <a href="https://fakes.com/check">fakes.com/check</a>.</p>
+  <p class="note">Questions: <b>hello@fakes.com</b>. Anyone can still check messages for free at <a href="https://fakes.com/check">fakes.com/check</a>.</p>
 </main>
-<dialog class="pop" id="pop" aria-labelledby="popTitle">
-  <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
-  <div class="body" id="popBody"></div>
-</dialog>
-<script src="/office/signup.js?v=7945ac51"></script>
+<script>
+// "Get started": check the work email's domain is on Microsoft 365, then email a personal link to continue.
+(function () {
+  var f = document.getElementById("gsForm"); if (!f) return;
+  var ref = new URLSearchParams(location.search).get("ref") || "";
+  try { if (/^[a-z0-9]{7}$/.test(ref)) sessionStorage.setItem("fakesRef", ref); else ref = sessionStorage.getItem("fakesRef") || ""; } catch (e) {}
+  var clean = function (s) { return String(s).replace(/[<>&"]/g, ""); };
+  f.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var email = document.getElementById("gsEmail").value.trim(), msg = document.getElementById("gsMsg"), btn = document.getElementById("gsGo");
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Please enter your work email address."; return; }
+    btn.disabled = true; msg.textContent = "Checking " + email.split("@")[1] + " with Microsoft…";
+    var r = await fetch("/api/office/flow", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "begin", email: email, newsletter: document.getElementById("gsNews").checked, ref: ref, website: document.getElementById("gsWebsite").value }) })
+      .then(function (x) { return x.json(); }).catch(function () { return { error: "Something went wrong. Please try again." }; });
+    btn.disabled = false;
+    if (r.error) { msg.textContent = r.error; return; }
+    f.innerHTML = "<p><b>Confirmed: " + clean(r.domain) + " uses Microsoft 365.</b></p><p>We've just emailed <b>" + clean(r.email) + "</b> a personal link to confirm it's you and continue. It should arrive within a minute; check your junk folder if you don't see it.</p>";
+  });
+})();
+</script>
+
 </body>
 </html>

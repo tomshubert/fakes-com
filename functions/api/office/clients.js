@@ -1,5 +1,8 @@
 // /api/office/clients: the office plan client list, for Tom's console at console.fakes.com.
 // GET lists clients and this month's charges; POST adds, edits or removes one. Fakes.com admin sign-in only.
+import { appToken, appReady } from "../../../lib/apptoken.js";
+import { uninstallForEveryone } from "../../../lib/exchange.js";
+import { sendEnded } from "../../../lib/flow.js";
 import { changeStripeUsers, cancelAtPeriodEnd, endNow } from "../../../lib/office-signup.js";
 import { stripeMode } from "../../../lib/stripe.js";
 import { sendMail } from "../../../lib/mail.js";
@@ -42,7 +45,10 @@ export async function onRequestPost({ request, env }) {
     if (c.billing === "stripe" && c.stripe && c.stripe.subscription) {
       try { out = await endNow(env, c, !!b.refund); } catch (e) { return json({ error: "Stripe: " + e.message }, 502); }
     }
-    clients[tid] = { ...c, active: false, endedAt: new Date().toISOString(), blocked: !!b.block || !!c.blocked,
+    let removed = null;
+    if (c.appApproved && appReady(env)) { try { removed = await uninstallForEveryone(await appToken(env, tid), tid); } catch (e) { removed = "failed: " + e.message.slice(0, 80); } }
+    if (!b.block) await sendEnded(env, c);
+    clients[tid] = { ...c, active: false, installed: removed === "removed" ? false : c.installed, endedNotified: new Date().toISOString(), endedAt: new Date().toISOString(), blocked: !!b.block || !!c.blocked,
       stripe: c.stripe ? { ...c.stripe, status: out.status, cancelAt: null } : c.stripe, lastRefund: out.refunded || c.lastRefund || null };
     await saveClients(env, clients);
     return json({ ...(await view(env)), ended: out });

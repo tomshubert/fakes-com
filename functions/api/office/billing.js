@@ -2,7 +2,7 @@
 // Offices pay by card through Stripe, so this only re-reads Stripe subscriptions (lib/office-signup.js
 // syncStripe): offices whose payment lapsed or who canceled lose the button, paid ones get it. No key needed;
 // it answers with a count only. (The old monthly charge emails to Tom's costs inbox were retired Dec 19, 2026.)
-import { syncStripe } from "../../../lib/office-signup.js";
+import { syncStripe, recountAll } from "../../../lib/office-signup.js";
 import { pacificToday } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
@@ -12,5 +12,7 @@ export async function onRequestGet({ env }) {
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
   let stripeSync = null;
   try { stripeSync = (await syncStripe(env)).synced; } catch (e) { console.error("stripe sync", e.message); stripeSync = "failed"; }
-  return json({ today: pacificToday(), stripeSync });
+  let recount = null;
+  try { recount = (await recountAll(env)).recounted; } catch (e) { console.error("recount", e.message); recount = "failed"; }
+  return json({ today: pacificToday(), stripeSync, recount });
 }

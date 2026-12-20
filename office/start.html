@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Continue: Fakes.com for Offices</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fakes.com/assets/site.css">
+<style>
+.office{max-width:720px;margin:0 auto;padding:40px 20px 60px}
+.office h1{font-family:var(--display);font-size:40px;line-height:1.1;margin:8px 0 12px}
+.office ol li,.office ul li{margin:6px 0}
+.office .note{background:var(--paper-2);border-left:4px solid var(--blue);padding:12px 16px;margin:20px 0}
+.office .btn[disabled]{opacity:.6;cursor:wait}
+.office .msg{color:var(--red,var(--ink));min-height:1.2em}
+.office .muted{color:var(--ink2)}
+.office table.price{border-collapse:collapse;width:100%;margin:12px 0}
+.office table.price th,.office table.price td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.office table.price td{text-align:right}
+.office .mono{font-family:ui-monospace,Consolas,monospace;font-size:14px;word-break:break-all}
+.office .check{display:flex;gap:10px;align-items:flex-start;margin:14px 0}
+.office .check input{margin-top:4px;width:18px;height:18px}
+.office .steps{color:var(--ink2);font-size:15px}
+.office h2:focus{outline:none}
+.office [hidden]{display:none!important}
+.office .choices{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:18px 0}
+.office .btn.big{font-size:18px;padding:16px 20px;text-align:left;line-height:1.3}
+.office .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+dialog.pop .in .note p{margin:0 0 10px}
+.office details.invite{margin:22px 0;border:1px solid var(--rule);border-radius:6px;padding:12px 16px}
+.office details.invite summary{cursor:pointer;font-weight:600}
+.office .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.office .grid label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.office .grid input{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
+.office .trap{position:absolute;left:-9999px}
+dialog.pop{max-width:680px;width:calc(100% - 32px);max-height:85vh;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+dialog.pop::backdrop{background:rgba(0,0,0,.45)}
+dialog.pop .bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
+dialog.pop .body{padding:4px 22px 22px}
+dialog.pop .body h1{font-size:28px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding:14px 20px"><a href="https://office.fakes.com/"><img src="/favicon.svg" alt="" width="22" height="26" style="vertical-align:middle"> <b>FAKES.COM</b></a> <span class="label" style="margin-left:8px">for offices</span></div></header>
+<main class="office">
+  <p class="label">Fakes.com for Offices</p>
+  <h1 id="h1">Check with Fakes for your office</h1>
+  <div id="view" aria-live="polite"><p>One moment…</p></div>
+  <p class="note">Questions: <b>hello@fakes.com</b>. Anyone can still check messages for free at <a href="https://fakes.com/check">fakes.com/check</a>.</p>
+</main>
+<dialog class="pop office" id="askDlg" aria-labelledby="askTitle">
+  <form class="in" id="askForm" novalidate style="padding:20px 22px 22px">
+    <h2 id="askTitle" style="margin:0 0 6px">Who is your Global Administrator?</h2>
+    <p>We'll email them a short note from you asking them to approve the service. Nothing is charged until you finish the subscription yourself.</p>
+    <div class="grid">
+      <label>Your name <input id="a_me" required maxlength="80" autocomplete="name"></label>
+      <label>Your department or title <input id="a_title" maxlength="80" autocomplete="organization-title" placeholder="e.g. Accounting"></label>
+      <label>Your phone (optional) <input id="a_phone" maxlength="40" autocomplete="tel" inputmode="tel"></label>
+      <label>Your Global Admin's name <input id="a_admin" required maxlength="80" autocomplete="off"></label>
+      <label style="grid-column:1/-1">Your Global Admin's email <input id="a_adminEmail" type="email" required maxlength="254" autocomplete="off"></label>
+    </div>
+    <h3 style="margin:16px 0 6px;font-size:17px">They'll get this email from Fakes.com</h3>
+    <div id="preview" class="note" style="font-size:15px"></div>
+    <p class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn" id="askSend">Send to my admin</button> <button type="button" class="btn ghost" id="askClose">Cancel</button></p>
+    <p class="msg" id="askMsg" role="status"></p>
+  </form>
+</dialog>
+<dialog class="pop" id="pop" aria-labelledby="popTitle">
+  <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
+  <div class="body" id="popBody"></div>
+</dialog>
+<script src="/office/start.js?v=95dc9d30"></script>
+</body>
+</html>

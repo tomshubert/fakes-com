@@ -55,7 +55,7 @@ async function handle({ request, env, waitUntil }) {
   catch (e) { console.error("office auth:", e && e.message); return json({ error: "Your Microsoft sign-in couldn't be confirmed. Close this panel and try again.", code: "signin" }, 401); }
 
   const org = await enrolledOrg(env, claims.tid);
-  if (!org) return json({ error: "Your organization isn't on the Fakes.com office plan yet. Ask your IT person to set it up. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
+  if (!org) return json({ error: "Your office hasn't finished signing up for Check with Fakes, or its subscription has ended. Anyone can get it started at office.fakes.com. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "The email couldn't be read. Please try again." }, 400); }

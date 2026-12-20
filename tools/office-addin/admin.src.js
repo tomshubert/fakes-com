@@ -52,6 +52,14 @@ function lastDay(month) { const [y, m] = month.split("-").map(Number); return ne
 function todayLocal() { return new Date().toLocaleDateString("en-CA"); }
 function niceDate(s) { return s ? new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "right away"; }
 
+function contactsHtml(c) {
+  const k = c.contacts; if (!k) return "";
+  const mail = (e) => e ? ` <a href="mailto:${esc(e)}">${esc(e)}</a>` : "";
+  const s = k.subscriber || {}, a = k.admin || {}, ap = k.approvedBy || {};
+  return `<div class="muted" style="font-size:13px;margin-top:4px">Subscriber: ${esc(s.name || "")}${s.title ? `, ${esc(s.title)}` : ""}${mail(s.email)}${s.phone ? ` · ${esc(s.phone)}` : ""}` +
+    `${a.email || ap.email ? `<br>Admin: ${esc(a.name || ap.name || "")}${mail(a.email || ap.email)}${ap.email ? ` · approved by ${esc(ap.email)}${ap.at ? " " + esc(niceDate(ap.at.slice(0, 10))) : ""}` : ""}` : ""}</div>`;
+}
+
 function render(d) {
   data = d;
   $("status").textContent = "";
@@ -61,7 +69,7 @@ function render(d) {
   $("billSummary").textContent = `${sm.paying} paying office${sm.paying === 1 ? "" : "s"}, ${money(sm.monthly)} a month${sm.canceling ? `, ${sm.canceling} canceling` : ""}. Next charge: ${niceDate(d.nextBill)}.`;
   const rows = d.clients.map((c) => {
     return `<tr>
-      <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span></td>
+      <td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.tid)}</span>${contactsHtml(c)}</td>
       <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.blocked ? ` <span class="pill off">blocked</span>` : ""}${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
       <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Not billed (added by hand)"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
       <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>

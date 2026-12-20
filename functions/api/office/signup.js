@@ -15,6 +15,8 @@ import { loadClients, saveClients, pacificToday } from "../../../lib/office-clie
 import { stripe, stripeMode } from "../../../lib/stripe.js";
 import { addSubscriber } from "../../../lib/subscribe.js";
 import { sendReferrals } from "../../../lib/referrals.js";
+import { byToken } from "../../../lib/flow.js";
+import { appToken } from "../../../lib/apptoken.js";
 import { sendMail } from "../../../lib/mail.js";
 import { brandedEmail, esc } from "../../../lib/email-template.js";
 import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable, billingPortalUrl, cancelAtPeriodEnd, resumeSubscription, newRefCode } from "../../../lib/office-signup.js";
@@ -32,12 +34,20 @@ function friendly(e) {
 export async function onRequestPost({ request, env }) {
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
   if (!env.STRIPE_SECRET_KEY) return json({ error: "Sign-up isn't open yet. Email hello@fakes.com." }, 503);
-  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!exchangeTokenOk(token)) return json({ error: "Please sign in with your Microsoft 365 admin account." }, 401);
-  const c = claimsOf(token);
-  const tid = c.tid.toLowerCase();
-  const email = c.upn || c.unique_name || c.email || "";
   let b; try { b = await request.json(); } catch { b = {}; }
+  // Two ways in: a Microsoft 365 admin's own Exchange sign-in, or the subscriber's personal link from our
+  // emails (b.t), in which case our app acts in their tenant with its own rights (lib/apptoken.js).
+  let token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  let c, tid, email;
+  if (b.t) {
+    const f = await byToken(env, b.t);
+    if (!f || f.role !== "requester" || f.rec.stage !== "paid") return json({ error: "This link has expired. Use the account link in your latest email from us, or email hello@fakes.com." }, 401);
+    tid = f.rec.tid; email = f.rec.email; c = { name: (f.rec.requester && f.rec.requester.name) || "", upn: email };
+    try { token = await appToken(env, tid); } catch (e) { return json({ error: "Microsoft 365 isn't answering right now. Please try again shortly." }, 503); }
+  } else {
+    if (!exchangeTokenOk(token)) return json({ error: "Please sign in with your Microsoft 365 admin account." }, 401);
+    c = claimsOf(token); tid = c.tid.toLowerCase(); email = c.upn || c.unique_name || c.email || "";
+  }
   const origin = new URL(request.url).origin;
   const clients = await loadClients(env);
   const existing = clients[tid];
