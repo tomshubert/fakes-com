@@ -2,6 +2,7 @@
 // (creating it in live mode the first time). Answers with the mode, the price and the key's access only.
 import { isAdmin } from "../../../lib/office-clients.js";
 import { stripe, stripeMode, officePrice } from "../../../lib/stripe.js";
+import { createCheckout } from "../../../lib/office-signup.js";
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -21,6 +22,11 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Sign in." }, 401);
   let b = {}; try { b = await request.json(); } catch {}
+  if (b.action === "checkout") {
+    // Creates (but never pays) a Checkout session for a made-up office, to see Stripe's exact answer.
+    try { const c = await createCheckout(env, { tid: "00000000-0000-0000-0000-000000000000", org: "Checkout test", users: 5, email: "hello@fakes.com", origin: "https://office.fakes.com", flow: "test" }); return json({ ok: true, id: c.id }); }
+    catch (e) { return json({ ok: false, error: String(e.message).slice(0, 500) }); }
+  }
   if (b.action !== "tax") return json({ error: "Bad request." }, 400);
   const list = async () => (await stripe(env, "tax/registrations", { limit: 20 }, "GET")).data.map((r) => ({ id: r.id, country: r.country, state: r.country_options && r.country_options.us && r.country_options.us.state, type: r.country_options && r.country_options.us && r.country_options.us.type, status: r.status, active_from: r.active_from }));
   try {
