@@ -73,7 +73,7 @@ details{margin:6px 0 10px}
 
     <section class="card">
       <h2 class="h3">Test a sign-up (silent)</h2>
-      <p>Walk through the real sign-up for a client's Microsoft 365 without them knowing: every email goes to hello@fakes.com, and the button is installed for one mailbox only. Payment uses Stripe's test card while Stripe is in test mode. Afterwards, use <b>End now</b> on the test client to take the button back out.</p>
+      <p>Walk through the real sign-up for a client's Microsoft 365 without them knowing: every email goes to hello@fakes.com, and the button is installed for one mailbox only. Stripe is live, so a test run takes a real payment (pay by bank account or your own card); afterwards use <b>End now</b> with <b>Refund</b> on the test client, or refund it in Stripe, to take the button back out.</p>
       <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
         <label>Play the employee (any address at their domain) <input id="t_email" type="email" autocomplete="off"></label>
         <label>Show the button only to (a mailbox in their tenant) <input id="t_show" type="email" autocomplete="off"></label>
