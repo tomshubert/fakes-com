@@ -15,3 +15,21 @@ export async function onRequestGet({ request, env }) {
   catch (e) { return json({ ...out, ok: false, error: "Price: " + String(e.message).slice(0, 200) }); }
   return json({ ...out, ok: true });
 }
+
+// POST {action:"tax"} (console only): lists Stripe Tax registrations; with register:true adds California
+// (state sales tax) from Jan 1, 2027, 00:00 Pacific, when SaaS becomes taxable there (SB 122).
+export async function onRequestPost({ request, env }) {
+  if (!(await isAdmin(request, env))) return json({ error: "Sign in." }, 401);
+  let b = {}; try { b = await request.json(); } catch {}
+  if (b.action !== "tax") return json({ error: "Bad request." }, 400);
+  const list = async () => (await stripe(env, "tax/registrations", { limit: 20 }, "GET")).data.map((r) => ({ id: r.id, country: r.country, state: r.country_options && r.country_options.us && r.country_options.us.state, type: r.country_options && r.country_options.us && r.country_options.us.type, status: r.status, active_from: r.active_from }));
+  try {
+    let regs = await list();
+    if (b.register && !regs.some((r) => r.country === "US" && r.state === "CA" && r.status !== "expired")) {
+      await stripe(env, "tax/registrations", { country: "US", country_options: { us: { state: "CA", type: "state_sales_tax" } }, active_from: Math.floor(Date.parse("2027-01-01T08:00:00Z") / 1000) });
+      regs = await list();
+    }
+    const settings = await stripe(env, "tax/settings", null, "GET");
+    return json({ ok: true, regs, settings: { status: settings.status, head_office: settings.head_office && settings.head_office.address && settings.head_office.address.state, defaults: settings.defaults } });
+  } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 300) }); }
+}
