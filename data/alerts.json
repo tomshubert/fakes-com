@@ -1,5 +1,26 @@
 [
   {
+    "id": "2026-12-20-fake-bond-fee-calls-dekalb-norman",
+    "date": "2026-12-20",
+    "channels": [
+      "Phone call",
+      "Text message"
+    ],
+    "title": "Calls demanding bond money for a jailed relative",
+    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone. The DeKalb County (Ala.) Sheriff's Office and Norman (Okla.) police have warned about this.",
+    "what_to_do": "Don't send money to anyone who calls or texts about a relative's bond; officials won't ask for payment over the phone. Call the jail or sheriff's office yourself at a number you look up, and report the call to police.",
+    "sources": [
+      {
+        "name": "WAFF 48, reporting the DeKalb County (Ala.) Sheriff's Office warning (Dec 15, 2026)",
+        "url": "https://www.waff.com/2026/12/16/dekalb-county-sheriff-warns-phone-scam-targeting-families-inmates/"
+      },
+      {
+        "name": "KOCO 5, reporting the Norman (Okla.) Police Department warning (Dec 19, 2026)",
+        "url": "https://www.koco.com/article/norman-police-warn-scam-bond-money-demands/74750606"
+      }
+    ]
+  },
+  {
     "id": "2026-12-19-fake-bank-refund-remote-access-chambersburg",
     "date": "2026-12-19",
     "channels": [
@@ -25,7 +46,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey and Massachusetts have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York and Texas have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -59,6 +80,18 @@
       {
         "name": "WCVB, reporting the Norfolk County (Mass.) Sheriff's Office warning (Dec 18, 2026)",
         "url": "https://wcvb.com/article/jury-duty-scam-warning-dec-18-2026/74744321"
+      },
+      {
+        "name": "FOX RGV, reporting the Cameron County (Texas) Sheriff's Office warning (Dec 17, 2026)",
+        "url": "https://foxrgv.tv/cameron-county-sheriffs-office-warns-residents-about-phone-scam/"
+      },
+      {
+        "name": "WGRZ via Yahoo News, reporting the Erie County (N.Y.) Sheriff's Office warning (Dec 17, 2026)",
+        "url": "https://www.yahoo.com/news/articles/scammers-pose-deputies-threaten-arrest-011553142.html"
+      },
+      {
+        "name": "WCVB, reporting the Abington (Mass.) Police Department warning (Dec 19, 2026)",
+        "url": "https://www.wcvb.com/article/abington-police-phone-scam-fake-officer/74750466"
       }
     ],
     "featured": {
@@ -354,12 +387,16 @@
       "Phone"
     ],
     "title": "Calls claiming your child has been kidnapped",
-    "summary": "Police in Estherville, Iowa, say residents have been getting calls from someone who claims a criminal gang is holding their child. The caller threatens the child's life and demands that money be wired. Police say the calls are a scam.",
-    "what_to_do": "Hang up and check on your child yourself by calling or reaching them directly. Don't send any money, and report the call to your local police.",
+    "summary": "Police in Estherville, Iowa, say residents have been getting calls from someone who claims a criminal gang is holding their child, threatens the child's life and demands that money be wired. In Caldwell County, N.C., a woman got a call that appeared to come from her husband's own number, with a caller claiming to hold a gun to his head unless she sent money right away; he was safe. Police say these calls are a scam.",
+    "what_to_do": "Hang up and check on your loved one yourself by calling them at a number you know, even if caller ID shows their number. Don't send any money, and report the call to your local police.",
     "sources": [
       {
         "name": "KTIV, reporting the Estherville (Iowa) Police Department warning (Dec 5, 2026)",
         "url": "https://www.ktiv.com/2026/12/06/estherville-police-warn-scam-targeting-parents/"
+      },
+      {
+        "name": "WHKY, reporting the Caldwell County (N.C.) Sheriff's Office warning (Dec 19, 2026)",
+        "url": "https://whky.com/authorities-report-phone-scam-involving-fraudulent-threats-of-violence/"
       }
     ]
   },
