@@ -27,6 +27,16 @@ export async function onRequestPost({ request, env }) {
     try { const c = await createCheckout(env, { tid: "00000000-0000-0000-0000-000000000000", org: "Checkout test", users: 5, email: "hello@fakes.com", origin: "https://office.fakes.com", flow: "test" }); return json({ ok: true, id: c.id }); }
     catch (e) { return json({ ok: false, error: String(e.message).slice(0, 500) }); }
   }
+  if (b.action === "domains") {
+    // Wallets (Apple Pay, Google Pay, Link) in the pop-up checkout need office.fakes.com registered with Stripe.
+    try {
+      const list = await stripe(env, "payment_method_domains", { limit: 20 }, "GET");
+      let d = list.data.find((x) => x.domain_name === "office.fakes.com");
+      if (!d) d = await stripe(env, "payment_method_domains", { domain_name: "office.fakes.com", enabled: true });
+      else if (!(d.apple_pay && d.apple_pay.status === "active")) d = await stripe(env, `payment_method_domains/${d.id}/validate`, {});
+      return json({ ok: true, id: d.id, enabled: d.enabled, apple_pay: d.apple_pay, google_pay: d.google_pay, link: d.link });
+    } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 400) }); }
+  }
   if (b.action !== "tax") return json({ error: "Bad request." }, 400);
   const list = async () => (await stripe(env, "tax/registrations", { limit: 20 }, "GET")).data.map((r) => ({ id: r.id, country: r.country, state: r.country_options && r.country_options.us && r.country_options.us.state, type: r.country_options && r.country_options.us && r.country_options.us.type, status: r.status, active_from: r.active_from }));
   try {
