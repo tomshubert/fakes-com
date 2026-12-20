@@ -25,6 +25,7 @@ h1,h2,h3{font-family:"Archivo","Helvetica Neue",Arial,sans-serif}
 main{max-width:900px;margin:0 auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h2{font-size:19px;margin:28px 0 10px}
 h3{font-size:16px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+h2.h3{font-size:16px;margin:0 0 8px}
 h3 span{font-size:14px;font-weight:400;color:var(--ink2)}
 .card,.org{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:12px 0}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -65,13 +66,13 @@ details{margin:6px 0 10px}
   <p id="status">Starting…</p>
   <div id="app" hidden>
     <section class="card">
-      <h3>Billing</h3>
+      <h2 class="h3">Billing</h2>
       <p>Offices pay by card through Stripe<span id="stripeMode"></span>, charged in advance on the 1st. <b id="billSummary"></b></p>
       <p class="muted">Receipts, failed payments and payouts are in Stripe. Offices manage their card and cancel at office.fakes.com/account.</p>
     </section>
 
     <section class="card">
-      <h3>Test a sign-up (silent)</h3>
+      <h2 class="h3">Test a sign-up (silent)</h2>
       <p>Walk through the real sign-up for a client's Microsoft 365 without them knowing: every email goes to hello@fakes.com, and the button is installed for one mailbox only. Payment uses Stripe's test card while Stripe is in test mode. Afterwards, use <b>End now</b> on the test client to take the button back out.</p>
       <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
         <label>Play the employee (any address at their domain) <input id="t_email" type="email" autocomplete="off"></label>
