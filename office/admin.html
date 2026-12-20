@@ -59,6 +59,17 @@ details{margin:6px 0 10px}
       <p class="muted">Receipts, failed payments and payouts are in Stripe. Offices manage their card and cancel at office.fakes.com/account.</p>
     </section>
 
+    <section class="card">
+      <h3>Test a sign-up (silent)</h3>
+      <p>Walk through the real sign-up for a client's Microsoft 365 without them knowing: every email goes to hello@fakes.com, and the button is installed for one mailbox only. Payment uses Stripe's test card while Stripe is in test mode. Afterwards, use <b>End now</b> on the test client to take the button back out.</p>
+      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+        <label>Play the employee (any address at their domain) <input id="t_email" type="email" autocomplete="off"></label>
+        <label>Show the button only to (a mailbox in their tenant) <input id="t_show" type="email" autocomplete="off"></label>
+      </div>
+      <p><button type="button" id="t_go">Create test link</button></p>
+      <p id="t_out" role="status"></p>
+    </section>
+
     <h2>Clients</h2>
     <div id="clients"></div>
     <button type="button" id="add">Add a client</button>
@@ -107,6 +118,6 @@ details{margin:6px 0 10px}
     <div id="usage"></div>
   </div>
 </main>
-<script src="/office/admin.js?v=cf4cdcb7"></script>
+<script src="/office/admin.js?v=7d03e20b"></script>
 </body>
 </html>

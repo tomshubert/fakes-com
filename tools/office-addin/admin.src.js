@@ -209,6 +209,12 @@ $("unblockBtn").addEventListener("click", async () => {
   $("form").hidden = true; render(d);
   $("status").textContent = "Unblocked." + (d.notified ? ` We emailed ${d.notified} that they're approved.` : "");
 });
+$("t_go").addEventListener("click", async () => {
+  $("t_out").textContent = "Creating…";
+  const d = await api("/api/office/clients", { testFlow: true, email: $("t_email").value.trim(), showTo: $("t_show").value.trim() });
+  if (d.error) { $("t_out").textContent = d.error; return; }
+  $("t_out").innerHTML = `Open this as the employee (it's their personal link): <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.link)}</a>`;
+});
 $("endNowBtn").addEventListener("click", () => { $("endNowBox").hidden = false; $("confirmCancel").hidden = true; });
 $("endNo").addEventListener("click", () => { $("endNowBox").hidden = true; });
 $("endYes").addEventListener("click", endNowClient);

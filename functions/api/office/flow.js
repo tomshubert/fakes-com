@@ -2,7 +2,7 @@
 // authorized by the personal link token (t) from our emails; approving also needs the admin's own Microsoft
 // sign-in (Graph token in the Authorization header, used only during that request).
 import { tenantOf } from "../../../lib/tenant.js";
-import { newFlow, saveFlow, byToken, adminTokenFor, log, sendVerify, sendAdminRequest, sendApproved, sendDeclined, sendWelcome, adminNote, START } from "../../../lib/flow.js";
+import { newFlow, saveFlow, byToken, adminTokenFor, log, sendVerify, sendAdminRequest, sendApproved, sendDeclined, sendWelcome, adminNote, START, forRecord } from "../../../lib/flow.js";
 import { appToken, appReady, grantExchangeRole } from "../../../lib/apptoken.js";
 import { countUserMailboxes, orgName, installForEveryone, claimsOf } from "../../../lib/exchange.js";
 import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
@@ -57,6 +57,7 @@ export async function onRequestPost({ request, env }) {
   const found = await byToken(env, b.t);
   if (!found) return json({ error: "This link has expired or isn't valid. Please start again at office.fakes.com.", expired: true }, 404);
   const { rec, role } = found;
+  forRecord(rec);
   const clients = await loadClients(env), client = clients[rec.tid];
 
   // 2. Opening a personal link: where are we?
@@ -68,7 +69,7 @@ export async function onRequestPost({ request, env }) {
     return json({
       role, stage: rec.stage, email: rec.email, domain: rec.domain, tid: rec.tid, mode: stripeMode(env),
       requester: rec.requester || null, admin: rec.admin || null, approvedBy: rec.approvedBy || null,
-      org: rec.org || (client && client.name) || null, clientActive: !!(client && client.active),
+      org: rec.org || (client && client.name) || null, clientActive: !!(client && client.active && !(rec.test && !client.test)), test: rec.test || null,
       note: role === "admin" && rec.requester ? adminNote(rec, true) : null,
       consentUrl: `https://login.microsoftonline.com/${rec.tid}/adminconsent?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(origin + "/office/admin")}&state=${b.t}`,
     });
@@ -160,9 +161,10 @@ export async function onRequestPost({ request, env }) {
       users: rec.users, name: rec.org || rec.domain, start: prev.start || pacificToday(), appApproved: true,
       contacts: { subscriber: { ...(rec.requester || {}), email: rec.email, verifiedAt: rec.verifiedAt }, admin: rec.admin || null, approvedBy: rec.approvedBy || null },
       flow: rec.id, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail,
+      ...(rec.test ? { test: { showTo: rec.test.showTo, at: new Date().toISOString() }, name: "TEST: " + (rec.org || rec.domain) } : { test: null }),
     });
     let install = "installed", note = "";
-    try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid); } catch (e) { install = "failed"; note = friendlyApp(e); }
+    try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid, rec.test ? rec.test.showTo : undefined); } catch (e) { install = "failed"; note = friendlyApp(e); }
     clients[rec.tid].installed = install !== "failed"; clients[rec.tid].installNote = note || null;
     if (!clients[rec.tid].refCode) clients[rec.tid].refCode = newRefCode();
     if (rec.ref && !clients[rec.tid].referredBy) { const by = Object.entries(clients).find(([t, x]) => x.refCode === rec.ref && t !== rec.tid); if (by) clients[rec.tid].referredBy = by[0]; }

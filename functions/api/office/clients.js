@@ -2,7 +2,8 @@
 // GET lists clients and this month's charges; POST adds, edits or removes one. Fakes.com admin sign-in only.
 import { appToken, appReady } from "../../../lib/apptoken.js";
 import { uninstallForEveryone } from "../../../lib/exchange.js";
-import { sendEnded } from "../../../lib/flow.js";
+import { sendEnded, newFlow } from "../../../lib/flow.js";
+import { tenantOf } from "../../../lib/tenant.js";
 import { changeStripeUsers, cancelAtPeriodEnd, endNow } from "../../../lib/office-signup.js";
 import { stripeMode } from "../../../lib/stripe.js";
 import { sendMail } from "../../../lib/mail.js";
@@ -35,6 +36,17 @@ export async function onRequestPost({ request, env }) {
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
   if (!(await isAdmin(request, env))) return json({ error: "Sign in with the Fakes.com admin account." }, 401);
   let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
+  if (b.testFlow) {
+    // Silent test sign-up for a real client tenant: no email to the client, button for one mailbox only.
+    const email = String(b.email || "").trim().toLowerCase(), showTo = String(b.showTo || "").trim().toLowerCase();
+    const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+    if (!re.test(email) || !re.test(showTo)) return json({ error: "Enter both email addresses." }, 400);
+    const t1 = await tenantOf(email.split("@")[1]), t2 = await tenantOf(showTo.split("@")[1]);
+    if (!t1) return json({ error: `${email.split("@")[1]} isn't a Microsoft 365 organization.` }, 400);
+    if (t2 !== t1) return json({ error: "The button mailbox must be in the same Microsoft 365 organization." }, 400);
+    const rec = await newFlow(env, { email, domain: email.split("@")[1], tid: t1, stage: "verified", verifiedAt: new Date().toISOString(), newsletter: false, test: { showTo } });
+    return json({ link: "https://office.fakes.com/start?t=" + rec.requesterToken, tid: t1 });
+  }
   const tid = String(b.tid || "").trim().toLowerCase();
   if (!GUID.test(tid)) return json({ error: "The tenant ID should look like 1a2b3c4d-1234-5678-9abc-1234567890ab." }, 400);
   const clients = await loadClients(env);
@@ -47,7 +59,7 @@ export async function onRequestPost({ request, env }) {
     }
     let removed = null;
     if (c.appApproved && appReady(env)) { try { removed = await uninstallForEveryone(await appToken(env, tid), tid); } catch (e) { removed = "failed: " + e.message.slice(0, 80); } }
-    if (!b.block) await sendEnded(env, c);
+    if (!b.block && !c.test) await sendEnded(env, c);
     clients[tid] = { ...c, active: false, installed: removed === "removed" ? false : c.installed, endedNotified: new Date().toISOString(), endedAt: new Date().toISOString(), blocked: !!b.block || !!c.blocked,
       stripe: c.stripe ? { ...c.stripe, status: out.status, cancelAt: null } : c.stripe, lastRefund: out.refunded || c.lastRefund || null };
     await saveClients(env, clients);
