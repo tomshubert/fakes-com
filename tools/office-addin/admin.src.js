@@ -141,7 +141,7 @@ function render(d) {
       <td><button type="button" class="link" data-edit="${esc(c.tid)}">Edit</button></td></tr>`;
   }).join("");
   $("clients").innerHTML = d.clients.length
-    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Per user</th><th>Started</th><th class="num">Monthly</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Per user</th><th>Started</th><th class="num">Monthly</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
     : `<p class="none">No clients yet. Add your first one below.</p>`;
   document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => edit(b.dataset.edit)));
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = "office=" + b.dataset.open; }));
