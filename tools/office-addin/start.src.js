@@ -107,7 +107,7 @@ function renderAdmin(extra = "") {
   view(`${extra}<p class="label">Approval requested</p><h2>${who} asked you to approve Check with Fakes</h2>
     <div class="note">${(S.note || []).map((p) => `<p>${p}</p>`).join("")}</div>
     <h3>What approving does</h3>
-    <ul><li>You sign in on Microsoft's own page (we never see your password) and approve the <b>Fakes.com Check</b> app for ${esc(S.domain)}.</li>
+    <ul><li>You sign in on Microsoft's own page with a Global Administrator account for ${esc(S.domain)} (it doesn't need to match the address this came to; we never see your password) and approve the <b>Fakes.com Check</b> app.</li>
     <li>The app gets the Exchange rights it needs to add the Check with Fakes button to Outlook for everyone, and to count your mailboxes for billing.</li>
     <li>${who} then finishes the subscription and pays. Nothing is charged to you.</li>
     <li>You can remove the app at any time, in one click, from your Microsoft Entra admin center.</li></ul>

@@ -87,16 +87,12 @@ export async function onRequestPost({ request, env }) {
     if (await env.LIMITS.get(`invite:declined:${admin.email}`)) return json({ error: "That admin has asked us not to send them requests. Please talk to them directly, or email hello@fakes.com." }, 400);
     if (!(await bump(env, `flow:ask:${rec.id}:${new Date().toISOString().slice(0, 10)}`, 3))) return json({ error: "You've sent this a few times today. Please try again tomorrow." }, 429);
     rec.requester = me; rec.admin = admin;
-    const adminTid = await tenantOf(admin.email.split("@")[1]);
-    if (adminTid !== rec.tid) {
-      // Different organization: Tom checks it first.
-      log(rec, `admin ${admin.email} is outside the organization: sent to Fakes.com for review`); rec.stage = "review"; await saveFlow(env, rec);
-      const at = await adminTokenFor(env, rec);
-      await sendMail(env, { to: "hello@fakes.com", fromName: "Fakes.com for Offices", replyTo: rec.email, subject: `[Office review] Admin outside the organization: ${rec.domain}`,
-        text: `${me.name} <${rec.email}> (${rec.domain}) named ${admin.name} <${admin.email}> as their Global Admin, but that address isn't in the same Microsoft 365 organization, so nothing was sent.\n\nIf it's genuine, forward this link to the admin (it's their personal approval link): ${START}${at}\n\nTheir note:\n\n${adminNote(rec).join("\n\n")}` }).catch(() => {});
-      return json({ ok: true, review: true });
-    }
-    rec.stage = "admin-asked"; log(rec, `asked ${admin.email} to approve`); await saveFlow(env, rec);
+    // The admin's address can be anywhere: outside IT people often run an office's Microsoft 365 from an
+    // unlicensed admin account and use their own email. Approving still needs a Global Admin sign-in in this
+    // organization, so the address only decides where the request goes. Each address gets at most 3 a day.
+    if (!(await bump(env, `flow:askto:${admin.email}:${new Date().toISOString().slice(0, 10)}`, 3))) return json({ error: "That address has had a few requests today already. Please try again tomorrow." }, 429);
+    const inside = (await tenantOf(admin.email.split("@")[1]).catch(() => null)) === rec.tid;
+    rec.stage = "admin-asked"; log(rec, `asked ${admin.email} to approve${inside ? "" : " (address outside the organization)"}`); await saveFlow(env, rec);
     const at = await adminTokenFor(env, rec);
     try { await sendAdminRequest(env, rec, at); } catch (e) { console.error("admin mail", e.message); return json({ error: "We couldn't send the email just now. Please try again." }, 503); }
     return json({ ok: true });
