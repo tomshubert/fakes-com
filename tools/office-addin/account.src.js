@@ -40,10 +40,11 @@ async function load() {
   $("aInfo").innerHTML = who + `<table class="price"><tbody>
     <tr><th scope="row">Status</th><td>${state}</td></tr>
     <tr><th scope="row">Users billed</th><td>${d.billed}${d.users < d.billed ? ` <span class="muted">(5-user minimum)</span>` : ""}</td></tr>
-    <tr><th scope="row">Monthly</th><td>${money(d.monthly)}</td></tr>
+    <tr><th scope="row">Monthly</th><td>${money(d.monthly)}${d.tax ? ` <span class="muted">plus any sales tax</span>` : ""}${d.pay && d.pay.cardFee && d.cardFee ? ` <span class="muted">plus a ${d.cardFee.percent}% credit card fee</span>` : ""}</td></tr>
+    ${d.pay ? `<tr><th scope="row">Pays with</th><td>${{ credit: "Credit card", debit: "Debit card", prepaid: "Prepaid card", us_bank_account: "Bank account (ACH)" }[d.pay.funding] || "Card"}</td></tr>` : ""}
     ${d.nextBill ? `<tr><th scope="row">Next bill</th><td>${day(d.nextBill)}</td></tr>` : ""}
     <tr><th scope="row">Outlook button</th><td>${d.installed ? "Installed for everyone" : "Not installed yet"}</td></tr>
-  </tbody></table>${d.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}`;
+  </tbody></table>${d.cardFee ? `<p class="muted">Paying by credit card adds a ${d.cardFee.percent}% card fee to each monthly bill${d.cardFee.on ? "" : ` from ${day(Date.parse(d.cardFee.from + "T12:00:00Z") / 1000)}`}. There's no fee for a bank account (ACH), debit or prepaid card; switch under "Payment method, invoices and receipts" and the fee comes off your next bill.</p>` : ""}${d.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}`;
   $("aActions").hidden = false;
   $("aCancel").hidden = !!d.endsOn; $("aResume").hidden = !d.endsOn;
   const link = `https://office.fakes.com/?ref=${d.refCode}`; refLinkUrl = link;

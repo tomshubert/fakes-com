@@ -19,7 +19,7 @@ import { byToken } from "../../../lib/flow.js";
 import { appToken } from "../../../lib/apptoken.js";
 import { sendMail } from "../../../lib/mail.js";
 import { brandedEmail, esc } from "../../../lib/email-template.js";
-import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable, billingPortalUrl, cancelAtPeriodEnd, resumeSubscription, newRefCode } from "../../../lib/office-signup.js";
+import { quoteFor, createCheckout, applySubscription, changeStripeUsers, billable, billingPortalUrl, cancelAtPeriodEnd, resumeSubscription, newRefCode, syncCardFee, cardFeeOn, cardFeeFrom, cardFeeRate, taxOn } from "../../../lib/office-signup.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -113,6 +113,7 @@ export async function onRequestPost({ request, env }) {
       if (by) clients[tid].referredBy = by[0];
     }
     clients[tid].installNote = note || null;
+    try { const p = await syncCardFee(env, clients[tid]); if (p) clients[tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; } catch (e) { console.error("card fee", e.message); }
     await saveClients(env, clients);
     return json({ ok: true, install, note, org: clients[tid].name, users, billed: billable(users), refCode: clients[tid].refCode });
   }
@@ -133,6 +134,8 @@ export async function onRequestPost({ request, env }) {
       users: existing.users, billed: billable(existing.users), monthly: quoteFor(existing.users).monthly,
       nextBill: sub && !sub.cancel_at_period_end ? periodEnd : null, endsOn: sub && sub.cancel_at_period_end ? (sub.cancel_at || periodEnd) : null,
       installed: existing.installed !== false, refCode: existing.refCode, referred,
+      pay: existing.pay ? { funding: existing.pay.funding, cardFee: !!existing.pay.cardFee } : null, tax: taxOn(env),
+      cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), on: cardFeeOn(env), percent: Math.round(cardFeeRate(existing.users) * 1000) / 10 } : null,
     });
   }
 

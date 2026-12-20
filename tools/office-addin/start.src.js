@@ -179,11 +179,12 @@ async function quote(extra = "") {
     <tr><th scope="row">Monthly, from ${esc(k.renewsOn)}</th><td>${k.billed} × ${money(k.rate)} = <b>${money(k.monthly)}</b></td></tr>
     <tr><th scope="row">Today, for the rest of this month</th><td>about <b>${money(k.firstCharge)}</b> <span class="muted">(${k.daysLeft} of ${k.daysInMonth} days)</span></td></tr>
     </tbody></table>
+    <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Pay from a bank account (ACH) or by card.${r.cardFee ? ` Paying by credit card adds a ${r.cardFee.percent}% card fee to each monthly bill${r.cardFee.from > new Date().toISOString().slice(0, 10) ? ` from ${esc(new Date(r.cardFee.from + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))}` : ""} (not on today's charge), shown as its own line. There's no fee for bank accounts, debit or prepaid cards.` : ""}</p>
     ${k.users > 50 ? `<p class="note">More than 50 users? Email <b>hello@fakes.com</b> for a quote before you sign up.</p>` : ""}
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : ""}
     <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button></p>
-    <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card number.</p>
+    <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
   $("pay").addEventListener("click", async () => {
     if (!$("accept").checked) { $("payMsg").textContent = "Please tick the box to accept the terms."; $("accept").focus(); return; }

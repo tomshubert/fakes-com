@@ -7,7 +7,7 @@ import { appToken, appReady, grantExchangeRole } from "../../../lib/apptoken.js"
 import { countUserMailboxes, orgName, installForEveryone, claimsOf } from "../../../lib/exchange.js";
 import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
 import { stripe, stripeMode } from "../../../lib/stripe.js";
-import { quoteFor, createCheckout, applySubscription, billable, newRefCode } from "../../../lib/office-signup.js";
+import { quoteFor, createCheckout, applySubscription, billable, newRefCode, syncCardFee, cardFeeFrom, cardFeeRate, taxOn } from "../../../lib/office-signup.js";
 import { addSubscriber } from "../../../lib/subscribe.js";
 import { sendMail } from "../../../lib/mail.js";
 
@@ -134,7 +134,8 @@ export async function onRequestPost({ request, env }) {
     try { const tok = await appToken(env, rec.tid); [users, org] = await Promise.all([countUserMailboxes(tok, rec.tid), orgName(tok, rec.tid)]); }
     catch (e) { console.error("quote", e.status, e.message); return json({ error: friendlyApp(e), retry: true, detail: String(e.message).slice(0, 200) }, 503); }
     rec.users = users; rec.org = org || rec.domain; await saveFlow(env, rec);
-    return json({ org: rec.org, users, quote: quoteFor(users), mode: stripeMode(env), paid: rec.stage === "paid" });
+    return json({ org: rec.org, users, quote: quoteFor(users), mode: stripeMode(env), paid: rec.stage === "paid",
+      tax: taxOn(env), cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(users) * 1000) / 10 } : null });
   }
 
   if (b.action === "checkout") {
@@ -163,6 +164,7 @@ export async function onRequestPost({ request, env }) {
     try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid, rec.test ? rec.test.showTo : undefined); } catch (e) { install = "failed"; note = friendlyApp(e); }
     clients[rec.tid].installed = install !== "failed"; clients[rec.tid].installNote = note || null;
     if (!clients[rec.tid].refCode) clients[rec.tid].refCode = newRefCode();
+    try { const p = await syncCardFee(env, clients[rec.tid]); if (p) clients[rec.tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; } catch (e) { console.error("card fee", e.message); }
     if (rec.ref && !clients[rec.tid].referredBy) { const by = Object.entries(clients).find(([t, x]) => x.refCode === rec.ref && t !== rec.tid); if (by) clients[rec.tid].referredBy = by[0]; }
     await saveClients(env, clients);
     const first = rec.stage !== "paid";
