@@ -135,7 +135,7 @@ export async function onRequestPost({ request, env }) {
     if (!appReady(env)) return json({ error: "Our sign-up system needs attention. Please try again later." }, 503);
     let users, org;
     try { const tok = await appToken(env, rec.tid); [users, org] = await Promise.all([countUserMailboxes(tok, rec.tid), orgName(tok, rec.tid)]); }
-    catch (e) { return json({ error: friendlyApp(e), retry: true }, 503); }
+    catch (e) { console.error("quote", e.status, e.message); return json({ error: friendlyApp(e), retry: true, detail: String(e.message).slice(0, 200) }, 503); }
     rec.users = users; rec.org = org || rec.domain; await saveFlow(env, rec);
     return json({ org: rec.org, users, quote: quoteFor(users), mode: stripeMode(env), paid: rec.stage === "paid" });
   }

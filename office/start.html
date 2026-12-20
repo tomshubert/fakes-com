@@ -25,6 +25,10 @@
 .office .steps{color:var(--ink2);font-size:15px}
 .office h2:focus{outline:none}
 .office [hidden]{display:none!important}
+.office .wait{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:12px 0;border:1px solid var(--rule);border-radius:8px;background:var(--card,var(--paper))}
+.office .spin{flex:none;width:28px;height:28px;border-radius:50%;border:4px solid var(--rule);border-top-color:var(--blue);animation:fk-spin .9s linear infinite}
+@keyframes fk-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.office .spin{animation-duration:2.5s}}
 .office .paths{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:18px 0}
 .office .btn.big{font-size:18px;padding:16px 20px;text-align:left;line-height:1.3}
 .office .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
@@ -71,6 +75,6 @@ dialog.pop .body h1{font-size:28px}
   <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
   <div class="body" id="popBody"></div>
 </dialog>
-<script src="/office/start.js?v=f20e5fb3"></script>
+<script src="/office/start.js?v=6f49c5f9"></script>
 </body>
 </html>

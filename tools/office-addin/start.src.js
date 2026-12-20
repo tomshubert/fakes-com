@@ -15,9 +15,11 @@ let S = null, pca = null;
 const api = (body, token) => fetch("/api/office/flow", { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ t: T, ...body }) })
   .then((r) => r.json()).catch(() => ({ error: "Something went wrong. Please try again." }));
 function view(html, h1) { $("view").innerHTML = html; if (h1) $("h1").textContent = h1; const f = $("view").querySelector("h2,button,a.btn"); }
+const wait = (text) => `<div class="wait" role="status"><span class="spin" aria-hidden="true"></span><span>${text}</span></div>`;
 function cleanUrl() { history.replaceState(null, "", "/start?t=" + T); }
 
 async function init() {
+  view(wait("Loading…"));
   if (!/^[0-9a-f]{36}$/.test(T)) return view(`<p>This link isn't complete. Please open it straight from your email, or <a href="/">start again</a>.</p>`);
   S = await api({ action: "state" });
   if (S.error) return view(`<p>${esc(S.error)}</p><p><a class="btn" href="/">Start again</a></p>`);
@@ -142,7 +144,7 @@ async function finishApprove() {
   let tok;
   try { const p = await getPca(); const r = await p.loginPopup({ scopes: GRAPH, prompt: "select_account" }); tok = r.accessToken; }
   catch (e) { btn.disabled = false; msg.textContent = e && e.errorCode === "user_cancelled" ? "Sign-in was closed before it finished." : "Sign-in didn't finish: " + esc((e && (e.errorMessage || e.message)) || e).slice(0, 160); return; }
-  msg.textContent = "Setting up permissions…";
+  msg.innerHTML = wait("Setting up permissions…");
   const r = await api({ action: "approve" }, tok);
   btn.disabled = false;
   if (r.error) {
@@ -160,10 +162,10 @@ async function finishApprove() {
 // ----- Price and payment (the person signing up) -----
 let tries = 0;
 async function quote(extra = "") {
-  view(`${extra}<p class="label">Step 3 of 3</p><h2>Your price</h2><p>Counting your Microsoft 365 mailboxes…</p>`, "Finish your subscription");
+  view(`${extra}<p class="label">Step 3 of 3</p><h2>Your price</h2>${wait("Counting your Microsoft 365 mailboxes…")}`, "Finish your subscription");
   const r = await api({ action: "quote" });
   if (r.error) {
-    if (r.retry && tries++ < 15) { view(`${extra}<h2>Your price</h2><p>Microsoft is still finishing the approval. This usually takes a minute or two; we'll keep trying…</p>`); setTimeout(() => quote(extra), 20000); return; }
+    if (r.retry && tries++ < 45) { view(`${extra}<h2>Your price</h2>${wait("Microsoft is still finishing the approval. This can take a few minutes; please keep this page open and we'll continue automatically.")}<p class="muted">You can also close this page and come back later with the link in your email.</p>`); setTimeout(() => quote(extra), 20000); return; }
     return view(`${extra}<h2>Your price</h2><p class="msg">${esc(r.error)}</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>`);
   }
   if (r.paid || S.clientActive) return allSet({ org: r.org });
@@ -192,7 +194,7 @@ async function quote(extra = "") {
 }
 
 async function activate(session) {
-  view(`<h2>Finishing setup…</h2><p>Installing the button for everyone in your organization.</p>`, "Almost there");
+  view(`<h2>Finishing setup</h2>${wait("Installing the button for everyone in your organization…")}`, "Almost there");
   const r = await api({ action: "activate", session });
   cleanUrl();
   if (r.error) return view(`<h2>One moment</h2><p class="msg">${esc(r.error)}</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>`);
