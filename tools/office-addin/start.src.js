@@ -203,9 +203,8 @@ async function activate(session) {
   allSet(r);
 }
 function allSet(r) {
-  view(`<h2>You're all set</h2>
-    <p><b>${esc(r.org || S.org || S.domain)}</b> is subscribed. A welcome email with your account link is on its way to <b>${esc(S.email)}</b>.</p>
-    ${r.install === "failed" ? `<p class="note">We couldn't install the button automatically just now (${esc(r.note)}). We'll sort it out; email hello@fakes.com if it hasn't appeared within a day.</p>` : `<p>The <b>Check with Fakes</b> button is being added to Outlook for everyone. Microsoft can take up to 24 hours to show it, and people may need to restart Outlook.</p>`}
+  view(`<p><b>${esc(r.org || S.org || S.domain)}</b> is subscribed. A welcome email with your account link is on its way to <b>${esc(S.email)}</b>.</p>
+    ${r.install === "failed" ? `<p class="note">We couldn't install the button automatically just now (${esc(r.note)}). We'll sort it out; email hello@fakes.com if it hasn't appeared within a day.</p>` : `<p>The <b>Check with Fakes</b> button is being added to Outlook for ${S.test && S.test.showTo ? `<b>${esc(S.test.showTo)}</b> only (test run)` : "everyone"}. Microsoft can take up to 24 hours to show it, and people may need to restart Outlook.</p>`}
     <p>See your subscription, update your card or cancel any time at <a href="/account?t=${T}">your account page</a>.</p>
     ${r.refCode ? `<p><b>Know another office that would like this?</b> <button type="button" class="btn ghost" id="refer">Tell another office</button></p>` : ""}`, "You're all set");
   const rb = $("refer");
