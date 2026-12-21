@@ -32,7 +32,7 @@ async function init() {
 
 function render(extra = "") {
   const d = S.domain;
-  if (S.test && !extra.includes("TEST RUN")) extra = `<p class="note"><b>TEST RUN.</b> Emails go to hello@fakes.com only${S.kind === "google" ? "" : `; the button installs for ${esc(S.test.showTo)} only`}.</p>` + extra;
+  if (S.test && !extra.includes("TEST RUN")) extra = `<p class="note"><b>TEST RUN.</b> Emails go to hello@fakes.com only${S.kind === "google" ? "" : S.test.everyone ? "; the button installs for everyone in this tenant" : `; the button installs for ${esc(S.test.showTo)} only`}.</p>` + extra;
   if (S.role === "admin") return renderAdmin(extra);
   switch (S.stage) {
     case "verified":
@@ -278,7 +278,7 @@ function allSet(r) {
     return;
   }
   view(`<p><b>${esc(r.org || S.org || S.domain)}</b> is subscribed. A welcome email with your account link is on its way to <b>${esc(S.email)}</b>.</p>
-    ${r.install === "failed" ? `<p class="note">We couldn't install the button automatically just now (${esc(r.note)}). We'll sort it out; email hello@fakes.com if it hasn't appeared within a day.</p>` : `<p>The <b>Check with Fakes</b> button is being added to Outlook for ${S.test && S.test.showTo ? `<b>${esc(S.test.showTo)}</b> only (test run)` : "everyone"}. Microsoft can take up to 24 hours to show it, and people may need to restart Outlook.</p>`}
+    ${r.install === "failed" ? `<p class="note">We couldn't install the button automatically just now (${esc(r.note)}). We'll sort it out; email hello@fakes.com if it hasn't appeared within a day.</p>` : `<p>The <b>Check with Fakes</b> button is being added to Outlook for ${S.test && S.test.showTo && !S.test.everyone ? `<b>${esc(S.test.showTo)}</b> only (test run)` : "everyone"}. Microsoft can take up to 24 hours to show it, and people may need to restart Outlook.</p>`}
     <p>See your subscription, update your card or cancel any time at <a href="/account?t=${T}">your account page</a>.</p>
     ${r.refCode ? `<p><b>Know another office that would like this?</b> <button type="button" class="btn ghost" id="refer">Tell another office</button></p>` : ""}`, "You're all set");
   const rb = $("refer");

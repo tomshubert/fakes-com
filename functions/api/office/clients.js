@@ -40,19 +40,24 @@ export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
   if (b.testFlow) {
     // Silent test sign-up for a real client tenant: no email to the client, button for one mailbox only.
-    const email = String(b.email || "").trim().toLowerCase(), showTo = String(b.showTo || "").trim().toLowerCase();
+    const everyone = b.everyone === true;
+    const email = String(b.email || "").trim().toLowerCase(), showTo = everyone ? "" : String(b.showTo || "").trim().toLowerCase();
     const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-    if (!re.test(email) || !re.test(showTo)) return json({ error: "Enter both email addresses." }, 400);
+    if (!re.test(email) || (!everyone && !re.test(showTo))) return json({ error: everyone ? "Enter the employee's email address." : "Enter both email addresses." }, 400);
     if (await isGoogleWorkspace(email.split("@")[1])) {
       // Google Workspace: straight to the price step (no app approval); emails go to hello@ only.
       const d = email.split("@")[1];
       const rec = await newFlow(env, { email, domain: d, tid: "g:" + d, kind: "google", stage: "approved", verifiedAt: new Date().toISOString(), newsletter: false, test: { showTo } });
       return json({ link: "https://office.fakes.com/start?t=" + rec.requesterToken, tid: "g:" + d });
     }
-    const t1 = await tenantOf(email.split("@")[1]), t2 = await tenantOf(showTo.split("@")[1]);
+    const t1 = await tenantOf(email.split("@")[1]);
     if (!t1) return json({ error: `${email.split("@")[1]} isn't a Microsoft 365 organization.` }, 400);
-    if (t2 !== t1) return json({ error: "The button mailbox must be in the same Microsoft 365 organization." }, 400);
-    const rec = await newFlow(env, { email, domain: email.split("@")[1], tid: t1, stage: "verified", verifiedAt: new Date().toISOString(), newsletter: false, test: { showTo } });
+    if (everyone) {
+      // Everyone installs only on our own test tenant: never on a tenant that is (or was) a real client.
+      const existing = (await loadClients(env))[t1];
+      if (existing && !existing.test) return json({ error: "That tenant is a real client. Everyone installs are only for our own test tenant." }, 400);
+    } else if ((await tenantOf(showTo.split("@")[1])) !== t1) return json({ error: "The button mailbox must be in the same Microsoft 365 organization." }, 400);
+    const rec = await newFlow(env, { email, domain: email.split("@")[1], tid: t1, stage: "verified", verifiedAt: new Date().toISOString(), newsletter: false, test: { showTo, ...(everyone ? { everyone: true } : {}) } });
     return json({ link: "https://office.fakes.com/start?t=" + rec.requesterToken, tid: t1 });
   }
   const tid = String(b.tid || "").trim().toLowerCase();

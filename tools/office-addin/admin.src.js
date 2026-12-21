@@ -104,7 +104,7 @@ async function openDetail(tid) {
       <tr><th scope="row">Billing</th><td>${c.billing === "stripe" ? `Stripe${d.mode === "test" ? " (test)" : ""}, ${esc((c.stripe && c.stripe.status) || "")}${c.stripe && c.stripe.cancelAt ? `, ends ${dt(new Date(c.stripe.cancelAt * 1000).toISOString())}` : ""}${d.stripeUrl ? ` · <a href="${esc(d.stripeUrl)}" target="_blank" rel="noopener">open in Stripe</a>` : ""}` : "Not billed (added by hand)"}</td></tr>
       ${c.pay ? `<tr><th scope="row">Pays with</th><td>${esc({ credit: "Credit card", debit: "Debit card", prepaid: "Prepaid card", us_bank_account: "Bank account (ACH)", none: "Nothing on file" }[c.pay.funding] || c.pay.funding)}${c.pay.cardFee ? " · 3% card fee on" : ""}${c.pay.taxNote ? ` · <span class="muted">sales tax not on: ${esc(c.pay.taxNote)}</span>` : ""}</td></tr>` : ""}
       <tr><th scope="row">Mailboxes</th><td>${Number(c.users) || 0} now${(c.history || []).length > 1 ? ` · ${(c.history || []).slice(-6).map((h) => `${dt(h.date)}: ${h.users}`).join(" · ")}` : ""}</td></tr>
-      <tr><th scope="row">Outlook button</th><td>${!c.active ? "Removed (office not active)" : c.installed === false ? `Not installed${c.installNote ? ` (${esc(c.installNote)})` : ""}` : c.test ? `Installed for ${esc(c.test.showTo)} only (test)` : "Installed for everyone"}</td></tr>
+      <tr><th scope="row">Outlook button</th><td>${!c.active ? "Removed (office not active)" : c.installed === false ? `Not installed${c.installNote ? ` (${esc(c.installNote)})` : ""}` : c.test && c.test.everyone ? "Installed for everyone (test)" : c.test ? `Installed for ${esc(c.test.showTo)} only (test)` : "Installed for everyone"}</td></tr>
       <tr><th scope="row">Started</th><td>${dt(c.start)}${c.endedAt ? ` · ended ${dt(c.endedAt)}` : ""}</td></tr>
     </tbody></table>
     <p><button type="button" id="detailEdit">Edit, cancel or end…</button></p>
@@ -277,7 +277,7 @@ $("unblockBtn").addEventListener("click", async () => {
 });
 $("t_go").addEventListener("click", async () => {
   $("t_out").textContent = "Creating…";
-  const d = await api("/api/office/clients", { testFlow: true, email: $("t_email").value.trim(), showTo: $("t_show").value.trim() });
+  const d = await api("/api/office/clients", { testFlow: true, email: $("t_email").value.trim(), showTo: $("t_show").value.trim(), everyone: $("t_all").checked });
   if (d.error) { $("t_out").textContent = d.error; return; }
   $("t_out").innerHTML = `Open this as the employee (it's their personal link): <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.link)}</a>`;
 });

@@ -183,11 +183,11 @@ export async function onRequestPost({ request, env }) {
       users: rec.users, name: rec.org || rec.domain, start: prev.start || pacificToday(), appApproved: true,
       contacts: { subscriber: { ...(rec.requester || {}), email: rec.email, verifiedAt: rec.verifiedAt }, admin: rec.admin || null, approvedBy: rec.approvedBy || null },
       flow: rec.id, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail,
-      ...(rec.test ? { test: { showTo: rec.test.showTo, at: new Date().toISOString() }, name: "TEST: " + (rec.org || rec.domain) } : { test: null }),
+      ...(rec.test ? { test: { showTo: rec.test.showTo, ...(rec.test.everyone ? { everyone: true } : {}), at: new Date().toISOString() }, name: "TEST: " + (rec.org || rec.domain) } : { test: null }),
     });
     let install = "installed", note = "";
     if (rec.kind === "google") install = "google";
-    else try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid, rec.test ? rec.test.showTo : undefined); } catch (e) { install = "failed"; note = friendlyApp(e); }
+    else try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid, rec.test && !rec.test.everyone ? rec.test.showTo : undefined); } catch (e) { install = "failed"; note = friendlyApp(e); }
     if (rec.kind === "google") { clients[rec.tid].kind = "google"; clients[rec.tid].appApproved = false; }
     clients[rec.tid].installed = install !== "failed" && install !== "google"; clients[rec.tid].installNote = note || null;
     if (!clients[rec.tid].refCode) clients[rec.tid].refCode = newRefCode();
