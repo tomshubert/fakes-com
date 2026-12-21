@@ -3,6 +3,7 @@
 // sign-in screen inside Outlook), takes a full copy of the open email (like "forward as attachment"),
 // sends it to office.fakes.com and shows the verdict.
 import { createNestablePublicClientApplication } from "@azure/msal-browser";
+import { gaugeSvg } from "./gauge.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s || "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
@@ -62,6 +63,7 @@ function render(d) {
   const list = (title, items, kind, icon) => items && items.length ? `<h3 class="${kind}">${title}</h3><ul class="icons">${items.map(i => `<li><img src="icons/${icon}.png" alt="" width="18" height="18"><span>${esc(i)}</span></li>`).join("")}</ul>` : "";
   show("result", `
     <div class="verdict ${tone}"><img src="icons/${VICON}.png" alt="" width="34" height="34"><div><div class="label">${label}</div><div class="sub">${sub}</div></div></div>
+    ${typeof d.risk === "number" ? `<div class="meter">${gaugeSvg(d.risk)}</div>` : ""}
     <p class="headline">${esc(d.headline)}</p>
     ${list("Red flags", d.red_flags, "hbad", "flag")}
     ${list("Reassuring signs", d.reassuring_signs, "hgood", "ok")}

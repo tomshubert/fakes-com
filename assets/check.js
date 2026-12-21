@@ -415,6 +415,17 @@
     out.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  // The Scam Meter (same drawing as tools/office-addin/gauge.js): zones, needle at r.risk, no number.
+  function gaugeSvg(risk, high) {
+    var v = Math.max(0, Math.min(100, Number(risk) || 0)), cx = 110, cy = 118, r = 84, w = 20;
+    function pt(t, rad) { var a = Math.PI * (1 - t); return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)]; }
+    function arc(t0, t1, c) { var a = pt(t0, r), b = pt(t1, r); return '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>'; }
+    var n = pt(v / 100, r - 6), zone = v >= 67 ? high : v >= 34 ? "Be careful" : "Looks OK", f = ' font-size="11" font-family="inherit" fill="currentColor" opacity=".75"';
+    return '<svg viewBox="0 0 220 142" width="240" role="img" aria-label="Scam Meter: ' + zone + '" xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:100%;height:auto;margin:4px 0 8px">' +
+      arc(0, 0.33, "#1d8a5b") + arc(0.335, 0.665, "#e0a106") + arc(0.67, 1, "#c8371c") +
+      '<line x1="' + cx + '" y1="' + cy + '" x2="' + n[0].toFixed(1) + '" y2="' + n[1].toFixed(1) + '" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="currentColor"/>' +
+      '<text x="18" y="139"' + f + '>Looks OK</text><text x="110" y="12" text-anchor="middle"' + f + '>Be careful</text><text x="202" y="139" text-anchor="end"' + f + '>' + high + '</text></svg>';
+  }
   function render(r) {
     if (r.mode === "claim") return renderClaim(r);
     var out = $("result"); out.textContent = ""; out.hidden = false;
@@ -424,6 +435,7 @@
     var st = document.createElement("span"); st.className = "stamp " + (lab[1] === "real" ? "real" : lab[1] === "neutral" ? "neutral" : ""); st.textContent = lab[0];
     var hl = document.createElement("p"); hl.className = "verdict-line"; hl.textContent = r.headline;
     head.appendChild(st); head.appendChild(hl); out.appendChild(head);
+    if (typeof r.risk === "number") { var g = document.createElement("div"); g.className = "scam-meter"; g.innerHTML = gaugeSvg(r.risk, mode === "message" ? "Likely scam" : "Likely fake"); out.appendChild(g); }
     if (r.red_flags.length) out.appendChild(section(mode === "message" ? "Red flags" : "Warning signs", li(r.red_flags)));
     if (r.reassuring_signs.length) out.appendChild(section("Signs in its favor", li(r.reassuring_signs)));
     if (r.what_to_do.length) out.appendChild(section("What to do", li(r.what_to_do)));
