@@ -1,4 +1,4 @@
-// /api/office/signup: self-serve sign-up for the office plan (office.fakes.com/signup).
+// /api/office/signup: self-serve sign-up for the office plan (inbox.fakes.com/signup).
 // The customer's Microsoft 365 admin signs in on the page; their Exchange Online token comes here in the
 // Authorization header and is used only during this request, then forgotten (never stored).
 //   {action:"quote"}               count their user mailboxes and price it
@@ -6,7 +6,7 @@
 //   {action:"activate", session}   after payment: install the Outlook button for everyone and enroll the office
 //   {action:"update"}              already subscribed: re-count users and update the subscription
 //   {action:"install"}             already subscribed: install (or re-install) the Outlook button
-//   {action:"status"}              the account page (office.fakes.com/account): subscription status
+//   {action:"status"}              the account page (inbox.fakes.com/account): subscription status
 //   {action:"portal"}              Stripe's page to update the card, see invoices or cancel
 //   {action:"cancel"} / "resume"   cancel at the end of the paid month, or undo that
 // Only Microsoft 365 admins get anywhere: every action first calls Exchange's admin service with their sign-in.

@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env }) {
   if (!rec.stripe || !rec.stripe.subscription) return json({ error: "No subscription found." }, 404);
 
   if (b.action === "portal") {
-    try { return json({ url: await billingPortalUrl(env, rec.stripe.customer, `https://office.fakes.com/personal?t=${b.t}`) }); }
+    try { return json({ url: await billingPortalUrl(env, rec.stripe.customer, `https://inbox.fakes.com/personal?t=${b.t}`) }); }
     catch (e) { return json({ error: "Stripe: " + e.message }, 503); }
   }
   if (b.action === "cancel" || b.action === "resume") {

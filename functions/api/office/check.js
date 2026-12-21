@@ -66,7 +66,7 @@ async function handle({ request, env, waitUntil }) {
   // Not an office customer: the person's own personal plan ($25 a year, lib/personal.js), matched by the
   // email on their Microsoft sign-in (Outlook.com and Hotmail included). Counted under p:<email>.
   if (!org && /^[^\s@]+@[^\s@]+$/.test(personalEmail) && (await activePersonal(env, personalEmail))) { org = "Personal plan"; claims.tid = "p:" + personalEmail; }
-  if (!org) return json({ error: "This account doesn't have Check with Fakes yet, or its subscription has ended. For yourself, get the personal plan at office.fakes.com/personal ($25 a year); for your whole office, start at office.fakes.com. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
+  if (!org) return json({ error: "This account doesn't have Check with Fakes yet, or its subscription has ended. For yourself, get the personal plan at inbox.fakes.com/personal ($25 a year); for your whole office, start at inbox.fakes.com. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "The email couldn't be read. Please try again." }, 400); }

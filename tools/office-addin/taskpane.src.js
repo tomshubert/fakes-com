@@ -1,7 +1,7 @@
 // "Check with Fakes" Outlook add-in task pane.
 // Signs the user in with their Microsoft 365 work account (nested app authentication: no extra
 // sign-in screen inside Outlook), takes a full copy of the open email (like "forward as attachment"),
-// sends it to office.fakes.com and shows the verdict.
+// sends it to inbox.fakes.com and shows the verdict.
 import { createNestablePublicClientApplication } from "@azure/msal-browser";
 import { gaugeSvg } from "./gauge.js";
 

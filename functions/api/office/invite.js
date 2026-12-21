@@ -54,7 +54,7 @@ export async function onRequestPost({ request, env }) {
   const token = newToken();
   await env.LIMITS.put(`invite:pending:${token}`, JSON.stringify({ name, me, org, admin, sameTenant: myTid === adminTid, newsletter: !!b.newsletter, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 });
   try {
-    const url = `https://office.fakes.com/signup?confirm=${token}`;
+    const url = `https://inbox.fakes.com/signup?confirm=${token}`;
     await send(env, me, "Please confirm your Check with Fakes request",
       `Hi ${name},\n\nYou asked us to invite ${admin} to set up the Check with Fakes button in Outlook for ${org}. Before we email them, please confirm the request came from you:\n\n${url}\n\nThe link works for 24 hours. Didn't ask for this? Ignore this email and we won't contact anyone.` + FOOT, null,
       brandedEmail({ preheader: `Confirm before we email ${admin}.`, kicker: "One quick step", title: "Please confirm your request",
@@ -76,7 +76,7 @@ async function confirm(env, token) {
   const direct = sameTenant;
   const req = newToken();
   await env.LIMITS.put(`invite:req:${req}`, JSON.stringify({ name, me, org, admin, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 60 });
-  const link = `https://office.fakes.com/signup?req=${req}`;
+  const link = `https://inbox.fakes.com/signup?req=${req}`;
   const subject = `${name} asked you to add Check with Fakes to Outlook`.slice(0, 150);
   const adminParas = (u) => [
     "Hello,",
@@ -95,7 +95,7 @@ Setting it up takes a Microsoft 365 Global Administrator a few minutes: approve 
 See the details and set it up: ${link}
 
 Not interested? Open the same link and choose "No thanks". We'll let ${name} know and won't contact you about this again. Questions? Just reply to this email.` + FOOT;
-  const plain = "https://office.fakes.com/signup";
+  const plain = "https://inbox.fakes.com/signup";
   try {
     if (direct) {
       await send(env, admin, subject, toAdmin, me, adminHtml(link));

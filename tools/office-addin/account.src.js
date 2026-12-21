@@ -1,4 +1,4 @@
-// office.fakes.com/account : a customer's own page. Their Microsoft 365 admin signs in (the same sign-in as
+// inbox.fakes.com/account : a customer's own page. Their Microsoft 365 admin signs in (the same sign-in as
 // sign-up, so only admins of that organization get in) and sees the subscription, can open Stripe's page for
 // the card and invoices, re-count users, re-install the button, cancel, and share a referral link.
 import { PublicClientApplication } from "@azure/msal-browser";
@@ -50,7 +50,7 @@ async function load() {
   $("aActions").hidden = false;
   $("aUpdate").hidden = $("aInstall").hidden = d.kind === "google";
   $("aCancel").hidden = !!d.endsOn; $("aResume").hidden = !d.endsOn;
-  const link = `https://office.fakes.com/?ref=${d.refCode}`; refLinkUrl = link;
+  const link = `https://inbox.fakes.com/get-started?ref=${d.refCode}`; refLinkUrl = link;
   $("a-refer").hidden = false;
   $("refLink").value = link;
   $("refMail").href = "mailto:?subject=" + encodeURIComponent("A one-click scam check for Outlook") + "&body=" + encodeURIComponent(`We use Check with Fakes in Outlook: open a suspicious email, click the button, and it tells you in plain English whether it looks like a scam. It's $1.50 per user a month. Have a look: ${link}`);
@@ -87,7 +87,7 @@ function renderPersonal(d, who, state) {
     if (r.error) { $("aMsg").textContent = r.error; return; }
     $("aMsg").textContent = "Saved."; load();
   });
-  const link = `https://office.fakes.com/?ref=${d.refCode}`; refLinkUrl = link;
+  const link = `https://inbox.fakes.com/get-started?ref=${d.refCode}`; refLinkUrl = link;
   $("a-refer").hidden = false; $("refLink").value = link;
 }
 

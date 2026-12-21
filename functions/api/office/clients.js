@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env }) {
       // Google Workspace: straight to the price step (no app approval); emails go to hello@ only.
       const d = email.split("@")[1];
       const rec = await newFlow(env, { email, domain: d, tid: "g:" + d, kind: "google", stage: "approved", verifiedAt: new Date().toISOString(), newsletter: false, test: { showTo } });
-      return json({ link: "https://office.fakes.com/start?t=" + rec.requesterToken, tid: "g:" + d });
+      return json({ link: "https://inbox.fakes.com/start?t=" + rec.requesterToken, tid: "g:" + d });
     }
     const t1 = await tenantOf(email.split("@")[1]);
     if (!t1) return json({ error: `${email.split("@")[1]} isn't a Microsoft 365 organization.` }, 400);
@@ -58,7 +58,7 @@ export async function onRequestPost({ request, env }) {
       if (existing && !existing.test) return json({ error: "That tenant is a real client. Everyone installs are only for our own test tenant." }, 400);
     } else if ((await tenantOf(showTo.split("@")[1])) !== t1) return json({ error: "The button mailbox must be in the same Microsoft 365 organization." }, 400);
     const rec = await newFlow(env, { email, domain: email.split("@")[1], tid: t1, stage: "verified", verifiedAt: new Date().toISOString(), newsletter: false, test: { showTo, ...(everyone ? { everyone: true } : {}) } });
-    return json({ link: "https://office.fakes.com/start?t=" + rec.requesterToken, tid: t1 });
+    return json({ link: "https://inbox.fakes.com/start?t=" + rec.requesterToken, tid: t1 });
   }
   const tid = String(b.tid || "").trim().toLowerCase();
   if (!GUID.test(tid)) return json({ error: "Use a Microsoft tenant ID like 1a2b3c4d-1234-5678-9abc-1234567890ab, or g:yourdomain.com for a Google Workspace office." }, 400);
@@ -88,10 +88,10 @@ export async function onRequestPost({ request, env }) {
     if (to) {
       try {
         await sendMail(env, { to, fromName: "Fakes.com for Offices", subject: "You're approved to sign up for Check with Fakes",
-          text: `Hello,\n\nThanks for your patience. ${c.name} can now sign up for Check with Fakes: https://office.fakes.com/signup\n\nQuestions: reply to this email.\n\nFakes.com\nFAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`,
+          text: `Hello,\n\nThanks for your patience. ${c.name} can now sign up for Check with Fakes: https://inbox.fakes.com/signup\n\nQuestions: reply to this email.\n\nFakes.com\nFAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`,
           html: brandedEmail({ kicker: "Review complete", title: "You're approved to sign up",
             paras: ["Hello,", `Thanks for your patience. <b>${esc(c.name)}</b> can now sign up for the <b>Check with Fakes</b> button in Outlook.`],
-            button: { label: "Sign up now", url: "https://office.fakes.com/signup" }, note: "Questions? Just reply to this email." }) });
+            button: { label: "Sign up now", url: "https://inbox.fakes.com/signup" }, note: "Questions? Just reply to this email." }) });
         notified = to;
       } catch (e) { console.error("unblock notice", e.message); }
     }

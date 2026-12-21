@@ -1,4 +1,4 @@
-// office.fakes.com/signup : self-serve sign-up for the "Check with Fakes" Outlook button.
+// inbox.fakes.com/signup : self-serve sign-up for the "Check with Fakes" Outlook button.
 // 1. The office's Microsoft 365 admin approves the Fakes.com app (Microsoft's own approval page).
 // 2. They sign in; we count their user mailboxes and show the price.
 // 3. They accept the terms and pay by card through Stripe Checkout.
@@ -118,11 +118,11 @@ async function activate(btn) {
     ${d.install === "failed"
       ? `<p class="note">We couldn't install the button automatically (${esc(d.note)}). You can add it yourself: in the Microsoft 365 admin center, go to <b>Settings</b>, <b>Integrated apps</b>, <b>Upload custom apps</b>, choose <b>Provide link to manifest file</b>, and paste <span class="mono">https://office.fakes.com/office/addin/manifest.xml</span>. Assign it to everyone. Or come back to this page and choose <b>Install the button again</b>.</p>`
       : `<p>The <b>Check with Fakes</b> button is being added to Outlook for everyone in your organization. Microsoft can take up to 24 hours to show it. People may need to close and reopen Outlook.</p>`}
-    <p>You can see your subscription, update your card, or cancel any time at <a href="/account">office.fakes.com/account</a>.</p>
+    <p>You can see your subscription, update your card, or cancel any time at <a href="/account">inbox.fakes.com/account</a>.</p>
     ${d.refCode ? `<p><b>Know another office that would like this?</b> <button type="button" class="btn ghost" id="doneRefer">Tell another office</button></p>` : ""}
     <p>Questions or changes: <b>hello@fakes.com</b>.</p>`);
   const rb = $("doneRefer");
-  if (rb) rb.addEventListener("click", () => openReferral({ api, link: `https://office.fakes.com/?ref=${d.refCode}` }));
+  if (rb) rb.addEventListener("click", () => openReferral({ api, link: `https://inbox.fakes.com/get-started?ref=${d.refCode}` }));
 }
 
 async function manage(action) {

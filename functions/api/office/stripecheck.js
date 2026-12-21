@@ -28,13 +28,15 @@ export async function onRequestPost({ request, env }) {
     catch (e) { return json({ ok: false, error: String(e.message).slice(0, 500) }); }
   }
   if (b.action === "domains") {
-    // Wallets (Apple Pay, Google Pay, Link) in the pop-up checkout need office.fakes.com registered with Stripe.
+    // Wallets (Apple Pay, Google Pay, Link) in the pop-up checkout need the page's domain registered with Stripe
+    // (b.domain, default inbox.fakes.com, where sign-up lives since Dec 21, 2026).
     try {
+      const name = b.domain === "office.fakes.com" ? "office.fakes.com" : "inbox.fakes.com";
       const list = await stripe(env, "payment_method_domains", { limit: 20 }, "GET");
-      let d = list.data.find((x) => x.domain_name === "office.fakes.com");
-      if (!d) d = await stripe(env, "payment_method_domains", { domain_name: "office.fakes.com", enabled: true });
+      let d = list.data.find((x) => x.domain_name === name);
+      if (!d) d = await stripe(env, "payment_method_domains", { domain_name: name, enabled: true });
       else if (!(d.apple_pay && d.apple_pay.status === "active")) d = await stripe(env, `payment_method_domains/${d.id}/validate`, {});
-      return json({ ok: true, id: d.id, enabled: d.enabled, apple_pay: d.apple_pay, google_pay: d.google_pay, link: d.link });
+      return json({ ok: true, domain: name, id: d.id, enabled: d.enabled, apple_pay: d.apple_pay, google_pay: d.google_pay, link: d.link });
     } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 400) }); }
   }
   if (b.action !== "tax") return json({ error: "Bad request." }, 400);

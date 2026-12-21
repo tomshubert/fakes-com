@@ -1,4 +1,4 @@
-// office.fakes.com/start?t=... : the personal page behind every link in our sign-up emails (lib/flow.js).
+// inbox.fakes.com/start?t=... : the personal page behind every link in our sign-up emails (lib/flow.js).
 // What it shows depends on who the link belongs to (the person signing up, or their Global Admin) and how far
 // along they are: choose admin / not admin -> approval -> price and payment -> all set.
 import { PublicClientApplication } from "@azure/msal-browser";
@@ -334,7 +334,7 @@ function allSet(r) {
     <p>See your subscription, update your card or cancel any time at <a href="/account?t=${T}">your account page</a>.</p>
     ${r.refCode ? `<p><b>Know another office that would like this?</b> <button type="button" class="btn ghost" id="refer">Tell another office</button></p>` : ""}`, "You're all set");
   const rb = $("refer");
-  if (rb) rb.addEventListener("click", () => openReferral({ api: (b) => fetch("/api/office/signup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...b, t: T }) }).then((x) => x.json()), link: `https://office.fakes.com/?ref=${r.refCode}` }));
+  if (rb) rb.addEventListener("click", () => openReferral({ api: (b) => fetch("/api/office/signup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...b, t: T }) }).then((x) => x.json()), link: `https://inbox.fakes.com/get-started?ref=${r.refCode}` }));
 }
 
 // terms open in a window over the page

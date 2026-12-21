@@ -2,7 +2,7 @@
 // 0. Sends visitors on www.fakes.com and Cloudflare's own fakes-com.pages.dev address to fakes.com, so the site
 //    has one address. Preview builds (<id>.fakes-com.pages.dev) are left alone.
 // 1. Keeps the repository's private working files (notes, build scripts, source) from being served as web pages.
-// 2. Serves the office app (office.fakes.com) from the /office/ folder.
+// 2. Serves Check with Fakes (inbox.fakes.com; office.fakes.com forwards) from the /office/ folder.
 // 3. console.fakes.com is Tom's admin console. Cloudflare Access (policy "Tom only") sits in front of it;
 //    as a second lock every request there must carry a valid Access sign-in (lib/access.js).
 const PRIVATE = [/^\/claude\.md$/i, /^\/readme\.md$/i, /^\/build\.py$/i, /^\/_routes\.json$/i,
@@ -27,28 +27,30 @@ export async function onRequest(ctx) {
     if (path.startsWith("/api/office/") || path.startsWith("/office/") || path === "/favicon.svg") return ctx.next();
     return Response.redirect("https://console.fakes.com/", 302);
   }
-  // inbox.fakes.com: the Check with Fakes landing page (office/inbox.html). PREVIEW until Tom says it's live:
-  // not linked from fakes.com and noindex (custom domain attached Dec 20, 2026; office.fakes.com/inbox shows it too).
-  if (url.hostname === "inbox.fakes.com") {
-    if (path === "/" || path === "/index.html") return ctx.env.ASSETS.fetch(new URL("/office/inbox.html", url));
-    if (path === "/favicon.svg" || path.startsWith("/office/img/")) return ctx.next();
-    return Response.redirect("https://inbox.fakes.com/", 302);
-  }
-  const office = url.hostname === "office.fakes.com";
-  // The old console address: sign-in pop-ups and Microsoft's approval page come back here, so it stays,
-  // but people are sent on (office/auth.html).
-  if (office && (path === "/office/admin" || path === "/office/admin.html")) {
+  // Check with Fakes lives at inbox.fakes.com (Tom, Dec 21, 2026): / is the landing page (office/inbox.html; PREVIEW
+  // until Tom says it's live: noindex, not linked from fakes.com), /get-started the sign-up start (office/index.html),
+  // and the short pages below. office.fakes.com forwards its pages here but still serves what Microsoft, Google and
+  // installed offices call by address: /office/addin/* (manifest, task pane, icons), /api/*, and /office/admin.
+  const office = url.hostname === "office.fakes.com", inbox = url.hostname === "inbox.fakes.com";
+  const SHORT = ["/signup", "/terms", "/account", "/optout", "/start", "/personal", "/privacy"];
+  // The sign-in return page: Microsoft's approval page and sign-in pop-ups come back here (office/auth.html).
+  if ((office || inbox) && (path === "/office/admin" || path === "/office/admin.html")) {
     return ctx.env.ASSETS.fetch(new URL("/office/auth.html", url));
   }
-  // Short addresses on office.fakes.com: /signup, /start, /terms, /account and /optout.
-  if (office && (path === "/signup" || path === "/terms" || path === "/account" || path === "/optout" || path === "/start" || path === "/personal" || path === "/inbox" || path === "/privacy")) {
-    return ctx.env.ASSETS.fetch(new URL("/office" + path + url.search, url));
+  if (office && (method === "GET" || method === "HEAD")) {
+    if (path === "/") return Response.redirect("https://inbox.fakes.com/get-started" + url.search, 301);
+    if (path === "/inbox") return Response.redirect("https://inbox.fakes.com/", 301);
+    if (SHORT.includes(path)) return Response.redirect("https://inbox.fakes.com" + path + url.search, 301);
+    if (path === "/office/signup" || path === "/office/terms") return Response.redirect("https://inbox.fakes.com" + path.slice(7) + url.search, 301);
   }
-  if (office && (path === "/office/signup" || path === "/office/terms")) {
-    return Response.redirect("https://office.fakes.com" + path.slice(7) + url.search, 301);
-  }
-  if (office && path === "/") {
-    return ctx.env.ASSETS.fetch(new URL("/office/", url));
+  if (inbox) {
+    if (path === "/" || path === "/index.html") return ctx.env.ASSETS.fetch(new URL("/office/inbox.html", url));
+    if (path === "/get-started") return ctx.env.ASSETS.fetch(new URL("/office/" + url.search, url));
+    if (SHORT.includes(path)) return ctx.env.ASSETS.fetch(new URL("/office" + path + url.search, url));
+    if (path === "/inbox") return Response.redirect("https://inbox.fakes.com/", 301);
+    if (!(path === "/favicon.svg" || path.startsWith("/office/") || path.startsWith("/api/") || path.startsWith("/assets/"))) {
+      return Response.redirect("https://inbox.fakes.com/", 302);
+    }
   }
   return ctx.next();
 }

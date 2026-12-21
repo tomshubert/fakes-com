@@ -34,7 +34,7 @@ function friendlyApp(e) {
 export async function onRequestPost({ request, env }) {
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
-  const origin = "https://office.fakes.com";
+  const origin = "https://inbox.fakes.com";
 
   // 1. Start: work email -> Microsoft 365 check -> personal link by email.
   if (b.action === "begin") {
@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const found = await byToken(env, b.t);
-  if (!found) return json({ error: "This link has expired or isn't valid. Please start again at office.fakes.com.", expired: true }, 404);
+  if (!found) return json({ error: "This link has expired or isn't valid. Please start again at inbox.fakes.com.", expired: true }, 404);
   const { rec, role } = found;
   forRecord(rec);
   const clients = await loadClients(env), client = clients[rec.tid];

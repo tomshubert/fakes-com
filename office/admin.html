@@ -68,7 +68,7 @@ details{margin:6px 0 10px}
     <section class="card">
       <h2 class="h3">Billing</h2>
       <p>Offices pay by card through Stripe<span id="stripeMode"></span>, charged in advance on the 1st. <b id="billSummary"></b></p>
-      <p class="muted">Receipts, failed payments and payouts are in Stripe. Offices manage their card and cancel at office.fakes.com/account.</p>
+      <p class="muted">Receipts, failed payments and payouts are in Stripe. Offices manage their card and cancel at inbox.fakes.com/account.</p>
     </section>
 
     <section class="card">
@@ -93,7 +93,7 @@ details{margin:6px 0 10px}
       <div class="grid">
         <label>Client name <input id="f_name" required maxlength="80" autocomplete="off"></label>
         <label>Microsoft tenant ID, or g:domain.com for Google Workspace <input id="f_tid" required placeholder="1a2b3c4d-… or g:example.com" autocomplete="off" spellcheck="false"></label>
-        <label>Licensed mailbox users <input id="f_users" type="number" min="0" step="1" required aria-describedby="usersHelp"><span id="usersHelp" class="muted" style="font-size:13px">For offices paying through Stripe, changing this updates their subscription (added users prorated, removals from the next bill). Offices you add here by hand aren't billed; to bill an office, have its admin sign up at office.fakes.com/signup.</span></label>
+        <label>Licensed mailbox users <input id="f_users" type="number" min="0" step="1" required aria-describedby="usersHelp"><span id="usersHelp" class="muted" style="font-size:13px">For offices paying through Stripe, changing this updates their subscription (added users prorated, removals from the next bill). Offices you add here by hand aren't billed; to bill an office, have its admin sign up at inbox.fakes.com/signup.</span></label>
         <label>Price per user per month ($) <input id="f_rate" type="number" min="0" step="0.01" required></label>
         <label>Billing starts <input id="f_start" type="date"></label>
         <label class="check"><input id="f_active" type="checkbox" checked> Button on for this office</label>
