@@ -32,7 +32,7 @@ async function init() {
 
 function render(extra = "") {
   const d = S.domain;
-  if (S.test && !extra.includes("TEST RUN")) extra = `<p class="note"><b>TEST RUN.</b> Emails go to hello@fakes.com only; the button installs for ${esc(S.test.showTo)} only.</p>` + extra;
+  if (S.test && !extra.includes("TEST RUN")) extra = `<p class="note"><b>TEST RUN.</b> Emails go to hello@fakes.com only${S.kind === "google" ? "" : `; the button installs for ${esc(S.test.showTo)} only`}.</p>` + extra;
   if (S.role === "admin") return renderAdmin(extra);
   switch (S.stage) {
     case "verified":
