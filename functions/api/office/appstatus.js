@@ -1,7 +1,7 @@
 // GET /api/office/appstatus?tid=... (console only): what Exchange says about our Outlook add-in in that
 // office (installed, enabled, who it's provided to). Read only.
 import { isAdmin, loadClients } from "../../../lib/office-clients.js";
-import { exo, ADDIN_ID } from "../../../lib/exchange.js";
+import { exo, ADDIN_ID, uninstallForEveryone } from "../../../lib/exchange.js";
 import { appToken } from "../../../lib/apptoken.js";
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -32,6 +32,15 @@ export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Sign in." }, 401);
   let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
   const tid = String(b.tid || "").toLowerCase(), user = String(b.addUser || "").trim().toLowerCase();
+  // {tid, remove:true}: take our Exchange-installed copy out of a TEST office (e.g. to install it through
+  // Integrated Apps instead, which won't take an add-in Exchange already has).
+  if (b.remove) {
+    if (!/^[0-9a-f-]{36}$/.test(tid)) return json({ error: "Bad request." }, 400);
+    const c0 = (await loadClients(env))[tid];
+    if (!c0 || !c0.test) return json({ error: "Only for TEST offices." }, 400);
+    try { await uninstallForEveryone(await appToken(env, tid), tid); return json({ ok: true, removed: true }); }
+    catch (e) { return json({ ok: false, error: String(e.message).slice(0, 300) }); }
+  }
   if (!/^[0-9a-f-]{36}$/.test(tid) || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(user)) return json({ error: "Bad request." }, 400);
   const c = (await loadClients(env))[tid];
   if (!c || !c.test) return json({ error: "Only for TEST offices." }, 400);
