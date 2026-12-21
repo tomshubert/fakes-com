@@ -172,6 +172,26 @@ export async function onRequestPost({ request, env }) {
     return s.client_secret ? json({ clientSecret: s.client_secret }) : json({ url: s.url });
   }
 
+  if (b.action === "testfree") {
+    // Our own test tenant only (console test with "Install for everyone"): enroll without Stripe, never billed.
+    if (!rec.test || !rec.test.everyone || rec.kind === "google") return json({ error: "Bad request." }, 400);
+    if (!rec.users) return json({ error: "Count the mailboxes first (reload this page)." }, 400);
+    const prev = clients[rec.tid] || {};
+    if (prev.billing === "stripe" || (prev.name && !prev.test)) return json({ error: "That tenant is a real client." }, 400);
+    const today = pacificToday();
+    clients[rec.tid] = { ...prev, name: "TEST: " + (rec.org || rec.domain), users: rec.users, rate: 0, start: prev.start || today, active: true, billing: "test",
+      appApproved: true, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail || rec.email, flow: rec.id,
+      contacts: { subscriber: { email: rec.email, verifiedAt: rec.verifiedAt }, admin: null, approvedBy: rec.approvedBy || null },
+      test: { showTo: "", everyone: true, at: new Date().toISOString() }, history: prev.history || [{ date: today, users: rec.users }],
+      added: prev.added || new Date().toISOString(), updated: new Date().toISOString() };
+    let install = "installed", note = "";
+    try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid); } catch (e) { install = "failed"; note = friendlyApp(e); console.error("testfree install", e.message); }
+    clients[rec.tid].installed = install !== "failed"; clients[rec.tid].installNote = note || null;
+    await saveClients(env, clients);
+    rec.stage = "paid"; rec.paidAt = rec.paidAt || new Date().toISOString(); log(rec, `test (no charge); button ${install}`); await saveFlow(env, rec);
+    return json({ ok: true, install, note, org: clients[rec.tid].name, billed: 0 });
+  }
+
   if (b.action === "activate") {
     const id = String(b.session || "");
     if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return json({ error: "Bad request." }, 400);

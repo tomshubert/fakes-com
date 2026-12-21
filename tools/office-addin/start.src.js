@@ -188,6 +188,10 @@ async function quote(extra = "") {
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
   $("pay").addEventListener("click", () => startPay(r));
+  if (S.test && S.test.everyone) {
+    $("pay").insertAdjacentHTML("afterend", ` <button type="button" class="btn big" id="free">Finish test setup (no charge)</button>`);
+    $("free").addEventListener("click", () => activate(null));
+  }
 }
 async function startPay(r, before) {
     if (!$("accept").checked) { $("payMsg").textContent = "Please tick the box to accept the terms."; $("accept").focus(); return; }
@@ -260,7 +264,7 @@ async function payInPopup(pk) {
 
 async function activate(session) {
   view(`<h2>Finishing setup</h2>${wait(S.kind === "google" ? "Finishing your subscription…" : "Installing the button for everyone in your organization…")}`, "Almost there");
-  const r = await api({ action: "activate", session });
+  const r = await api(session ? { action: "activate", session } : { action: "testfree" });
   cleanUrl();
   if (r.error) return view(`<h2>One moment</h2><p class="msg">${esc(r.error)}</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>`);
   allSet(r);
