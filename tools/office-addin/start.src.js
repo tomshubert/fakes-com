@@ -162,6 +162,53 @@ async function finishApprove() {
 
 // ----- Price and payment (the person signing up) -----
 let tries = 0;
+// 1-4 mailboxes: choose Personal ($25 per chosen person per year) or Enterprise (everyone, monthly, 5-user minimum).
+let planPicked = false, PLAN = { plan: "enterprise", people: null };
+function pickPlan(r, extra) {
+  const k = r.quote, p = r.personal;
+  view(`${extra}<p class="label">Step 3 of 3</p><h2>Choose your plan</h2>
+    <p>We found <b>${k.users}</b> Microsoft 365 ${k.users === 1 ? "mailbox" : "mailboxes"} at <b>${esc(r.org)}</b>.</p>
+    <div class="plans">
+      <section class="plan" aria-labelledby="pPers"><h3 id="pPers">Personal</h3>
+        <p class="big"><b>${money(p.price)}</b> per person per year</p>
+        <p>Cover only the people you choose (up to 4). Billed yearly, cancel any time.</p>
+        <fieldset><legend>Who's covered?</legend>${p.mailboxes.map((m, i) => `<label class="check"><input type="checkbox" name="ppl" value="${esc(m.email)}" id="ppl${i}"${p.mailboxes.length === 1 ? " checked" : ""}> <span>${m.name ? `${esc(m.name)} <span class="muted">${esc(m.email)}</span>` : esc(m.email)}</span></label>`).join("")}</fieldset>
+        <p class="muted" id="pplTotal"></p>
+        <p><button type="button" class="btn big" id="choosePers">Choose Personal</button></p></section>
+      <section class="plan" aria-labelledby="pEnt"><h3 id="pEnt">Enterprise</h3>
+        <p class="big"><b>${money(k.monthly)}</b> a month</p>
+        <p>Everyone at ${esc(r.org)}, now and as you grow. ${money(k.rate)} per user per month, ${k.minUsers}-user minimum. Billed monthly, cancel any time.</p>
+        <p><button type="button" class="btn big" id="chooseEnt">Choose Enterprise</button></p></section>
+    </div>
+    <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}If your organization grows to 5 or more mailboxes, Personal moves to Enterprise at its renewal, with at least 30 days' notice.</p>
+    <p class="msg" id="planMsg" role="status"></p>`, "Choose your plan");
+  const sum = () => { const n = document.querySelectorAll('input[name="ppl"]:checked').length; $("pplTotal").textContent = n ? `${n} ${n === 1 ? "person" : "people"}: ${money(n * p.price)} a year.` : ""; };
+  document.querySelectorAll('input[name="ppl"]').forEach((x) => x.addEventListener("change", sum)); sum();
+  $("chooseEnt").addEventListener("click", () => { planPicked = true; PLAN = { plan: "enterprise", people: null }; quote(extra); });
+  $("choosePers").addEventListener("click", () => {
+    const people = [...document.querySelectorAll('input[name="ppl"]:checked')].map((x) => x.value);
+    if (!people.length) { $("planMsg").textContent = "Tick at least one person to cover."; return; }
+    planPicked = true; PLAN = { plan: "personal", people }; personalPrice(r, extra);
+  });
+}
+function personalPrice(r, extra) {
+  const p = r.personal, n = PLAN.people.length;
+  const names = PLAN.people.map((e) => { const m = p.mailboxes.find((x) => x.email === e); return m && m.name ? `${m.name} (${e})` : e; });
+  view(`${extra}<p class="label">Step 3 of 3</p><h2>Personal plan for ${esc(r.org)}</h2>
+    <table class="price"><tbody>
+    <tr><th scope="row">Covered</th><td>${names.map(esc).join("<br>")}</td></tr>
+    <tr><th scope="row">Yearly</th><td>${n} × ${money(p.price)} = <b>${money(n * p.price)}</b></td></tr>
+    <tr><th scope="row">Today</th><td><b>${money(n * p.price)}</b> for the first year</td></tr>
+    </tbody></table>
+    <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Card only. Renews yearly; cancel any time on your account page. You can add people later (up to 4).</p>
+    ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}
+    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
+    <p><button type="button" class="btn big" id="pay">Continue to payment</button> <button type="button" class="btn" id="back">Back</button></p>
+    <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card details.</p>
+    <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
+  $("pay").addEventListener("click", () => startPay(r));
+  $("back").addEventListener("click", () => { planPicked = false; quote(extra); });
+}
 async function quote(extra = "") {
   if (S.kind === "google") return quoteGoogle(extra);
   view(`${extra}<p class="label">Step 3 of 3</p><h2>Your price</h2>${wait("Counting your Microsoft 365 mailboxes…")}`, "Finish your subscription");
@@ -172,8 +219,9 @@ async function quote(extra = "") {
   }
   if (r.paid || S.clientActive) return allSet({ org: r.org });
   const k = r.quote;
+  if (k.users && r.personal && !planPicked) return pickPlan(r, extra);
   if (!k.users) return view(`<h2>No Microsoft 365 mailboxes found</h2><p>We didn't find any Microsoft 365 (Exchange Online) mailboxes in <b>${esc(r.org)}</b>. The Check with Fakes button works in Outlook with Microsoft 365 email, so there's nothing to install it on yet. Questions: <b>hello@fakes.com</b>.</p>`);
-  view(`${extra}<p class="label">Step 3 of 3</p><h2>Your price for ${esc(r.org)}</h2>
+  view(`${extra}<p class="label">Step 3 of 3</p><h2>Enterprise for ${esc(r.org)}</h2>
     <table class="price"><tbody>
     <tr><th scope="row">User mailboxes found</th><td>${k.users}</td></tr>
     <tr><th scope="row">Billed users</th><td>${k.billed}${k.users < k.minUsers ? ` <span class="muted">(${k.minUsers}-user minimum)</span>` : ""}</td></tr>
@@ -198,7 +246,7 @@ async function startPay(r, before) {
     if (before && !(await before())) return;
     $("pay").disabled = true; $("payMsg").textContent = "Opening secure payment…";
     if (r.pk) { try { await payInPopup(r.pk); $("pay").disabled = false; $("payMsg").textContent = ""; return; } catch (e) { /* fall back to Stripe's own page */ } }
-    const c = await api({ action: "checkout", accept: true });
+    const c = await api({ action: "checkout", accept: true, ...PLAN });
     if (c.error || !c.url) { $("pay").disabled = false; $("payMsg").textContent = c.error || "Couldn't start the payment."; return; }
     location.href = c.url;
 }
@@ -249,7 +297,7 @@ function loadStripe() {
 }
 async function payInPopup(pk) {
   await loadStripe();
-  const c = await api({ action: "checkout", accept: true, embedded: true });
+  const c = await api({ action: "checkout", accept: true, embedded: true, ...PLAN });
   if (c.error) { $("payMsg").textContent = c.error; throw new Error(c.error); }
   if (!c.clientSecret) throw new Error("no client secret");
   const dlg = $("payDlg"), box = $("payBox");
@@ -282,7 +330,7 @@ function allSet(r) {
     return;
   }
   view(`<p><b>${esc(r.org || S.org || S.domain)}</b> is subscribed. A welcome email with your account link is on its way to <b>${esc(S.email)}</b>.</p>
-    ${r.install === "failed" ? `<p class="note">We couldn't install the button automatically just now (${esc(r.note)}). We'll sort it out; email hello@fakes.com if it hasn't appeared within a day.</p>` : `<p>The <b>Check with Fakes</b> button is being added to Outlook for ${S.test && S.test.showTo && !S.test.everyone ? `<b>${esc(S.test.showTo)}</b> only (test run)` : "everyone"}. Microsoft can take up to 24 hours to show it, and people may need to restart Outlook.</p>`}
+    ${r.install === "failed" ? `<p class="note">We couldn't install the button automatically just now (${esc(r.note)}). We'll sort it out; email hello@fakes.com if it hasn't appeared within a day.</p>` : (r.plan === "personal" ? `<p>The <b>Check with Fakes</b> button is being added to Outlook. It checks emails for the people you chose; you can change who's covered (up to 4) on your account page. Microsoft can take up to 24 hours to show it, and you may need to restart Outlook.</p>` : `<p>The <b>Check with Fakes</b> button is being added to Outlook for ${S.test && S.test.showTo && !S.test.everyone ? `<b>${esc(S.test.showTo)}</b> only (test run)` : "everyone"}. Microsoft can take up to 24 hours to show it, and people may need to restart Outlook.</p>`)}
     <p>See your subscription, update your card or cancel any time at <a href="/account?t=${T}">your account page</a>.</p>
     ${r.refCode ? `<p><b>Know another office that would like this?</b> <button type="button" class="btn ghost" id="refer">Tell another office</button></p>` : ""}`, "You're all set");
   const rb = $("refer");

@@ -10,8 +10,8 @@
 //   {action:"portal"}              Stripe's page to update the card, see invoices or cancel
 //   {action:"cancel"} / "resume"   cancel at the end of the paid month, or undo that
 // Only Microsoft 365 admins get anywhere: every action first calls Exchange's admin service with their sign-in.
-import { exchangeTokenOk, claimsOf, countUserMailboxes, orgName, installForEveryone } from "../../../lib/exchange.js";
-import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
+import { exchangeTokenOk, claimsOf, countUserMailboxes, listUserMailboxes, orgName, installForEveryone } from "../../../lib/exchange.js";
+import { loadClients, saveClients, pacificToday, PERSONAL_ORG_MAX } from "../../../lib/office-clients.js";
 import { stripe, stripeMode } from "../../../lib/stripe.js";
 import { addSubscriber } from "../../../lib/subscribe.js";
 import { sendReferrals } from "../../../lib/referrals.js";
@@ -136,7 +136,13 @@ export async function onRequestPost({ request, env }) {
     const item = sub && sub.items && sub.items.data && sub.items.data[0];
     const periodEnd = (sub && sub.current_period_end) || (item && item.current_period_end) || null;
     const referred = Object.values(clients).filter((x) => x.referredBy === tid).length;
-    return json({
+    let personal = null;
+    if (existing.plan === "personal") {
+      let boxes = [];
+      try { boxes = await listUserMailboxes(token, tid); } catch (e) { console.error("status mailboxes", e.message); }
+      personal = { price: 25, max: PERSONAL_ORG_MAX, people: existing.people || [], mailboxes: boxes.map((m) => ({ name: m.name, email: m.email })), total: boxes.length };
+    }
+    return json({ plan: existing.plan === "personal" ? "personal" : "enterprise", personal,
       org: existing.name, admin: email, status: sub ? sub.status : (existing.stripe.status || "unknown"), active: !!existing.active, mode,
       users: existing.users, billed: billable(existing.users), monthly: quoteFor(existing.users).monthly,
       nextBill: sub && !sub.cancel_at_period_end ? periodEnd : null, endsOn: sub && sub.cancel_at_period_end ? (sub.cancel_at || periodEnd) : null,
@@ -170,7 +176,28 @@ export async function onRequestPost({ request, env }) {
     } catch (e) { return json({ error: "Stripe: " + e.message }, 503); }
   }
 
+  // Personal plan: change who's covered (1 to 4 people from the organization's mailboxes). Added people are
+  // charged now for the rest of the year (prorated); removed people stop at once with no refund.
+  if (b.action === "people") {
+    if (existing.plan !== "personal") return json({ error: "This is for the Personal plan." }, 400);
+    let boxes;
+    try { boxes = await listUserMailboxes(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    const byEmail = new Map(boxes.map((m) => [m.email, m]));
+    const people = [...new Set((Array.isArray(b.people) ? b.people : []).map((e) => String(e).toLowerCase()))].filter((e) => byEmail.has(e));
+    if (!people.length) return json({ error: "Choose at least one person. To stop completely, cancel the subscription instead." }, 400);
+    if (people.length > PERSONAL_ORG_MAX) return json({ error: `The Personal plan covers up to ${PERSONAL_ORG_MAX} people. To cover more, switch to Enterprise.` }, 400);
+    try { await changeStripeUsers(env, existing, people.length); } catch (e) { return json({ error: "Stripe: " + e.message }, 503); }
+    const covered = [...new Set([...people, ...people.map((e) => byEmail.get(e).upn).filter(Boolean)])];
+    const today = pacificToday(), history = [...(existing.history || [])];
+    const i = history.findIndex((h) => h.date === today);
+    if (i >= 0) history[i].users = people.length; else history.push({ date: today, users: people.length });
+    clients[tid] = { ...existing, people, covered, users: people.length, history: history.slice(-60), updated: new Date().toISOString() };
+    await saveClients(env, clients);
+    return json({ ok: true, people });
+  }
+
   if (b.action === "update") {
+    if (existing.plan === "personal") return json({ error: "On the Personal plan you choose who's covered instead." }, 400);
     let users;
     try { users = await countUserMailboxes(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
     if (users !== Number(existing.users)) {

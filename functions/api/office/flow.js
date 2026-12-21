@@ -5,10 +5,10 @@ import { tenantOf } from "../../../lib/tenant.js";
 import { isGoogleWorkspace, isPersonalGmail } from "../../../lib/gworkspace.js";
 import { newFlow, saveFlow, byToken, adminTokenFor, log, sendVerify, sendAdminRequest, sendApproved, sendDeclined, sendWelcome, adminNote, START, forRecord } from "../../../lib/flow.js";
 import { appToken, appReady, grantExchangeRole } from "../../../lib/apptoken.js";
-import { countUserMailboxes, orgName, installForEveryone, claimsOf } from "../../../lib/exchange.js";
-import { loadClients, saveClients, pacificToday } from "../../../lib/office-clients.js";
+import { listUserMailboxes, orgName, installForEveryone, claimsOf } from "../../../lib/exchange.js";
+import { loadClients, saveClients, pacificToday, PERSONAL_ORG_MAX } from "../../../lib/office-clients.js";
 import { stripe, stripeMode } from "../../../lib/stripe.js";
-import { quoteFor, createCheckout, applySubscription, billable, newRefCode, syncCardFee, cardFeeFrom, cardFeeRate, taxOn } from "../../../lib/office-signup.js";
+import { quoteFor, createCheckout, createPersonalOrgCheckout, applySubscription, billable, newRefCode, syncCardFee, cardFeeFrom, cardFeeRate, taxOn } from "../../../lib/office-signup.js";
 import { addSubscriber } from "../../../lib/subscribe.js";
 import { sendMail } from "../../../lib/mail.js";
 
@@ -150,11 +150,16 @@ export async function onRequestPost({ request, env }) {
 
   if (b.action === "quote") {
     if (!appReady(env)) return json({ error: "Our sign-up system needs attention. Please try again later." }, 503);
-    let users, org;
-    try { const tok = await appToken(env, rec.tid); [users, org] = await Promise.all([countUserMailboxes(tok, rec.tid), orgName(tok, rec.tid)]); }
+    let boxes, org;
+    try { const tok = await appToken(env, rec.tid); [boxes, org] = await Promise.all([listUserMailboxes(tok, rec.tid), orgName(tok, rec.tid)]); }
     catch (e) { console.error("quote", e.status, e.message); return json({ error: friendlyApp(e), retry: true, detail: String(e.message).slice(0, 200) }, 503); }
-    rec.users = users; rec.org = org || rec.domain; await saveFlow(env, rec);
+    const users = boxes.length;
+    rec.users = users; rec.org = org || rec.domain;
+    // 1-4 mailboxes: they may choose the Personal plan ($25 per chosen person per year) instead of Enterprise.
+    rec.mailboxes = users >= 1 && users <= PERSONAL_ORG_MAX ? boxes : null;
+    await saveFlow(env, rec);
     return json({ org: rec.org, users, quote: quoteFor(users), mode: stripeMode(env), paid: rec.stage === "paid",
+      personal: rec.mailboxes ? { price: 25, mailboxes: rec.mailboxes.map((m) => ({ name: m.name, email: m.email })) } : null,
       tax: taxOn(env), pk: env.STRIPE_PUBLISHABLE_KEY || null, cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(users) * 1000) / 10 } : null });
   }
 
@@ -163,6 +168,21 @@ export async function onRequestPost({ request, env }) {
     if (client && client.active) return json({ error: "Your organization already subscribes." }, 409);
     if (rec.kind === "google" && !rec.org) return json({ error: "Please enter your company's name." }, 400);
     if (!rec.users) return json({ error: "We didn't find any Microsoft 365 mailboxes in your organization, so there's nothing to install the button on yet." }, 400);
+    if (b.plan === "personal") {
+      if (rec.kind === "google" || !rec.mailboxes) return json({ error: "The Personal plan is for organizations with 1 to 4 mailboxes." }, 400);
+      const allowed = new Set(rec.mailboxes.map((m) => m.email));
+      const people = [...new Set((Array.isArray(b.people) ? b.people : []).map((e) => String(e).toLowerCase()))].filter((e) => allowed.has(e));
+      if (!people.length) return json({ error: "Choose at least one person to cover." }, 400);
+      rec.plan = "personal"; rec.people = people; await saveFlow(env, rec);
+      let ps;
+      try {
+        ps = await createPersonalOrgCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, people, email: rec.email, flow: rec.id,
+          successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1`,
+          embedded: !!(b.embedded && env.STRIPE_PUBLISHABLE_KEY), returnUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}` });
+      } catch (e) { console.error("checkout personal", e.message); return json({ error: "We couldn't open the payment page just now. Please try again in a minute, or email hello@fakes.com." }, 503); }
+      return ps.client_secret ? json({ clientSecret: ps.client_secret }) : json({ url: ps.url });
+    }
+    rec.plan = "enterprise"; rec.people = null;
     let s;
     try {
       s = await createCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, users: rec.users, email: rec.email, origin, ref: rec.ref, flow: rec.id,
@@ -199,8 +219,17 @@ export async function onRequestPost({ request, env }) {
     if (!s.metadata || s.metadata.flow !== rec.id) return json({ error: "This payment doesn't match your sign-up." }, 403);
     if (s.status !== "complete" || !s.subscription) return json({ error: "The payment hasn't gone through yet. Try again in a minute." }, 409);
     const prev = clients[rec.tid] || {};
+    const personal = s.metadata.plan === "personal";
+    let covered = null;
+    if (personal) {
+      const people = String(s.metadata.people || "").split(",").filter(Boolean);
+      // Cover each chosen person by both their email address and their Microsoft sign-in name.
+      covered = [...new Set([...people, ...(rec.mailboxes || []).filter((m) => people.includes(m.email) && m.upn).map((m) => m.upn)])];
+      rec.people = people;
+    }
     applySubscription(clients, s.subscription, {
-      users: rec.users, name: rec.org || rec.domain, start: prev.start || pacificToday(), appApproved: true,
+      ...(personal ? { plan: "personal", covered, people: rec.people, rate: 25 / 12, users: rec.people.length } : { plan: "enterprise", covered: null, people: null, users: rec.users }),
+      name: rec.org || rec.domain, start: prev.start || pacificToday(), appApproved: true,
       contacts: { subscriber: { ...(rec.requester || {}), email: rec.email, verifiedAt: rec.verifiedAt }, admin: rec.admin || null, approvedBy: rec.approvedBy || null },
       flow: rec.id, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail,
       ...(rec.test ? { test: { showTo: rec.test.showTo, ...(rec.test.everyone ? { everyone: true } : {}), at: new Date().toISOString() }, name: "TEST: " + (rec.org || rec.domain) } : { test: null }),
@@ -217,7 +246,7 @@ export async function onRequestPost({ request, env }) {
     const first = rec.stage !== "paid";
     rec.stage = "paid"; rec.paidAt = rec.paidAt || new Date().toISOString(); log(rec, `paid; button ${install}`); await saveFlow(env, rec);
     if (first) await sendWelcome(env, rec, clients[rec.tid]);
-    return json({ ok: true, install, note, org: clients[rec.tid].name, billed: billable(rec.users), refCode: clients[rec.tid].refCode,
+    return json({ ok: true, install, note, org: clients[rec.tid].name, billed: personal ? rec.people.length : billable(rec.users), plan: personal ? "personal" : "enterprise", refCode: clients[rec.tid].refCode,
       installUrl: rec.kind === "google" ? env.GMAIL_INSTALL_URL || null : undefined });
   }
 

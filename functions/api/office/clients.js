@@ -20,7 +20,7 @@ async function view(env) {
   const clients = await loadClients(env);
   const month = pacificToday().slice(0, 7);
   const paying = Object.values(clients).filter((c) => c.billing === "stripe" && c.active);
-  const monthly = Math.round(paying.reduce((a, c) => a + Math.max(Number(c.users) || 0, MIN_USERS) * Number(c.rate || DEFAULT_RATE), 0) * 100) / 100;
+  const monthly = Math.round(paying.reduce((a, c) => a + (c.plan === "personal" ? (Number(c.users) || 0) * 25 / 12 : Math.max(Number(c.users) || 0, MIN_USERS) * Number(c.rate || DEFAULT_RATE)), 0) * 100) / 100;
   return {
     month, stripeMode: stripeMode(env), defaultRate: DEFAULT_RATE, minUsers: MIN_USERS, nextBill: nextMonth(month) + "-01",
     summary: { paying: paying.length, monthly, canceling: paying.filter((c) => c.stripe && c.stripe.cancelAt).length, total: Object.keys(clients).length },

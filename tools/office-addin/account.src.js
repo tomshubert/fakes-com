@@ -37,7 +37,9 @@ async function load() {
   const state = d.endsOn ? `Canceled. The button works until <b>${day(d.endsOn)}</b>, then turns off.`
     : d.status === "past_due" ? "Your last payment didn't go through. Please update your card." 
     : d.active ? "Active" : `Not active (${esc(d.status)})`;
+  if (d.plan === "personal") return renderPersonal(d, who, state);
   $("aInfo").innerHTML = who + `<table class="price"><tbody>
+    <tr><th scope="row">Plan</th><td>Enterprise: everyone at ${esc(d.org)}, monthly</td></tr>
     <tr><th scope="row">Status</th><td>${state}</td></tr>
     <tr><th scope="row">Users billed</th><td>${d.billed}${d.users < d.billed ? ` <span class="muted">(5-user minimum)</span>` : ""}${d.kind === "google" ? ` <span class="muted">(goes up automatically if more people use it)</span>` : ""}</td></tr>
     <tr><th scope="row">Monthly</th><td>${money(d.monthly)}${d.tax ? ` <span class="muted">plus any sales tax</span>` : ""}${d.pay && d.pay.cardFee && d.cardFee ? ` <span class="muted">plus a ${d.cardFee.percent}% credit card fee</span>` : ""}</td></tr>
@@ -53,6 +55,40 @@ async function load() {
   $("refLink").value = link;
   $("refMail").href = "mailto:?subject=" + encodeURIComponent("A one-click scam check for Outlook") + "&body=" + encodeURIComponent(`We use Check with Fakes in Outlook: open a suspicious email, click the button, and it tells you in plain English whether it looks like a scam. It's $1.50 per user a month. Have a look: ${link}`);
   if (d.referred) $("refMsg").textContent = `${d.referred} office${d.referred === 1 ? " has" : "s have"} signed up through your link. Thank you!`;
+}
+
+// Personal plan (1-4 named people, $25 each a year): show who's covered and let them change it.
+function renderPersonal(d, who, state) {
+  const p = d.personal || { people: [], mailboxes: [], max: 4, price: 25 };
+  const covered = new Set(p.people);
+  const boxes = p.mailboxes.length ? p.mailboxes : p.people.map((e) => ({ name: "", email: e }));
+  $("aInfo").innerHTML = who + `<table class="price"><tbody>
+    <tr><th scope="row">Plan</th><td>Personal: ${p.people.length} ${p.people.length === 1 ? "person" : "people"} at ${money(p.price)} a year each${d.tax ? ` <span class="muted">plus any sales tax</span>` : ""}</td></tr>
+    <tr><th scope="row">Status</th><td>${state}</td></tr>
+    ${d.nextBill ? `<tr><th scope="row">Renews</th><td>${day(d.nextBill)}</td></tr>` : ""}
+    <tr><th scope="row">Outlook button</th><td>${d.installed ? "Installed. It checks emails for the people covered below." : "Not installed yet"}</td></tr>
+  </tbody></table>
+  <h3>Who's covered</h3>
+  <p class="muted">Up to ${p.max} people. Someone you add is charged now for the rest of the year; someone you remove stops being covered at once, with no refund.</p>
+  <div id="pplList">${boxes.map((m, i) => `<label class="check"><input type="checkbox" value="${esc(m.email)}" id="ppl${i}"${covered.has(m.email) ? " checked" : ""}> <span>${m.name ? `${esc(m.name)} <span class="muted">${esc(m.email)}</span>` : esc(m.email)}</span></label>`).join("")}</div>
+  ${p.total > p.max ? `<p class="note">Your organization now has ${p.total} mailboxes. The Personal plan covers up to ${p.max} people; to cover everyone, switch to Enterprise ($1.50 per user per month). Email hello@fakes.com and we'll switch you with credit for the rest of your year.</p>` : ""}
+  <p><button type="button" class="btn" id="pplSave">Save who's covered</button></p>
+  ${d.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}`;
+  $("aActions").hidden = false;
+  $("aUpdate").hidden = true; $("aInstall").hidden = false;
+  $("aCancel").hidden = !!d.endsOn; $("aResume").hidden = !d.endsOn;
+  $("pplSave").addEventListener("click", async () => {
+    const people = [...document.querySelectorAll("#pplList input:checked")].map((x) => x.value);
+    if (people.length > p.max) { $("aMsg").textContent = `Choose up to ${p.max} people.`; return; }
+    if (!people.length) { $("aMsg").textContent = "Choose at least one person. To stop completely, cancel below."; return; }
+    $("aMsg").textContent = "Saving…";
+    if (!LINK) token = token || (await getToken(false));
+    const r = await api({ action: "people", people });
+    if (r.error) { $("aMsg").textContent = r.error; return; }
+    $("aMsg").textContent = "Saved."; load();
+  });
+  const link = `https://office.fakes.com/?ref=${d.refCode}`; refLinkUrl = link;
+  $("a-refer").hidden = false; $("refLink").value = link;
 }
 
 async function act(action, okText) {

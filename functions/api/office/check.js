@@ -7,6 +7,7 @@ import { runCheck } from "../../../lib/checker.js";
 import { verifyMsIdToken } from "../../../lib/msauth.js";
 import { enrolledOrg } from "../../../lib/office-clients.js";
 import { activePersonal } from "../../../lib/personal.js";
+import { enrolledFor } from "../../../lib/office-clients.js";
 import { recordCost } from "../../../lib/costs.js";
 
 const MAX_EML_B64 = 1_400_000;   // about 1 MB of email
@@ -59,10 +60,11 @@ async function handle({ request, env, waitUntil }) {
   try { claims = await verifyMsIdToken(auth.replace(/^Bearer\s+/i, ""), env.OFFICE_CLIENT_ID); }
   catch (e) { console.error("office auth:", e && e.message); return json({ error: "Your Microsoft sign-in couldn't be confirmed. Close this panel and try again.", code: "signin" }, 401); }
 
-  let org = await enrolledOrg(env, claims.tid);
+  const personalEmail = String(claims.email || claims.preferred_username || "").toLowerCase();
+  let org = await enrolledFor(env, claims.tid, personalEmail);
+  if (org === "notcovered") return json({ error: "Your organization has Check with Fakes Personal for named people only, and you're not one of them yet. Ask whoever set it up to add you (it's $25 a year per person), or check emails for free at fakes.com/check.", code: "notcovered" }, 403);
   // Not an office customer: the person's own personal plan ($25 a year, lib/personal.js), matched by the
   // email on their Microsoft sign-in (Outlook.com and Hotmail included). Counted under p:<email>.
-  const personalEmail = String(claims.email || claims.preferred_username || "").toLowerCase();
   if (!org && /^[^\s@]+@[^\s@]+$/.test(personalEmail) && (await activePersonal(env, personalEmail))) { org = "Personal plan"; claims.tid = "p:" + personalEmail; }
   if (!org) return json({ error: "This account doesn't have Check with Fakes yet, or its subscription has ended. For yourself, get the personal plan at office.fakes.com/personal ($25 a year); for your whole office, start at office.fakes.com. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
 
