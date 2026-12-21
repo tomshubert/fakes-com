@@ -42,7 +42,7 @@ dialog.pop .body h1{font-size:28px}
 <main class="office">
   <p class="label">Get started</p>
   <h1>Add the Check with Fakes button for your office</h1>
-  <p>Enter your work email. We'll check that your company uses Microsoft 365 and email you a personal link to continue. You don't need to be your company's IT administrator: if you're not, we'll help you ask them.</p>
+  <p>Enter your work email. We'll check that your company uses Microsoft 365 or Google Workspace and email you a personal link to continue. You don't need to be your company's IT administrator: if you're not, we'll help you ask them.</p>
   <form id="gsForm" novalidate>
   <label for="gsEmail" style="font-weight:600">Your work email</label>
   <input id="gsEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@yourcompany.com" style="display:block;width:100%;max-width:420px;box-sizing:border-box;font:inherit;padding:10px 12px;margin:6px 0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--card,var(--paper));color:var(--ink)">
@@ -65,13 +65,13 @@ dialog.pop .body h1{font-size:28px}
     e.preventDefault();
     var email = document.getElementById("gsEmail").value.trim(), msg = document.getElementById("gsMsg"), btn = document.getElementById("gsGo");
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Please enter your work email address."; return; }
-    btn.disabled = true; msg.textContent = "Checking " + email.split("@")[1] + " with Microsoft…";
+    btn.disabled = true; msg.textContent = "Checking " + email.split("@")[1] + "…";
     var r = await fetch("/api/office/flow", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ action: "begin", email: email, newsletter: document.getElementById("gsNews").checked, ref: ref, website: document.getElementById("gsWebsite").value }) })
       .then(function (x) { return x.json(); }).catch(function () { return { error: "Something went wrong. Please try again." }; });
     btn.disabled = false;
     if (r.error) { msg.textContent = r.error; return; }
-    f.innerHTML = "<p><b>Confirmed: " + clean(r.domain) + " uses Microsoft 365.</b></p><p>We've just emailed <b>" + clean(r.email) + "</b> a personal link to confirm it's you and continue. It should arrive within a minute; check your junk folder if you don't see it.</p>";
+    f.innerHTML = "<p><b>Confirmed: " + clean(r.domain) + " uses " + (r.kind === "google" ? "Google Workspace" : "Microsoft 365") + ".</b></p><p>We've just emailed <b>" + clean(r.email) + "</b> a personal link to confirm it's you and continue. It should arrive within a minute; check your junk folder if you don't see it.</p>";
   });
 })();
 </script>

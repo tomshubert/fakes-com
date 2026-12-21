@@ -163,6 +163,7 @@ async function finishApprove() {
 // ----- Price and payment (the person signing up) -----
 let tries = 0;
 async function quote(extra = "") {
+  if (S.kind === "google") return quoteGoogle(extra);
   view(`${extra}<p class="label">Step 3 of 3</p><h2>Your price</h2>${wait("Counting your Microsoft 365 mailboxes…")}`, "Finish your subscription");
   const r = await api({ action: "quote" });
   if (r.error) {
@@ -186,14 +187,53 @@ async function quote(extra = "") {
     <p><button type="button" class="btn big" id="pay">Continue to payment</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
-  $("pay").addEventListener("click", async () => {
+  $("pay").addEventListener("click", () => startPay(r));
+}
+async function startPay(r, before) {
     if (!$("accept").checked) { $("payMsg").textContent = "Please tick the box to accept the terms."; $("accept").focus(); return; }
+    if (before && !(await before())) return;
     $("pay").disabled = true; $("payMsg").textContent = "Opening secure payment…";
     if (r.pk) { try { await payInPopup(r.pk); $("pay").disabled = false; $("payMsg").textContent = ""; return; } catch (e) { /* fall back to Stripe's own page */ } }
     const c = await api({ action: "checkout", accept: true });
     if (c.error || !c.url) { $("pay").disabled = false; $("payMsg").textContent = c.error || "Couldn't start the payment."; return; }
     location.href = c.url;
-  });
+}
+
+// Google Workspace offices: they say how many people will use it (5-user minimum); it goes up on its own if
+// more people use the button. Their Google admin installs the add-on after payment.
+async function quoteGoogle(extra = "") {
+  view(`${extra}<h2>Your price</h2>${wait("Loading…")}`, "Finish your subscription");
+  const r = await api({ action: "quote" });
+  if (r.error) return view(`${extra}<h2>Your price</h2><p class="msg">${esc(r.error)}</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>`);
+  if (r.paid || S.clientActive) return allSet({ org: r.org, install: "google" });
+  const k = r.quote;
+  view(`${extra}<p class="label">Step 2 of 2</p><h2>Your price</h2>
+    <p><b>${esc(S.email)}</b> is confirmed, and <b>${esc(r.domain)}</b> uses Google Workspace. The <b>Check with Fakes</b> button will work in Gmail for everyone at ${esc(r.domain)}.</p>
+    <p><label for="g_org"><b>Company name</b></label><br><input id="g_org" type="text" maxlength="120" autocomplete="organization" value="${esc(r.org)}" required></p>
+    <p><label for="g_users"><b>How many people will use it?</b></label><br><input id="g_users" type="number" min="1" max="500" step="1" inputmode="numeric" value="${r.users}" style="width:7em" required>
+    <br><span class="muted">${k.minUsers}-user minimum. If more people than this use the button in a month, your count goes up to match from the next bill.</span></p>
+    <table class="price"><tbody id="g_tbl"></tbody></table>
+    <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Pay from a bank account (ACH) or by card.${r.cardFee ? ` Paying by credit card adds a ${r.cardFee.percent}% card fee to each monthly bill${r.cardFee.from > new Date().toISOString().slice(0, 10) ? ` from ${esc(new Date(r.cardFee.from + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))}` : ""} (not on today's charge), shown as its own line. There's no fee for bank accounts, debit or prepaid cards.` : ""}</p>
+    ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : ""}
+    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
+    <p><button type="button" class="btn big" id="pay">Continue to payment</button></p>
+    <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
+    <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
+  const table = () => {
+    const n = Math.max(1, Math.floor(Number($("g_users").value) || 0)), billed = Math.max(n, k.minUsers), monthly = billed * k.rate;
+    $("g_tbl").innerHTML = `<tr><th scope="row">Billed users</th><td>${billed}${n < k.minUsers ? ` <span class="muted">(${k.minUsers}-user minimum)</span>` : ""}</td></tr>
+      <tr><th scope="row">Monthly, from ${esc(k.renewsOn)}</th><td>${billed} × ${money(k.rate)} = <b>${money(monthly)}</b></td></tr>
+      <tr><th scope="row">Today, for the rest of this month</th><td>about <b>${money(Math.round(monthly * k.daysLeft / k.daysInMonth * 100) / 100)}</b> <span class="muted">(${k.daysLeft} of ${k.daysInMonth} days)</span></td></tr>`;
+  };
+  table(); $("g_users").addEventListener("input", table);
+  $("pay").addEventListener("click", () => startPay(r, async () => {
+    const org = $("g_org").value.trim(), users = Math.floor(Number($("g_users").value));
+    if (!org) { $("payMsg").textContent = "Please enter your company's name."; $("g_org").focus(); return false; }
+    if (!(users >= 1 && users <= 500)) { $("payMsg").textContent = "Please enter how many people will use it (1 to 500)."; $("g_users").focus(); return false; }
+    const q2 = await api({ action: "quote", users, org });
+    if (q2.error) { $("payMsg").textContent = q2.error; return false; }
+    return true;
+  }));
 }
 
 // Stripe's checkout inside a pop-up on our page (Stripe.js embedded checkout). When the payment is done,
@@ -219,13 +259,24 @@ async function payInPopup(pk) {
 }
 
 async function activate(session) {
-  view(`<h2>Finishing setup</h2>${wait("Installing the button for everyone in your organization…")}`, "Almost there");
+  view(`<h2>Finishing setup</h2>${wait(S.kind === "google" ? "Finishing your subscription…" : "Installing the button for everyone in your organization…")}`, "Almost there");
   const r = await api({ action: "activate", session });
   cleanUrl();
   if (r.error) return view(`<h2>One moment</h2><p class="msg">${esc(r.error)}</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>`);
   allSet(r);
 }
 function allSet(r) {
+  if (S.kind === "google") {
+    const url = r.installUrl;
+    view(`<p><b>${esc(r.org || S.org || S.domain)}</b> is subscribed. A welcome email with your account link is on its way to <b>${esc(S.email)}</b>.</p>
+      <h2>Last step: add it to Gmail</h2>
+      ${url ? `<p>Your Google Workspace admin installs it once for everyone (about a minute): open the install page, click <b>Install</b>, choose <b>Everyone at your organization</b> and click <b>Allow</b>.</p>
+        <p><a class="btn big" href="${esc(url)}" target="_blank" rel="noopener">Open the install page</a></p>
+        <p class="muted">Not the admin? Send them this link: <b>${esc(url)}</b></p>`
+      : `<p>We'll email you the install link for your Google Workspace admin within one business day. Installing takes them about a minute.</p>`}
+      <p>The button appears in Gmail's right-hand side panel (the shield icon). See your subscription, update your card or cancel any time at <a href="/account?t=${T}">your account page</a>.</p>`, "You're all set");
+    return;
+  }
   view(`<p><b>${esc(r.org || S.org || S.domain)}</b> is subscribed. A welcome email with your account link is on its way to <b>${esc(S.email)}</b>.</p>
     ${r.install === "failed" ? `<p class="note">We couldn't install the button automatically just now (${esc(r.note)}). We'll sort it out; email hello@fakes.com if it hasn't appeared within a day.</p>` : `<p>The <b>Check with Fakes</b> button is being added to Outlook for ${S.test && S.test.showTo ? `<b>${esc(S.test.showTo)}</b> only (test run)` : "everyone"}. Microsoft can take up to 24 hours to show it, and people may need to restart Outlook.</p>`}
     <p>See your subscription, update your card or cancel any time at <a href="/account?t=${T}">your account page</a>.</p>

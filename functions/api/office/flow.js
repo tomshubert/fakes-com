@@ -2,6 +2,7 @@
 // authorized by the personal link token (t) from our emails; approving also needs the admin's own Microsoft
 // sign-in (Graph token in the Authorization header, used only during that request).
 import { tenantOf } from "../../../lib/tenant.js";
+import { isGoogleWorkspace, isPersonalGmail } from "../../../lib/gworkspace.js";
 import { newFlow, saveFlow, byToken, adminTokenFor, log, sendVerify, sendAdminRequest, sendApproved, sendDeclined, sendWelcome, adminNote, START, forRecord } from "../../../lib/flow.js";
 import { appToken, appReady, grantExchangeRole } from "../../../lib/apptoken.js";
 import { countUserMailboxes, orgName, installForEveryone, claimsOf } from "../../../lib/exchange.js";
@@ -41,17 +42,23 @@ export async function onRequestPost({ request, env }) {
     const email = clean(b.email, 254).toLowerCase();
     if (!EMAIL.test(email)) return json({ error: "Please enter your work email address." }, 400);
     const domain = email.split("@")[1];
-    const tid = await tenantOf(domain);
-    if (!tid) return json({ error: `${domain} doesn't use Microsoft 365 email, so the Outlook button can't be installed there. Please use your work address on your company's Microsoft 365. (Personal Gmail, Outlook.com and Hotmail addresses won't work.)`, notM365: true }, 400);
+    // Microsoft 365 offices get the Outlook button; Google Workspace offices (key "g:<domain>") the Gmail one.
+    // Mail on Google (MX) wins: a domain can have a Microsoft 365 tenant while its email runs on Gmail.
+    let tid = null, kind = "microsoft";
+    if (await isGoogleWorkspace(domain)) { tid = "g:" + domain; kind = "google"; }
+    else tid = await tenantOf(domain);
+    if (!tid) return json({ error: isPersonalGmail(domain) || /^(outlook|hotmail|live|msn|yahoo|aol|icloud|me)\./.test(domain)
+      ? "That's a personal email address. The office plan is for work addresses on Microsoft 365 or Google Workspace. (A personal plan is coming soon.)"
+      : `${domain} doesn't seem to use Microsoft 365 or Google Workspace for email, so the button can't be added there. Please use your work address, or email hello@fakes.com.`, notM365: true }, 400);
     const ip = request.headers.get("CF-Connecting-IP") || "?", day = new Date().toISOString().slice(0, 10);
     if (!(await bump(env, `flow:ip:${day}:${ip}`, 5)) || !(await bump(env, `flow:site:${day}`, 100))) return json({ error: "Too many requests today. Please try again tomorrow or email hello@fakes.com." }, 429);
     const clients = await loadClients(env), c = clients[tid];
     if (c && c.blocked) return json({ error: "Sign-up for your organization is restricted. Please email hello@fakes.com.", restricted: true }, 403);
     if (c && c.active) return json({ error: "Your organization already subscribes. To manage it, use the account link from your welcome email, or email hello@fakes.com.", already: true }, 409);
-    const rec = await newFlow(env, { email, domain, tid, ref: /^[a-z0-9]{7}$/.test(b.ref || "") ? b.ref : "", newsletter: b.newsletter !== false });
+    const rec = await newFlow(env, { email, domain, tid, kind, ref: /^[a-z0-9]{7}$/.test(b.ref || "") ? b.ref : "", newsletter: b.newsletter !== false });
     log(rec, "started"); await saveFlow(env, rec);
     try { await sendVerify(env, rec); } catch (e) { console.error("verify mail", e.message); return json({ error: "We couldn't send the email just now. Please try again." }, 503); }
-    return json({ ok: true, email, domain });
+    return json({ ok: true, email, domain, kind });
   }
 
   const found = await byToken(env, b.t);
@@ -63,11 +70,12 @@ export async function onRequestPost({ request, env }) {
   // 2. Opening a personal link: where are we?
   if (b.action === "state") {
     if (role === "requester" && rec.stage === "verify") {
-      rec.stage = "verified"; rec.verifiedAt = new Date().toISOString(); log(rec, "email verified"); await saveFlow(env, rec);
+      // Google offices need no app approval from us: their admin installs the add-on from Google's Marketplace.
+      rec.stage = rec.kind === "google" ? "approved" : "verified"; rec.verifiedAt = new Date().toISOString(); log(rec, "email verified"); await saveFlow(env, rec);
       if (rec.newsletter) await addSubscriber(env, rec.email, "office-start");
     }
     return json({
-      role, stage: rec.stage, email: rec.email, domain: rec.domain, tid: rec.tid, mode: stripeMode(env),
+      role, kind: rec.kind || "microsoft", stage: rec.stage, email: rec.email, domain: rec.domain, tid: rec.tid, mode: stripeMode(env),
       requester: rec.requester || null, admin: rec.admin || null, approvedBy: rec.approvedBy || null,
       org: rec.org || (client && client.name) || null, clientActive: !!(client && client.active && !(rec.test && !client.test)), test: rec.test || null,
       note: role === "admin" && rec.requester ? adminNote(rec, true) : null,
@@ -128,6 +136,18 @@ export async function onRequestPost({ request, env }) {
   if (role !== "requester") return json({ error: "Bad request." }, 400);
   if (!["approved", "paid"].includes(rec.stage)) return json({ error: "Your organization hasn't approved the app yet." }, 409);
 
+  if (b.action === "quote" && rec.kind === "google") {
+    // Google offices choose how many people will use it (5-user minimum); the daily check raises the count
+    // if more people than that use the button (lib/office-signup.js recountAll).
+    if (b.users != null) { const n = Math.floor(Number(b.users)); if (!(n >= 1 && n <= 500)) return json({ error: "Please enter how many people will use it (1 to 500). More than 500? Email hello@fakes.com." }, 400); rec.users = n; }
+    if (b.org != null) rec.org = clean(b.org, 120);
+    if (!rec.users) rec.users = 5;
+    if (!rec.org) rec.org = "";
+    await saveFlow(env, rec);
+    return json({ google: true, org: rec.org, domain: rec.domain, users: rec.users, quote: quoteFor(rec.users), mode: stripeMode(env), paid: rec.stage === "paid",
+      tax: taxOn(env), pk: env.STRIPE_PUBLISHABLE_KEY || null, cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(rec.users) * 1000) / 10 } : null });
+  }
+
   if (b.action === "quote") {
     if (!appReady(env)) return json({ error: "Our sign-up system needs attention. Please try again later." }, 503);
     let users, org;
@@ -141,6 +161,7 @@ export async function onRequestPost({ request, env }) {
   if (b.action === "checkout") {
     if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
     if (client && client.active) return json({ error: "Your organization already subscribes." }, 409);
+    if (rec.kind === "google" && !rec.org) return json({ error: "Please enter your company's name." }, 400);
     if (!rec.users) return json({ error: "We didn't find any Microsoft 365 mailboxes in your organization, so there's nothing to install the button on yet." }, 400);
     let s;
     try {
@@ -165,8 +186,10 @@ export async function onRequestPost({ request, env }) {
       ...(rec.test ? { test: { showTo: rec.test.showTo, at: new Date().toISOString() }, name: "TEST: " + (rec.org || rec.domain) } : { test: null }),
     });
     let install = "installed", note = "";
-    try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid, rec.test ? rec.test.showTo : undefined); } catch (e) { install = "failed"; note = friendlyApp(e); }
-    clients[rec.tid].installed = install !== "failed"; clients[rec.tid].installNote = note || null;
+    if (rec.kind === "google") install = "google";
+    else try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid, rec.test ? rec.test.showTo : undefined); } catch (e) { install = "failed"; note = friendlyApp(e); }
+    if (rec.kind === "google") { clients[rec.tid].kind = "google"; clients[rec.tid].appApproved = false; }
+    clients[rec.tid].installed = install !== "failed" && install !== "google"; clients[rec.tid].installNote = note || null;
     if (!clients[rec.tid].refCode) clients[rec.tid].refCode = newRefCode();
     try { const p = await syncCardFee(env, clients[rec.tid]); if (p) clients[rec.tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; } catch (e) { console.error("card fee", e.message); }
     if (rec.ref && !clients[rec.tid].referredBy) { const by = Object.entries(clients).find(([t, x]) => x.refCode === rec.ref && t !== rec.tid); if (by) clients[rec.tid].referredBy = by[0]; }
@@ -174,7 +197,8 @@ export async function onRequestPost({ request, env }) {
     const first = rec.stage !== "paid";
     rec.stage = "paid"; rec.paidAt = rec.paidAt || new Date().toISOString(); log(rec, `paid; button ${install}`); await saveFlow(env, rec);
     if (first) await sendWelcome(env, rec, clients[rec.tid]);
-    return json({ ok: true, install, note, org: clients[rec.tid].name, billed: billable(rec.users), refCode: clients[rec.tid].refCode });
+    return json({ ok: true, install, note, org: clients[rec.tid].name, billed: billable(rec.users), refCode: clients[rec.tid].refCode,
+      installUrl: rec.kind === "google" ? env.GMAIL_INSTALL_URL || null : undefined });
   }
 
   return json({ error: "Bad request." }, 400);

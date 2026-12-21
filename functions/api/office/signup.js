@@ -43,7 +43,9 @@ export async function onRequestPost({ request, env }) {
     const f = await byToken(env, b.t);
     if (!f || f.role !== "requester" || f.rec.stage !== "paid") return json({ error: "This link has expired. Use the account link in your latest email from us, or email hello@fakes.com." }, 401);
     tid = f.rec.tid; email = f.rec.email; c = { name: (f.rec.requester && f.rec.requester.name) || "", upn: email };
-    try { token = await appToken(env, tid); } catch (e) { return json({ error: "Microsoft 365 isn't answering right now. Please try again shortly." }, 503); }
+    // Google offices: the personal link is the only key; there's no Microsoft tenant to act in.
+    if (tid.startsWith("g:")) token = null;
+    else try { token = await appToken(env, tid); } catch (e) { return json({ error: "Microsoft 365 isn't answering right now. Please try again shortly." }, 503); }
   } else {
     if (!exchangeTokenOk(token)) return json({ error: "Please sign in with your Microsoft 365 admin account." }, 401);
     c = claimsOf(token); tid = c.tid.toLowerCase(); email = c.upn || c.unique_name || c.email || "";
@@ -118,9 +120,14 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, install, note, org: clients[tid].name, users, billed: billable(users), refCode: clients[tid].refCode });
   }
 
+  const nameOf = () => (tid.startsWith("g:") ? Promise.resolve((existing && existing.name) || tid.slice(2)) : orgName(token, tid));
+  const google = tid.startsWith("g:");
+  if (google && ["quote", "checkout", "activate", "update", "install"].includes(b.action))
+    return json({ error: b.action === "update" ? "For Gmail offices, the number of people is set by how many use the button. To change it, email hello@fakes.com." : "Not available for Gmail offices." }, 400);
+
   if (b.action === "status") {
     let org;
-    try { org = await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    try { org = await nameOf(); } catch (e) { return json({ error: friendly(e) }, 400); }
     if (!existing) return json({ org, admin: email, status: "none" });
     if (existing.billing !== "stripe") return json({ org: existing.name, admin: email, status: "managed", active: !!existing.active });
     if (!existing.refCode) { existing.refCode = newRefCode(); clients[tid] = existing; await saveClients(env, clients); }
@@ -133,6 +140,7 @@ export async function onRequestPost({ request, env }) {
       org: existing.name, admin: email, status: sub ? sub.status : (existing.stripe.status || "unknown"), active: !!existing.active, mode,
       users: existing.users, billed: billable(existing.users), monthly: quoteFor(existing.users).monthly,
       nextBill: sub && !sub.cancel_at_period_end ? periodEnd : null, endsOn: sub && sub.cancel_at_period_end ? (sub.cancel_at || periodEnd) : null,
+      kind: google ? "google" : "microsoft", installUrl: google ? env.GMAIL_INSTALL_URL || null : undefined,
       installed: existing.installed !== false, refCode: existing.refCode, referred,
       pay: existing.pay ? { funding: existing.pay.funding, cardFee: !!existing.pay.cardFee } : null, tax: taxOn(env),
       cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), on: cardFeeOn(env), percent: Math.round(cardFeeRate(existing.users) * 1000) / 10 } : null,
@@ -142,18 +150,18 @@ export async function onRequestPost({ request, env }) {
   if (!existing || existing.billing !== "stripe") return json({ error: "No subscription found for your organization." }, 404);
 
   if (b.action === "refer") {
-    try { await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    try { await nameOf(); } catch (e) { return json({ error: friendly(e) }, 400); }
     const r = await sendReferrals(env, { tid, client: existing, fromName: c.name || "", fromEmail: email, to: b.emails });
     return json(r, r.error ? 400 : 200);
   }
 
   if (b.action === "portal") {
-    try { await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    try { await nameOf(); } catch (e) { return json({ error: friendly(e) }, 400); }
     try { return json({ url: await billingPortalUrl(env, existing.stripe.customer, origin + "/account") }); }
     catch (e) { return json({ error: "Stripe: " + e.message }, 503); }
   }
   if (b.action === "cancel" || b.action === "resume") {
-    try { await orgName(token, tid); } catch (e) { return json({ error: friendly(e) }, 400); }
+    try { await nameOf(); } catch (e) { return json({ error: friendly(e) }, 400); }
     try {
       const sub = b.action === "cancel" ? await cancelAtPeriodEnd(env, existing) : await resumeSubscription(env, existing);
       clients[tid] = { ...existing, stripe: { ...existing.stripe, cancelAt: b.action === "cancel" ? (sub && sub.cancel_at) : null } };
