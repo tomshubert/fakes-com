@@ -27,7 +27,7 @@ async function bump(env, key, max) {
   return true;
 }
 async function send(env, to, subject, text, replyTo, html) {
-  return sendMail(env, { to, subject, text, html, replyTo, fromName: "Fakes.com for Offices" });
+  return sendMail(env, { to, subject, text, html, replyTo, fromName: "Check with Fakes" });
 }
 const FOOT = "\n\nFakes.com\nFAKES.COM, PO Box 8922, Calabasas, CA 91372-8922";
 

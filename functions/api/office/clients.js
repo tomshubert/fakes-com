@@ -87,7 +87,7 @@ export async function onRequestPost({ request, env }) {
     let notified = null;
     if (to) {
       try {
-        await sendMail(env, { to, fromName: "Fakes.com for Offices", subject: "You're approved to sign up for Check with Fakes",
+        await sendMail(env, { to, fromName: "Check with Fakes", subject: "You're approved to sign up for Check with Fakes",
           text: `Hello,\n\nThanks for your patience. ${c.name} can now sign up for Check with Fakes: https://inbox.fakes.com/signup\n\nQuestions: reply to this email.\n\nFakes.com\nFAKES.COM, PO Box 8922, Calabasas, CA 91372-8922`,
           html: brandedEmail({ kicker: "Review complete", title: "You're approved to sign up",
             paras: ["Hello,", `Thanks for your patience. <b>${esc(c.name)}</b> can now sign up for the <b>Check with Fakes</b> button in Outlook.`],

@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
           html: brandedEmail({ kicker: "Needs your review", title: `${existing.name} tried to sign up again`,
             paras: [`This organization is blocked, and its admin <b>${esc(email)}</b> just tried to sign up${users != null ? ` (${users} user mailboxes)` : ""}.`,
               `To let them sign up, edit <b>${esc(existing.name)}</b> in the console and click <b>Unblock</b>. They'll get an email saying they're approved. To keep them blocked, do nothing.`],
-            button: { label: "Open the console", url: "https://console.fakes.com/" }, label: "Office review" }), fromName: "Fakes.com for Offices" });
+            button: { label: "Open the console", url: "https://console.fakes.com/" }, label: "Office review" }), fromName: "Check with Fakes" });
       } catch (e) { console.error("blocked notice", e.message); }
     }
     return json({ status: "restricted", org: existing.name, admin: email }, 200);
