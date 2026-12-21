@@ -89,6 +89,8 @@
 .ib .grid3>div{min-width:0}
 .ib .plans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .ib .plan{border:2px solid var(--ink);border-radius:10px;padding:22px;background:var(--card,var(--paper));display:flex;flex-direction:column;gap:6px;min-width:0}
+.ib .plan .tag{font-size:15px;font-weight:600;color:var(--blue)}
+.ib .plan h3{font-size:32px;margin:0}
 .ib .plan .price{font-family:var(--display);font-size:38px;font-weight:700;line-height:1}
 .ib .plan .per{color:var(--ink-2);font-size:15px}
 .ib .plan ul{padding-left:20px;margin:10px 0 16px;flex:1}
@@ -165,7 +167,7 @@
   <div class="plans">
     <div class="plan">
       <p class="tag">For me</p>
-      <h3 style="font-size:24px">Personal</h3>
+      <h3>Personal</h3>
       <p class="price">$25 <span class="per">a year</span></p>
       <p class="per">Per person. Plus any sales tax.</p>
       <ul>
@@ -179,7 +181,7 @@
     </div>
     <div class="plan">
       <p class="tag">For my office</p>
-      <h3 style="font-size:24px">Enterprise</h3>
+      <h3>Enterprise</h3>
       <p class="price">$1.50 <span class="per">a person a month</span></p>
       <p class="per">5-person minimum. Plus any sales tax.</p>
       <ul>
