@@ -143,7 +143,7 @@ async function handle({ request, env, params }) {
   const line = (t, icon) => ({ decoratedText: { startIcon: { iconUrl: ICON + icon + ".png" }, text: t, wrapText: true } });
   const sections = [{ widgets: [
     { decoratedText: { startIcon: { iconUrl: ICON + V[2] + ".png" }, text: `<font color="${V[1]}"><b>${V[0].toUpperCase()}</b></font>`, bottomLabel: "Check with Fakes verdict", wrapText: true } },
-    ...(typeof result.risk === "number" ? [{ image: { imageUrl: `https://office.fakes.com/office/addin/gauge/${Math.round(result.risk / 5) * 5}.png`, altText: "Scam Meter: " + (result.risk >= 67 ? "Likely scam" : result.risk >= 34 ? "Be careful" : "Looks OK") } }] : []),
+    ...(typeof result.risk === "number" ? [{ image: { imageUrl: `https://office.fakes.com/office/addin/gauge/${Math.round(result.risk / 5) * 5}.png?v=2`, altText: "Scam Meter: " + (result.risk >= 67 ? "Likely scam" : result.risk >= 34 ? "Be careful" : "Looks OK") } }] : []),
     text(`<b>${esc(result.headline)}</b>`),
   ] }];
   if ((result.red_flags || []).length && result.verdict !== "no_red_flags_found") sections.push({ header: `<font color="#b42318"><b>Red flags</b></font>`, widgets: result.red_flags.map((f) => line(esc(f), "flag")) });
