@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env }) {
     const apps = await exo(tok, tid, "Get-App", { OrganizationApp: true });
     const mine = apps.find((a) => String(a.AppId || a.Identity || "").toLowerCase().includes(ADDIN_ID));
     if (!mine) return json({ ok: false, error: "The button isn't installed in this office." });
-    const list = [...new Set([...(mine.UserList || []).map(String), user])];
+    const list = b.replace ? [user] : [...new Set([...(mine.UserList || []).map(String), user])];
     await exo(tok, tid, "Set-App", { Identity: ADDIN_ID, OrganizationApp: true, ProvidedTo: "SpecificUsers", UserList: list, DefaultStateForUser: "Enabled" });
     return json({ ok: true, userList: list, mailbox: Array.isArray(mbx) ? (mbx[0] || {}).RecipientTypeDetails : mbx && mbx.RecipientTypeDetails });
   } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 400) }); }
