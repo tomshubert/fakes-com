@@ -1,0 +1,21 @@
+{
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/gmail.addons.execute",
+    "https://www.googleapis.com/auth/gmail.addons.current.message.action",
+    "https://www.googleapis.com/auth/userinfo.email"
+  ],
+  "addOns": {
+    "common": {
+      "name": "Check with Fakes",
+      "logoUrl": "https://office.fakes.com/office/addin/icon-128.png",
+      "layoutProperties": { "primaryColor": "#1f4e79" },
+      "homepageTrigger": { "runFunction": "https://office.fakes.com/api/gmail/home" },
+      "openLinkUrlPrefixes": ["https://office.fakes.com", "https://fakes.com"]
+    },
+    "gmail": {
+      "contextualTriggers": [
+        { "unconditional": {}, "onTriggerFunction": "https://office.fakes.com/api/gmail/home" }
+      ]
+    }
+  }
+}
