@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- PREVIEW: not linked from fakes.com and hidden from search engines until Tom says it's live. -->
+<meta name="robots" content="noindex">
+<title>Check with Fakes: a scam-check button for your inbox</title>
+<meta name="description" content="Not sure about an email? Click Check with Fakes in Gmail or Outlook and get a plain-English answer in about 20 seconds: is it a scam, why, and what to do.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fakes.com/assets/site.css">
+<style>
+.ib{--w:1040px}
+.ib .in{max-width:var(--w);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ib section{padding-block:48px;border-bottom:1px solid var(--rule)}
+.ib h1{font-family:var(--display);font-size:clamp(34px,6vw,54px);line-height:1.05;margin:10px 0 16px;text-wrap:balance;max-width:16ch}
+.ib h2{font-family:var(--display);font-size:clamp(26px,4vw,34px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+.ib h3{font-family:var(--display);font-size:20px;margin:0 0 6px}
+.ib p,.ib li{max-width:65ch;line-height:1.6}
+.ib .lede{font-size:19px;color:var(--ink-2);max-width:56ch}
+.ib .muted{color:var(--ink-2)}
+.ib .hero{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:center}
+.ib .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.ib .tag{font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+/* the sample verdict panel */
+.ib .panel{border:1px solid var(--rule);border-radius:10px;background:var(--card,var(--paper));box-shadow:0 1px 0 var(--rule);overflow:hidden;min-width:0}
+.ib .panel .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--band);color:var(--band-ink);font-weight:700}
+.ib .panel .bar img{width:18px;height:21px}
+.ib .panel .body{padding:14px 16px 16px}
+.ib .verdict{display:inline-block;font-weight:700;padding:4px 10px;border-radius:4px;background:var(--fake-soft);color:var(--fake);border:1px solid var(--fake)}
+.ib .panel ul{margin:8px 0 10px;padding-left:20px}
+.ib .panel li{margin:4px 0;font-size:15px}
+.ib .panel .mail{font-family:var(--mono);font-size:13px;color:var(--ink-2);border-bottom:1px dashed var(--rule);padding-bottom:10px;margin-bottom:10px;word-break:break-word}
+.ib .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;padding:0;list-style:none}
+.ib .steps li{border-top:3px solid var(--ink);padding-top:12px;max-width:none}
+.ib .steps li::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);color:var(--ink-2);display:block;margin-bottom:4px}
+.ib .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ib .grid3>div{min-width:0}
+.ib .plans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ib .plan{border:2px solid var(--ink);border-radius:10px;padding:22px;background:var(--card,var(--paper));display:flex;flex-direction:column;gap:6px;min-width:0}
+.ib .plan .price{font-family:var(--display);font-size:38px;font-weight:700;line-height:1}
+.ib .plan .per{color:var(--ink-2);font-size:15px}
+.ib .plan ul{padding-left:20px;margin:10px 0 16px;flex:1}
+.ib .plan li{margin:5px 0}
+.ib .plan .btn{align-self:flex-start}
+.ib .works{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ib .works div{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;background:var(--card,var(--paper))}
+.ib details{border-top:1px solid var(--rule);padding:14px 0}
+.ib details:last-of-type{border-bottom:1px solid var(--rule)}
+.ib summary{cursor:pointer;font-weight:700;font-size:17px}
+.ib details p{margin:10px 0 0}
+.ib .final{text-align:left}
+@media (max-width:820px){.ib .hero,.ib .plans,.ib .steps,.ib .grid3{grid-template-columns:1fr}.ib .hero{gap:28px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="https://fakes.com/"><img src="/favicon.svg" alt="" width="22" height="26" style="vertical-align:middle"> <b>FAKES.COM</b></a> <span class="label">Check with Fakes</span></div></header>
+<main class="ib">
+
+<section><div class="in hero">
+  <div>
+    <p class="tag">For Gmail and Outlook</p>
+    <h1>Not sure about an email? Check with Fakes.</h1>
+    <p class="lede">A scam-check button right in your inbox. Open the email, click <b>Check with Fakes</b>, and in about 20 seconds you get a plain-English answer: does it look like a scam, why, and what to do next.</p>
+    <div class="ctas"><a class="btn" href="#plans">See plans</a> <a class="btn ghost" href="#how">How it works</a></div>
+    <p class="muted" style="margin-top:14px">Keep your inbox in check. From $25 a year for one person, or $1.50 a person a month for offices.</p>
+  </div>
+  <div class="panel" role="img" aria-label="Example of the Check with Fakes panel next to an email. It shows the verdict Likely scam with three red flags and what to do.">
+    <div class="bar"><img src="/favicon.svg" alt="">Check with Fakes</div>
+    <div class="body">
+      <p class="mail">From: "Account Security" &lt;alerts@secure-billing.example&gt;<br>Subject: Your payment was declined, act within 24 hours</p>
+      <span class="verdict">Likely scam</span>
+      <p style="margin:10px 0 4px"><b>This isn't from the company it names.</b></p>
+      <ul>
+        <li>The sender's address doesn't belong to the company</li>
+        <li>The button goes to a look-alike website</li>
+        <li>It rushes you with a 24-hour deadline</li>
+      </ul>
+      <p style="margin:0;font-size:15px"><b>What to do:</b> don't click or reply. Delete it. If you're worried about your account, go to the company's site yourself.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="how"><div class="in">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>Open the email</h3><p>Anything that feels off: a "payment failed" notice, a package that needs a fee, a boss asking for gift cards, new wire instructions.</p></li>
+    <li><h3>Click the button</h3><p><b>Check with Fakes</b> sits next to your email in Gmail and Outlook. One click sends just that one email to be checked.</p></li>
+    <li><h3>Read the answer</h3><p>A clear verdict, the red flags it found, and simple steps: delete it, report it, or what to do if you already clicked.</p></li>
+  </ol>
+</div></section>
+
+<section><div class="in">
+  <h2>What it looks at</h2>
+  <p class="muted">The things that give scams away, including the ones you can't see by just reading the email.</p>
+  <div class="grid3">
+    <div><h3>Who really sent it</h3><p>The real sender behind the display name, and whether the email passed the checks that show it came from where it claims.</p></div>
+    <div><h3>Where the links go</h3><p>The actual destinations behind buttons and links, and whether they lead to look-alike sites.</p></div>
+    <div><h3>What it asks you to do</h3><p>Pressure, deadlines, gift cards, password resets, payment changes and other classic scam moves.</p></div>
+  </div>
+</div></section>
+
+<section id="plans"><div class="in">
+  <h2>Plans</h2>
+  <div class="plans">
+    <div class="plan">
+      <p class="tag">For me</p>
+      <h3 style="font-size:24px">Personal</h3>
+      <p class="price">$25 <span class="per">a year</span></p>
+      <p class="per">Plus any sales tax. One person.</p>
+      <ul>
+        <li>Your own Gmail (including @gmail.com) or Outlook, Outlook.com and Hotmail</li>
+        <li>Advice written for people at home: what to do if you already clicked, paid or typed a password</li>
+        <li>Pay by card once a year. Cancel any time.</li>
+      </ul>
+      <a class="btn" href="https://office.fakes.com/personal">Get it for me</a>
+    </div>
+    <div class="plan">
+      <p class="tag">For my office</p>
+      <h3 style="font-size:24px">Office</h3>
+      <p class="price">$1.50 <span class="per">a person a month</span></p>
+      <p class="per">5-person minimum. Plus any sales tax.</p>
+      <ul>
+        <li>Everyone at the office, on Microsoft 365 (Outlook) or Google Workspace (Gmail)</li>
+        <li>Anyone can start the sign-up; your IT admin approves or installs it once for everyone</li>
+        <li>Pay monthly by bank account or card (credit cards may add a fee of up to 3%). First month prorated. Cancel any time.</li>
+      </ul>
+      <a class="btn" href="https://office.fakes.com/">Get it for my office</a>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:16px">More than 50 people? Email <b>hello@fakes.com</b> for a quote. Just want to check one message? That's always free at <a href="https://fakes.com/check">fakes.com/check</a>.</p>
+</div></section>
+
+<section><div class="in">
+  <h2>Where it works</h2>
+  <div class="works">
+    <div><h3>Gmail</h3><p>Personal @gmail.com accounts and Google Workspace. The button is the shield in Gmail's right-hand side panel.</p></div>
+    <div><h3>Outlook at work</h3><p>Microsoft 365 work accounts. The button is on the ribbon, or under <b>Apps</b> or the <b>…</b> menu.</p></div>
+    <div><h3>Outlook.com and Hotmail</h3><p>Personal Microsoft accounts, in Outlook on the web and the new Outlook.</p></div>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <h2>Private by design</h2>
+  <ul>
+    <li><b>It only sees the email you choose.</b> Fakes.com can't read your mailbox. Nothing is checked until you click the button.</li>
+    <li><b>The email isn't kept.</b> It's checked and then discarded. We keep only how many emails each person checked, for billing.</li>
+    <li><b>No new password.</b> You use your normal Google or Microsoft sign-in.</li>
+    <li><b>Payments by Stripe.</b> Fakes.com never sees your card or bank details.</li>
+  </ul>
+</div></section>
+
+<section><div class="in">
+  <h2>Questions</h2>
+  <details><summary>Can it be wrong?</summary><p>Yes. It gives an automated opinion, and no checker is perfect. It's a second pair of eyes, not a guarantee. When in doubt, contact the company or person another way, using a phone number or website you already know.</p></details>
+  <details><summary>What if it says the email is a scam?</summary><p>Don't click, reply or open attachments; just delete it. If you already clicked, typed a password or paid, the panel tells you what to do next, like changing that password and calling your bank.</p></details>
+  <details><summary>Does it work on my phone?</summary><p>It's made for Gmail and Outlook on a computer. On a phone, you can still check any message for free at fakes.com/check.</p></details>
+  <details><summary>We use a shared mailbox at work. Does it work there?</summary><p>The button shows up in each person's own Outlook. People who open a shared mailbox can use it from their own mailbox.</p></details>
+  <details><summary>How do I cancel?</summary><p>Any time, from the account link in your welcome email, or by emailing hello@fakes.com. It keeps working until the end of the period you've paid for, and you aren't charged again.</p></details>
+  <details><summary>Who is Fakes.com?</summary><p>Fakes.com is a free site that helps people spot scams, fake messages and counterfeit goods, with daily scam alerts from government agencies and police. Check with Fakes is how we keep the lights on.</p></details>
+</div></section>
+
+<section class="final"><div class="in">
+  <h2>Keep your inbox in check</h2>
+  <div class="ctas"><a class="btn" href="https://office.fakes.com/personal">Get it for me ($25 a year)</a> <a class="btn ghost" href="https://office.fakes.com/">Get it for my office</a></div>
+  <p class="muted" style="margin-top:14px">Questions: <b>hello@fakes.com</b>. <a href="https://office.fakes.com/terms">Terms</a>.</p>
+</div></section>
+
+</main>
+</body>
+</html>

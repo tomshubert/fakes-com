@@ -27,6 +27,13 @@ export async function onRequest(ctx) {
     if (path.startsWith("/api/office/") || path.startsWith("/office/") || path === "/favicon.svg") return ctx.next();
     return Response.redirect("https://console.fakes.com/", 302);
   }
+  // inbox.fakes.com: the Check with Fakes landing page (office/inbox.html). PREVIEW until Tom says it's live:
+  // not linked from fakes.com, noindex, and the custom domain isn't attached yet (office.fakes.com/inbox works).
+  if (url.hostname === "inbox.fakes.com") {
+    if (path === "/" || path === "/index.html") return ctx.env.ASSETS.fetch(new URL("/office/inbox.html", url));
+    if (path === "/favicon.svg") return ctx.next();
+    return Response.redirect("https://inbox.fakes.com/", 302);
+  }
   const office = url.hostname === "office.fakes.com";
   // The old console address: sign-in pop-ups and Microsoft's approval page come back here, so it stays,
   // but people are sent on (office/auth.html).
@@ -34,7 +41,7 @@ export async function onRequest(ctx) {
     return ctx.env.ASSETS.fetch(new URL("/office/auth.html", url));
   }
   // Short addresses on office.fakes.com: /signup, /start, /terms, /account and /optout.
-  if (office && (path === "/signup" || path === "/terms" || path === "/account" || path === "/optout" || path === "/start" || path === "/personal")) {
+  if (office && (path === "/signup" || path === "/terms" || path === "/account" || path === "/optout" || path === "/start" || path === "/personal" || path === "/inbox")) {
     return ctx.env.ASSETS.fetch(new URL("/office" + path + url.search, url));
   }
   if (office && (path === "/office/signup" || path === "/office/terms")) {
