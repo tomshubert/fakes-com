@@ -28,7 +28,7 @@ export async function onRequest(ctx) {
     return Response.redirect("https://console.fakes.com/", 302);
   }
   // inbox.fakes.com: the Check with Fakes landing page (office/inbox.html). PREVIEW until Tom says it's live:
-  // not linked from fakes.com, noindex, and the custom domain isn't attached yet (office.fakes.com/inbox works).
+  // not linked from fakes.com and noindex (custom domain attached Dec 20, 2026; office.fakes.com/inbox shows it too).
   if (url.hostname === "inbox.fakes.com") {
     if (path === "/" || path === "/index.html") return ctx.env.ASSETS.fetch(new URL("/office/inbox.html", url));
     if (path === "/favicon.svg") return ctx.next();
