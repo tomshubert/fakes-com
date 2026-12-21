@@ -136,11 +136,17 @@ async function handle({ request, env, params }) {
     if (cacheKey) await env.LIMITS.put(cacheKey, JSON.stringify(result), { expirationTtl: 60 * 60 * 24 * 30 });
   }
 
-  const V = { likely_scam: ["Likely scam", "#b42318"], suspicious: ["Suspicious", "#b54708"], no_red_flags_found: ["No red flags found", "#067647"], cant_tell: ["Can't tell", "#475467"] }[result.verdict] || ["Result", "#475467"];
-  const list = (arr) => (arr || []).map((x) => "• " + esc(x)).join("<br>");
-  const sections = [{ widgets: [text(`<font color="${V[1]}"><b>${V[0]}</b></font>`), text(esc(result.headline))] }];
-  if ((result.red_flags || []).length) sections.push({ header: "Red flags", widgets: [text(list(result.red_flags))] });
-  if ((result.what_to_do || []).length) sections.push({ header: "What to do", widgets: [text(list(result.what_to_do))] });
+  // Colored, scannable result: a big verdict line with its icon, then each red flag and each step on its own
+  // line with a red "!" or a blue check (icons in office/addin/icons/).
+  const ICON = "https://office.fakes.com/office/addin/icons/";
+  const V = { likely_scam: ["Likely scam", "#b42318", "scam"], suspicious: ["Suspicious", "#b54708", "suspicious"], no_red_flags_found: ["No red flags found", "#067647", "ok"], cant_tell: ["Can't tell", "#475467", "unsure"] }[result.verdict] || ["Result", "#475467", "unsure"];
+  const line = (t, icon) => ({ decoratedText: { startIcon: { iconUrl: ICON + icon + ".png" }, text: t, wrapText: true } });
+  const sections = [{ widgets: [
+    { decoratedText: { startIcon: { iconUrl: ICON + V[2] + ".png" }, text: `<font color="${V[1]}"><b>${V[0].toUpperCase()}</b></font>`, bottomLabel: "Check with Fakes verdict", wrapText: true } },
+    text(`<b>${esc(result.headline)}</b>`),
+  ] }];
+  if ((result.red_flags || []).length) sections.push({ header: `<font color="#b42318"><b>Red flags</b></font>`, widgets: result.red_flags.map((f) => line(esc(f), "flag")) });
+  if ((result.what_to_do || []).length) sections.push({ header: `<font color="#1f63a8"><b>What to do</b></font>`, widgets: result.what_to_do.map((f) => line(esc(f), "step")) });
   if (result.verdict === "no_red_flags_found") sections.push({ widgets: [text('<font color="#6b7280">No red flags isn\'t a guarantee. If it asks for money, a password or a quick decision, check with the sender another way.</font>')] });
   sections.push(footer);
   return actionReply(card(V[0], sections, org));

@@ -65,7 +65,7 @@ function render(d) {
     ${list("What to do", d.what_to_do)}
     ${d.how_to_verify ? `<h3>How to check for sure</h3><p>${esc(d.how_to_verify)}</p>` : ""}
     <div class="fb" id="fb"><span>Was this right?</span> <button type="button" data-v="up">Yes</button> <button type="button" data-v="wrong">No, it's wrong</button></div>
-    <p class="who">${d.cached ? "Already checked (saved result). " : ""}${(d.verdict === "likely_scam" || d.verdict === "suspicious") && !d.cached ? "Your IT person has been notified. " : ""}${esc(d.org || "")}</p>`);
+    <p class="who">${d.cached ? "Already checked (saved result). " : ""}${(d.verdict === "likely_scam" || d.verdict === "suspicious") && !d.cached && d.org !== "Personal plan" ? "Your IT person has been notified. " : ""}${esc(d.org || "")}</p>`);
 }
 
 async function run() {
