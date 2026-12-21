@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check with Fakes for Gmail and Outlook: personal plan</title>
+<meta name="description" content="A one-click scam check for your own Gmail, Outlook.com or Hotmail inbox. $25 a year.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fakes.com/assets/site.css">
+<style>
+.office{max-width:720px;margin:0 auto;padding:40px 20px 60px}
+.office h1{font-family:var(--display);font-size:40px;line-height:1.1;margin:8px 0 12px;text-wrap:balance}
+.office ol li,.office ul li{margin:6px 0}
+.office .note{background:var(--paper-2);border-left:4px solid var(--blue);padding:12px 16px;margin:20px 0}
+.office .btn[disabled]{opacity:.6;cursor:wait}
+.office .msg{color:var(--red,var(--ink));min-height:1.2em}
+.office .muted{color:var(--ink2)}
+.office table.price{border-collapse:collapse;width:100%;margin:12px 0}
+.office table.price th,.office table.price td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.office table.price td{text-align:right}
+.office .check{display:flex;gap:10px;align-items:flex-start;margin:14px 0}
+.office .check input{margin-top:4px;width:18px;height:18px}
+.office [hidden]{display:none!important}
+.office input[type=email]{display:block;width:100%;max-width:420px;box-sizing:border-box;font:inherit;padding:10px 12px;margin:6px 0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--card,var(--paper));color:var(--ink)}
+.office .trap{position:absolute;left:-9999px}
+.office .wait{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:12px 0;border:1px solid var(--rule);border-radius:8px;background:var(--card,var(--paper))}
+.office .spin{flex:none;width:28px;height:28px;border-radius:50%;border:4px solid var(--rule);border-top-color:var(--blue);animation:fk-spin .9s linear infinite}
+@keyframes fk-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.office .spin{animation:none}}
+dialog.pop{max-width:680px;width:calc(100% - 32px);max-height:85vh;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+dialog.pop.pay{max-width:1040px}
+dialog.pop::backdrop{background:rgba(0,0,0,.45)}
+dialog.pop .bar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
+dialog.pop .body{padding:4px 22px 22px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding:14px 20px"><a href="https://fakes.com/"><img src="/favicon.svg" alt="" width="22" height="26" style="vertical-align:middle"> <b>FAKES.COM</b></a> <span class="label" style="margin-left:8px">personal plan</span></div></header>
+<main class="office">
+  <p class="label">For your own inbox</p>
+  <h1 id="h1">Check a suspicious email with one click</h1>
+  <div id="view" aria-live="polite">
+    <p>Add the <b>Check with Fakes</b> button to your own Gmail, Outlook.com, Hotmail or Outlook inbox. Open an email that looks off, click the button, and in about 20 seconds it tells you in plain English whether it looks like a scam, why, and what to do.</p>
+    <table class="price"><tbody>
+      <tr><th scope="row">Price</th><td><b>$25 a year</b>, plus any sales tax</td></tr>
+      <tr><th scope="row">Works in</th><td>Gmail (including @gmail.com) and Outlook (including Outlook.com and Hotmail)</td></tr>
+      <tr><th scope="row">Covers</th><td>One person, using their own email address</td></tr>
+    </tbody></table>
+    <form id="pForm" novalidate>
+      <label for="pEmail"><b>Your email address</b></label>
+      <input id="pEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@gmail.com">
+      <p class="muted" style="margin-top:0">Use the address you'll check emails in. We'll email you a link to continue.</p>
+      <label class="check"><input type="checkbox" id="pNews" checked> <span>Also send me Fakes.com's free weekly email about the scams going around. Unsubscribe any time.</span></label>
+      <label class="trap" aria-hidden="true">Website <input id="pWebsite" tabindex="-1" autocomplete="off"></label>
+      <p><button type="submit" class="btn" id="pGo">Continue</button></p>
+      <p class="msg" id="pMsg" role="status"></p>
+    </form>
+    <p class="muted">For a whole office on Microsoft 365 or Google Workspace, see <a href="https://office.fakes.com/">Fakes.com for Offices</a> ($1.50 per person a month). <a href="/terms">Terms</a>.</p>
+  </div>
+  <p class="note">Questions: <b>hello@fakes.com</b>. Anyone can still check messages for free at <a href="https://fakes.com/check">fakes.com/check</a>.</p>
+</main>
+<dialog class="pop" id="pop" aria-labelledby="popTitle">
+  <div class="bar"><button type="button" class="btn" id="popClose">Close</button></div>
+  <div class="body" id="popBody"></div>
+</dialog>
+<dialog class="pop pay" id="payDlg" aria-label="Secure payment">
+  <div class="bar"><span style="margin-right:auto;font-weight:600">Secure payment by Stripe</span><button type="button" class="btn ghost" id="payClose">Cancel</button></div>
+  <div class="body"><div id="payBox" style="min-height:420px"></div></div>
+</dialog>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
+  var q = new URLSearchParams(location.search), T = q.get("t") || "", S = null;
+  var api = function (body) { return fetch("/api/personal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ t: T }, body)) })
+    .then(function (r) { return r.json(); }).catch(function () { return { error: "Something went wrong. Please try again." }; }); };
+  var view = function (html, h1) { $("view").innerHTML = html; if (h1) $("h1").textContent = h1; };
+  var wait = function (t) { return '<div class="wait" role="status"><span class="spin" aria-hidden="true"></span><span>' + t + "</span></div>"; };
+  var day = function (s) { return new Date(s * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
+
+  // 1. No link yet: the email form.
+  var f = $("pForm");
+  if (!T) f.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var email = $("pEmail").value.trim(), msg = $("pMsg");
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Please enter your email address."; $("pEmail").focus(); return; }
+    $("pGo").disabled = true; msg.textContent = "Sending…";
+    var r = await api({ action: "begin", email: email, newsletter: $("pNews").checked, website: $("pWebsite").value });
+    $("pGo").disabled = false;
+    if (r.error) { msg.textContent = r.error; return; }
+    f.innerHTML = "<p><b>Check your inbox.</b> We've emailed <b>" + esc(r.email) + "</b> a link to confirm it's you and continue. It should arrive within a minute; check your junk or spam folder if you don't see it.</p>";
+  });
+
+  function installHtml() {
+    var l = S.install || {};
+    return "<h2>Add the button</h2><ul>" +
+      "<li><b>Gmail:</b> " + (l.gmail ? 'open <a href="' + esc(l.gmail) + '" target="_blank" rel="noopener">the Gmail install page</a>, click <b>Install</b> and <b>Allow</b>. The button is the shield icon in Gmail\u2019s right-hand side panel.' : "we\u2019ll email you the install link within one business day.") + "</li>" +
+      "<li><b>Outlook, Outlook.com or Hotmail:</b> " + (l.outlook ? 'open <a href="' + esc(l.outlook) + '" target="_blank" rel="noopener">the Outlook install page</a> and click <b>Get it now</b>. Then open an email and click <b>Check with Fakes</b> (in some versions it\u2019s under <b>Apps</b> or the <b>\u2026</b> menu).' : "we\u2019ll email you the install link as soon as Microsoft\u2019s add-in store has it.") + "</li></ul>" +
+      "<p>Use the button while signed in as <b>" + esc(S.email) + "</b>.</p>";
+  }
+
+  function render(extra) {
+    extra = extra || "";
+    if (S.active) {
+      view(extra + "<p><b>" + esc(S.email) + "</b> has the personal plan. " +
+        (S.cancelAtPeriodEnd ? "It\u2019s canceled and works until <b>" + day(S.periodEnd) + "</b>." : S.periodEnd ? "It renews on <b>" + day(S.periodEnd) + "</b> for $" + S.price + " plus any tax." : "") + "</p>" + installHtml() +
+        '<h2>Your account</h2><p><button type="button" class="btn" id="portal">Card, receipts and invoices</button> ' +
+        (S.cancelAtPeriodEnd ? '<button type="button" class="btn ghost" id="resume">Keep my subscription</button>' : '<button type="button" class="btn ghost" id="cancel">Cancel</button>') + '</p>' +
+        '<div class="note" id="cBox" hidden><p>Cancel? The button keeps working until ' + (S.periodEnd ? day(S.periodEnd) : "the end of your paid year") + ", then stops. You won\u2019t be charged again. Paid years aren\u2019t refunded.</p><p><button type=\"button\" class=\"btn\" id=\"cYes\">Yes, cancel</button> <button type=\"button\" class=\"btn ghost\" id=\"cNo\">Go back</button></p></div>" +
+        '<p class="msg" id="aMsg" role="status"></p>', "You\u2019re all set");
+      $("portal").addEventListener("click", async function () { $("aMsg").textContent = "Opening…"; var r = await api({ action: "portal" }); if (r.url) location.href = r.url; else $("aMsg").textContent = r.error || "Couldn\u2019t open it."; });
+      if ($("cancel")) { $("cancel").addEventListener("click", function () { $("cBox").hidden = false; $("cYes").focus(); }); $("cNo").addEventListener("click", function () { $("cBox").hidden = true; });
+        $("cYes").addEventListener("click", async function () { var r = await api({ action: "cancel" }); if (r.error) { $("aMsg").textContent = r.error; return; } S = await api({ action: "state" }); render('<p class="note">Canceled. You won\u2019t be charged again.</p>'); }); }
+      if ($("resume")) $("resume").addEventListener("click", async function () { var r = await api({ action: "resume" }); if (r.error) { $("aMsg").textContent = r.error; return; } S = await api({ action: "state" }); render('<p class="note">Your subscription will continue.</p>'); });
+      return;
+    }
+    view(extra + '<p class="label">Last step</p><h2>Your price</h2><p><b>' + esc(S.email) + "</b> is confirmed.</p>" +
+      '<table class="price"><tbody><tr><th scope="row">Check with Fakes, personal plan</th><td><b>$' + S.price + "</b> a year</td></tr>" +
+      '<tr><th scope="row">Covers</th><td>' + esc(S.email) + ", in Gmail and Outlook</td></tr></tbody></table>" +
+      '<p class="muted">' + (S.tax ? "Plus sales tax where it applies. " : "") + "Renews every year until you cancel; cancel any time from this page.</p>" +
+      (S.mode === "test" ? '<p class="note">Test mode: no real card is charged.</p>' : "") +
+      '<label class="check"><input type="checkbox" id="accept"> <span>I accept the <a href="/terms">terms</a>.</span></label>' +
+      '<p><button type="button" class="btn big" id="pay">Continue to payment</button></p><p class="muted">You pay on Stripe\u2019s secure page. Fakes.com never sees your card.</p><p class="msg" id="payMsg" role="status"></p>', "Finish your subscription");
+    $("pay").addEventListener("click", pay);
+  }
+
+  var stripeJs;
+  function loadStripe() { if (window.Stripe) return Promise.resolve(); return stripeJs || (stripeJs = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.onload = ok; s.onerror = function () { stripeJs = null; no(new Error("Stripe didn\u2019t load")); }; document.head.appendChild(s); })); }
+  async function pay() {
+    if (!$("accept").checked) { $("payMsg").textContent = "Please tick the box to accept the terms."; $("accept").focus(); return; }
+    $("pay").disabled = true; $("payMsg").textContent = "Opening secure payment…";
+    if (S.pk) {
+      try {
+        await loadStripe();
+        var c = await api({ action: "checkout", accept: true, embedded: true });
+        if (c.error) throw new Error(c.error);
+        if (!c.clientSecret) throw new Error("no secret");
+        $("payBox").innerHTML = "";
+        var co = await window.Stripe(S.pk).initEmbeddedCheckout({ fetchClientSecret: async function () { return c.clientSecret; } });
+        co.mount($("payBox"));
+        $("payClose").onclick = function () { $("payDlg").close(); };
+        $("payDlg").addEventListener("close", function () { try { co.destroy(); } catch (e) {} $("pay").disabled = false; $("payMsg").textContent = ""; }, { once: true });
+        $("payDlg").showModal();
+        return;
+      } catch (e) { if (/already/i.test(e.message)) { $("payMsg").textContent = e.message; $("pay").disabled = false; return; } }
+    }
+    var h = await api({ action: "checkout", accept: true });
+    if (h.error || !h.url) { $("pay").disabled = false; $("payMsg").textContent = h.error || "Couldn\u2019t start the payment."; return; }
+    location.href = h.url;
+  }
+
+  async function init() {
+    if (!T) return;
+    if (!/^[0-9a-f]{36}$/.test(T)) return view('<p>This link isn\u2019t complete. Please open it straight from your email, or <a href="/personal">start again</a>.</p>');
+    view(wait("Loading…"), "Check with Fakes");
+    S = await api({ action: "state" });
+    if (S.error) return view("<p>" + esc(S.error) + '</p><p><a class="btn" href="/personal">Start again</a></p>');
+    var paid = q.get("paid");
+    history.replaceState(null, "", "/personal?t=" + T);
+    if (paid) {
+      view(wait("Finishing your subscription…"), "Almost there");
+      var r = await api({ action: "activate", session: paid });
+      if (r.error) return view('<p class="msg">' + esc(r.error) + '</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>');
+      S = await api({ action: "state" });
+      return render('<p class="note">Thank you! A welcome email with these steps is on its way.</p>');
+    }
+    render(q.get("canceled") ? '<p class="note">The payment was canceled. You can try again below.</p>' : "");
+  }
+
+  // terms open in a window over the page
+  document.addEventListener("click", async function (e) {
+    var a = e.target.closest && e.target.closest("a[href^='/terms']");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    try { var main = new DOMParser().parseFromString(await (await fetch("/terms")).text(), "text/html").querySelector("main"); $("popBody").innerHTML = main ? main.innerHTML : ""; var h = $("popBody").querySelector("h1"); if (h) h.id = "popTitle"; }
+    catch (x) { window.open(a.href, "_blank", "noopener"); return; }
+    $("pop").showModal(); $("popClose").focus();
+  });
+  $("popClose").addEventListener("click", function () { $("pop").close(); });
+  init().catch(function (e) { view("<p>Something went wrong loading this page: " + esc(e.message) + "</p>"); });
+})();
+</script>
+</body>
+</html>

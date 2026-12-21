@@ -5,6 +5,7 @@
 // user's ID token (who clicked; hd = their Google Workspace domain). Only paying offices are served: the
 // office console lists Google Workspace offices as "g:<domain>". Nothing from the email is stored; only
 // the same per-user counts as the Outlook button.
+import { activePersonal } from "../../../lib/personal.js";
 import { runCheck } from "../../../lib/checker.js";
 import { verifyGoogleIdToken } from "../../../lib/googleauth.js";
 import { enrolledOrg } from "../../../lib/office-clients.js";
@@ -40,13 +41,16 @@ function headerOf(raw, name) {
   return m ? m[1].trim() : "";
 }
 
+const PERSONAL_NOTE = `
+
+GMAIL ADD-ON, PERSONAL PLAN: This submission comes from the "Check with Fakes" add-on in Gmail, used by an individual on the Fakes.com personal plan for their own mailbox (often @gmail.com). The <saved_email> is the complete original message taken straight from their mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an ordinary person, not necessarily technical, with no IT department. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or paid, change that password, contact their bank or card company, and report it at reportfraud.ftc.gov.`;
 const NOTE = `
 
 GMAIL ADD-ON: This submission comes from the "Check with Fakes" add-on in Gmail at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or opened an attachment, tell their IT person right away.`;
 
 const NOT_ENROLLED = card("Check with Fakes", [{ widgets: [
-  text("<b>Your organization hasn't subscribed to Check with Fakes</b>, or its subscription has ended."),
-  text("An administrator can sign up at <a href=\"https://office.fakes.com\">office.fakes.com</a>. Anyone can still check a message for free at <a href=\"https://fakes.com/check\">fakes.com/check</a>."),
+  text("<b>This account doesn't have Check with Fakes yet</b>, or its subscription has ended."),
+  text("For yourself: <a href=\"https://office.fakes.com/personal\">get the personal plan</a> ($25 a year). For your whole office: <a href=\"https://office.fakes.com\">office.fakes.com</a>. Anyone can still check a message for free at <a href=\"https://fakes.com/check\">fakes.com/check</a>."),
 ] }]);
 
 async function who(env, body, fn) {
@@ -59,7 +63,7 @@ async function who(env, body, fn) {
   if (!allowed.includes(sys.email)) throw new Error("other deployment: " + sys.email);
   // 2) Who clicked.
   const u = await verifyGoogleIdToken(a.userIdToken, {});
-  return { email: String(u.email || "").toLowerCase(), name: u.name || "", sub: u.sub, hd: String(u.hd || "").toLowerCase(), sa: sys.email, scopes: a.authorizedScopes || null };
+  return { email: String(u.email || "").toLowerCase(), name: u.name || "", sub: u.sub, hd: String(u.hd || "").toLowerCase(), verified: u.email_verified === true || u.email_verified === "true", sa: sys.email, scopes: a.authorizedScopes || null };
 }
 
 async function handle({ request, env, params }) {
@@ -74,6 +78,8 @@ async function handle({ request, env, params }) {
   const emailDomain = u.email.split("@")[1] || "";
   let key = "", org = null;
   if (u.hd) for (const d of [emailDomain, u.hd]) { if (!d) continue; const o = await enrolledOrg(env, "g:" + d); if (o) { key = "g:" + d; org = o; break; } }
+  // Otherwise the person's own personal plan ($25 a year, lib/personal.js), matched by their verified email.
+  if (!org && u.email && u.verified && (await activePersonal(env, u.email))) { key = "p:" + u.email; org = "Personal plan"; }
   if (!org) return fn === "home" ? render(NOT_ENROLLED) : actionReply(NOT_ENROLLED);
 
   if (fn === "home") {
@@ -93,14 +99,14 @@ async function handle({ request, env, params }) {
   const user = u.sub, day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
   const todayKey = `office:day:${key}:${user}:${day}`;
   if (Number((await env.LIMITS.get(todayKey)) || 0) >= PER_USER_PER_DAY)
-    return actionReply(card("Daily limit reached", [{ widgets: [text(`You've checked ${PER_USER_PER_DAY} emails today. Please try again tomorrow or ask your IT person.`)] }]));
+    return actionReply(card("Daily limit reached", [{ widgets: [text(`You've checked ${PER_USER_PER_DAY} emails today. Please try again tomorrow.`)] }]));
 
   const r = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(g.messageId)}?format=raw`, {
     headers: { Authorization: `Bearer ${token}`, "X-Goog-Gmail-Access-Token": g.accessToken },
   });
   if (!r.ok) { console.error("gmail read", r.status, (await r.text()).slice(0, 300)); return actionReply(card("Couldn't read this email", [{ widgets: [text("Gmail didn't let us read this email just now. Please try again.")] }])); }
   const m = await r.json();
-  if (!m.raw || m.raw.length > MAX_RAW) return actionReply(card("Too large to check", [{ widgets: [text("This email is too large to check (over about 1 MB). Don't open its attachments; ask your IT person.")] }]));
+  if (!m.raw || m.raw.length > MAX_RAW) return actionReply(card("Too large to check", [{ widgets: [text("This email is too large to check (over about 1 MB). Don't open its attachments.")] }]));
   const bin = atob(m.raw.replace(/-/g, "+").replace(/_/g, "/"));
   const raw = new TextDecoder("utf-8").decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 
@@ -114,7 +120,7 @@ async function handle({ request, env, params }) {
     if (hit) { try { result = JSON.parse(hit); } catch {} }
   }
   if (!result) {
-    const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, NOTE);
+    const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, key.startsWith("p:") ? PERSONAL_NOTE : NOTE);
     await recordCost(env, `office:${key}`, out.cost);
     if (out.status !== 200 || out.body.error) return actionReply(card("Check with Fakes", [{ widgets: [text(esc(out.body.error || "The checker had a problem. Please try again in a minute."))] }]));
     result = out.body;

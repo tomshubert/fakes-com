@@ -6,6 +6,7 @@
 import { runCheck } from "../../../lib/checker.js";
 import { verifyMsIdToken } from "../../../lib/msauth.js";
 import { enrolledOrg } from "../../../lib/office-clients.js";
+import { activePersonal } from "../../../lib/personal.js";
 import { recordCost } from "../../../lib/costs.js";
 
 const MAX_EML_B64 = 1_400_000;   // about 1 MB of email
@@ -23,6 +24,10 @@ function headerOf(raw, name) {
 const OFFICE_NOTE = `
 
 OFFICE ADD-IN: This submission comes from the "Check with Fakes" button in Outlook at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it; and if they already clicked, typed a password or opened an attachment, tell their IT person right away. Their IT person is automatically told when a scam is caught, so they don't need to forward it.`;
+
+const PERSONAL_NOTE = `
+
+OUTLOOK ADD-IN, PERSONAL PLAN: This submission comes from the "Check with Fakes" button in Outlook, used by an individual on the Fakes.com personal plan for their own mailbox (often Outlook.com or Hotmail). The <saved_email> is the complete original message taken straight from their mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an ordinary person, not necessarily technical, with no IT department. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Outlook's "Report phishing"; and if they already clicked, typed a password or paid, change that password, contact their bank or card company, and report it at reportfraud.ftc.gov.`;
 
 import { sendMail, mailReady } from "../../../lib/mail.js";
 
@@ -54,8 +59,12 @@ async function handle({ request, env, waitUntil }) {
   try { claims = await verifyMsIdToken(auth.replace(/^Bearer\s+/i, ""), env.OFFICE_CLIENT_ID); }
   catch (e) { console.error("office auth:", e && e.message); return json({ error: "Your Microsoft sign-in couldn't be confirmed. Close this panel and try again.", code: "signin" }, 401); }
 
-  const org = await enrolledOrg(env, claims.tid);
-  if (!org) return json({ error: "Your office hasn't finished signing up for Check with Fakes, or its subscription has ended. Anyone can get it started at office.fakes.com. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
+  let org = await enrolledOrg(env, claims.tid);
+  // Not an office customer: the person's own personal plan ($25 a year, lib/personal.js), matched by the
+  // email on their Microsoft sign-in (Outlook.com and Hotmail included). Counted under p:<email>.
+  const personalEmail = String(claims.email || claims.preferred_username || "").toLowerCase();
+  if (!org && /^[^\s@]+@[^\s@]+$/.test(personalEmail) && (await activePersonal(env, personalEmail))) { org = "Personal plan"; claims.tid = "p:" + personalEmail; }
+  if (!org) return json({ error: "This account doesn't have Check with Fakes yet, or its subscription has ended. For yourself, get the personal plan at office.fakes.com/personal ($25 a year); for your whole office, start at office.fakes.com. You can still check emails for free at fakes.com/check.", code: "notenrolled" }, 403);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "The email couldn't be read. Please try again." }, 400); }
@@ -84,7 +93,7 @@ async function handle({ request, env, waitUntil }) {
     if (hit) { try { return json({ ...JSON.parse(hit), org, user: claims.name || "", cached: true }); } catch {} }
   }
 
-  const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, OFFICE_NOTE);
+  const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, claims.tid.startsWith("p:") ? PERSONAL_NOTE : OFFICE_NOTE);
   await recordCost(env, `office:${claims.tid}`, out.cost);
   if (out.status !== 200 || out.body.error) return json(out.body, out.status);
 
@@ -103,7 +112,7 @@ async function handle({ request, env, waitUntil }) {
   await bump(env, `office:vt:${claims.tid}:${month}:${["likely_scam", "suspicious"].includes(v) ? v : "no_red_flags_found"}`, keep);
   if (v === "likely_scam" || v === "suspicious") await bump(env, `office:uf:${claims.tid}:${month}:${user}`, keep);
   await env.LIMITS.put(`office:last:${claims.tid}:${user}`, day, { expirationTtl: keep });
-  if (v === "likely_scam" || v === "suspicious") {
+  if ((v === "likely_scam" || v === "suspicious") && !claims.tid.startsWith("p:")) {
     const p = alertAdmin(env, {
       verdict: v, org, user: `${claims.name || ""} <${claims.preferred_username || claims.email || "unknown"}>`.trim(),
       subject: headerOf(raw, "subject").slice(0, 150) || "(no subject)", from: headerOf(raw, "from").slice(0, 150),

@@ -34,7 +34,7 @@ export async function onRequest(ctx) {
     return ctx.env.ASSETS.fetch(new URL("/office/auth.html", url));
   }
   // Short addresses on office.fakes.com: /signup, /start, /terms, /account and /optout.
-  if (office && (path === "/signup" || path === "/terms" || path === "/account" || path === "/optout" || path === "/start")) {
+  if (office && (path === "/signup" || path === "/terms" || path === "/account" || path === "/optout" || path === "/start" || path === "/personal")) {
     return ctx.env.ASSETS.fetch(new URL("/office" + path + url.search, url));
   }
   if (office && (path === "/office/signup" || path === "/office/terms")) {

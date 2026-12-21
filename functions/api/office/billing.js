@@ -3,6 +3,7 @@
 // syncStripe): offices whose payment lapsed or who canceled lose the button, paid ones get it. No key needed;
 // it answers with a count only. (The old monthly charge emails to Tom's costs inbox were retired Dec 19, 2026.)
 import { syncStripe, recountAll, syncCardFees } from "../../../lib/office-signup.js";
+import { syncPersonal } from "../../../lib/personal.js";
 import { pacificToday } from "../../../lib/office-clients.js";
 
 const json = (obj, status = 200) =>
@@ -16,5 +17,7 @@ export async function onRequestGet({ env }) {
   try { recount = (await recountAll(env)).recounted; } catch (e) { console.error("recount", e.message); recount = "failed"; }
   let cardFee = null;
   try { cardFee = (await syncCardFees(env)).checked; } catch (e) { console.error("card fee", e.message); cardFee = "failed"; }
-  return json({ today: pacificToday(), stripeSync, recount, cardFee });
+  let personal = null;
+  try { personal = (await syncPersonal(env)).personal; } catch (e) { console.error("personal sync", e.message); personal = "failed"; }
+  return json({ today: pacificToday(), stripeSync, recount, cardFee, personal });
 }
