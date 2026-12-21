@@ -5,14 +5,14 @@
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
   xsi:type="MailApp">
   <Id>42f10caf-5349-4dfb-be14-1c59db3e081f</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.0.1.0</Version>
   <ProviderName>Fakes.com</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Fakes.com Check"/>
-  <Description DefaultValue="Check whether an email is a scam with one click. Part of the Fakes.com office plan."/>
+  <DisplayName DefaultValue="Check with Fakes"/>
+  <Description DefaultValue="Check whether an email is a scam with one click. A paid Fakes.com subscription for offices and individuals."/>
   <IconUrl DefaultValue="https://office.fakes.com/office/addin/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://office.fakes.com/office/addin/icon-128.png"/>
-  <SupportUrl DefaultValue="https://office.fakes.com/"/>
+  <SupportUrl DefaultValue="https://fakes.com/contact"/>
   <AppDomains>
     <AppDomain>https://office.fakes.com</AppDomain>
     <AppDomain>https://login.microsoftonline.com</AppDomain>
@@ -87,7 +87,7 @@
           <bt:String id="buttonLabel" DefaultValue="Check with Fakes"/>
         </bt:ShortStrings>
         <bt:LongStrings>
-          <bt:String id="buttonTip" DefaultValue="Check whether this email is a scam. Your IT person is told if it is."/>
+          <bt:String id="buttonTip" DefaultValue="Check whether this email is a scam, with a plain-English explanation of why."/>
         </bt:LongStrings>
       </Resources>
     </VersionOverrides>
