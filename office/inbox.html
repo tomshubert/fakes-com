@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- PREVIEW: not linked from fakes.com and hidden from search engines until Tom says it's live. -->
 <meta name="robots" content="noindex">
-<title>Check with Fakes: a scam-check button for your inbox</title>
+<title>Check with Fakes: the scam-check button inside Gmail and Outlook</title>
 <meta name="description" content="Not sure about an email? Click Check with Fakes in Gmail or Outlook and get a plain-English answer in about 20 seconds: is it a scam, why, and what to do.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="https://fakes.com/assets/site.css">
@@ -31,6 +31,18 @@
 .ib .panel ul{margin:8px 0 10px;padding-left:20px}
 .ib .panel li{margin:4px 0;font-size:15px}
 .ib .panel .mail{font-family:var(--mono);font-size:13px;color:var(--ink-2);border-bottom:1px dashed var(--rule);padding-bottom:10px;margin-bottom:10px;word-break:break-word}
+.ib .win{--card:#ffffff;--ink:#0f1d30;--ink-2:#4a5c72;--fake:#b8381c;--fake-soft:#fbe6df;--rule:#c2d4e8;background:#eef3f9;color:var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);min-width:0;text-align:left}
+.ib .win .wbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#dfe7f1;font-size:14px;font-weight:700;color:var(--ink)}
+.ib .win .dots{display:inline-flex;gap:5px}.ib .win .dots i{width:9px;height:9px;border-radius:50%;background:#9fb3c8;display:block}
+.ib .win .wmail{padding:10px 14px 4px;background:#ffffff;border-bottom:1px solid var(--rule)}
+.ib .win .wtools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ib .win .wtools span{font-size:12px;padding:3px 8px;border:1px solid var(--rule);border-radius:4px;color:var(--ink-2)}
+.ib .win .wtools .cwf{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700;border:2px solid #ff8a66;background:#fff1ec}
+.ib .win .wtools .cwf img{width:12px;height:14px}
+.ib .win .blur{font-size:13px;color:var(--ink-2);margin:0 0 8px}
+.ib .win .panel{margin:12px 12px 12px 18%;box-shadow:none}
+.ib .wherebar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-weight:700}
+.ib .wherebar span{font-family:var(--mono);font-weight:400;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .ib .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;padding:0;list-style:none}
 .ib .steps li{border-top:3px solid var(--ink);padding-top:12px;max-width:none}
 .ib .steps li::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);color:var(--ink-2);display:block;margin-bottom:4px}
@@ -59,16 +71,23 @@
 
 <section><div class="in hero">
   <div>
-    <p class="tag">For Gmail and Outlook</p>
-    <h1>Not sure about an email? Check with Fakes.</h1>
-    <p class="lede">A scam-check button right in your inbox. Open the email, click <b>Check with Fakes</b>, and in about 20 seconds you get a plain-English answer: does it look like a scam, why, and what to do next.</p>
+    <p class="tag">An add-on for Gmail and Outlook</p>
+    <h1>The scam-check button inside your inbox.</h1>
+    <p class="lede"><b>Check with Fakes</b> adds a button to Gmail and Outlook, right where you read your email. Open a message that feels off, click the button, and a panel opens beside it with a plain-English answer in about 20 seconds: is it a scam, why, and what to do.</p>
+    <p class="lede" style="font-size:17px">Nothing to copy, nothing to forward, no other website to visit. It lives in your email.</p>
     <div class="ctas"><a class="btn" href="#plans">See plans</a> <a class="btn ghost" href="#how">How it works</a></div>
     <p class="muted" style="margin-top:14px">Keep your inbox in check. From $25 a year for one person, or $1.50 a person a month for offices.</p>
   </div>
-  <div class="panel" role="img" aria-label="Example of the Check with Fakes panel next to an email. It shows the verdict Likely scam with three red flags and what to do.">
+  <div class="win" role="img" aria-label="Example: an email open in the inbox, with the Check with Fakes button in the email's toolbar and the Check with Fakes panel open beside it, showing the verdict Likely scam, three red flags and what to do.">
+    <div class="wbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> Inbox</div>
+    <div class="wmail">
+      <div class="wtools"><span>Reply</span><span>Forward</span><span>Delete</span><span class="cwf"><img src="/favicon.svg" alt=""> Check with Fakes</span></div>
+      <p class="mail">From: "Account Security" &lt;alerts@secure-billing.example&gt;<br>Subject: Your payment was declined, act within 24 hours</p>
+      <p class="blur">We couldn't process your last payment. Update your details within 24 hours to avoid losing access…</p>
+    </div>
+  <div class="panel">
     <div class="bar"><img src="/favicon.svg" alt="">Check with Fakes</div>
     <div class="body">
-      <p class="mail">From: "Account Security" &lt;alerts@secure-billing.example&gt;<br>Subject: Your payment was declined, act within 24 hours</p>
       <span class="verdict">Likely scam</span>
       <p style="margin:10px 0 4px"><b>This isn't from the company it names.</b></p>
       <ul>
@@ -79,14 +98,17 @@
       <p style="margin:0;font-size:15px"><b>What to do:</b> don't click or reply. Delete it. If you're worried about your account, go to the company's site yourself.</p>
     </div>
   </div>
+  </div>
 </div></section>
+
+<section style="padding-block:20px"><div class="in wherebar"><span>Works inside</span> Gmail · Google Workspace · Outlook · Microsoft 365 · Outlook.com · Hotmail</div></section>
 
 <section id="how"><div class="in">
   <h2>How it works</h2>
   <ol class="steps">
     <li><h3>Open the email</h3><p>Anything that feels off: a "payment failed" notice, a package that needs a fee, a boss asking for gift cards, new wire instructions.</p></li>
-    <li><h3>Click the button</h3><p><b>Check with Fakes</b> sits next to your email in Gmail and Outlook. One click sends just that one email to be checked.</p></li>
-    <li><h3>Read the answer</h3><p>A clear verdict, the red flags it found, and simple steps: delete it, report it, or what to do if you already clicked.</p></li>
+    <li><h3>Click the button</h3><p><b>Check with Fakes</b> is built into Gmail and Outlook: in the email's toolbar in Outlook, or the shield in Gmail's side panel. One click checks just that one email.</p></li>
+    <li><h3>Read the answer</h3><p>A panel opens right beside the email with a clear verdict, the red flags it found, and simple steps: delete it, report it, or what to do if you already clicked.</p></li>
   </ol>
 </div></section>
 
