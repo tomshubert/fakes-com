@@ -11,6 +11,8 @@ import { enrolledOrg } from "../../../lib/office-clients.js";
 import { recordCost } from "../../../lib/costs.js";
 
 const BASE = "https://office.fakes.com/api/gmail/";
+// The add-on's Google service account (Cloud project fakes-check-gmail, deployment "fakes-check"); GMAIL_ADDON_SA overrides.
+const ADDON_SA = "service-177635060877@gcp-sa-gsuiteaddons.iam.gserviceaccount.com";
 const ACTION_SCOPE = "https://www.googleapis.com/auth/gmail.addons.current.message.action";
 const PER_USER_PER_DAY = 25;
 const MAX_RAW = 1_400_000;
@@ -51,7 +53,7 @@ async function who(env, body, fn) {
   const sys = await verifyGoogleIdToken(a.systemIdToken, {});
   const okAud = [BASE + fn, BASE + fn + "/"].includes(String(sys.aud).split("?")[0]);
   if (!okAud || !sys.email_verified || !/@gcp-sa-gsuiteaddons\.iam\.gserviceaccount\.com$/.test(sys.email || "")) throw new Error("not google: " + sys.aud + " " + sys.email);
-  if (env.GMAIL_ADDON_SA && sys.email !== env.GMAIL_ADDON_SA) throw new Error("other deployment: " + sys.email);
+  if (sys.email !== (env.GMAIL_ADDON_SA || ADDON_SA)) throw new Error("other deployment: " + sys.email);
   // 2) Who clicked.
   const u = await verifyGoogleIdToken(a.userIdToken, {});
   return { email: String(u.email || "").toLowerCase(), name: u.name || "", sub: u.sub, hd: String(u.hd || "").toLowerCase(), sa: sys.email, scopes: a.authorizedScopes || null };
@@ -64,10 +66,11 @@ async function handle({ request, env, params }) {
   let u;
   try { u = await who(env, body, fn); }
   catch (e) { console.error("gmail addon auth:", e.message); return json({ error: "unauthorized" }, 401); }
-  if (env.LIMITS && !env.GMAIL_ADDON_SA) await env.LIMITS.put("gmail:addon:sa", u.sa, { expirationTtl: 60 * 60 * 24 * 30 });
-
-  const key = u.hd ? "g:" + u.hd : "";
-  const org = key ? await enrolledOrg(env, key) : null;
+  // A Workspace office is listed by its domain: the user's own email domain (an organization can have several),
+  // or its primary domain (hd). Personal Gmail accounts have no hd and are never served.
+  const emailDomain = u.email.split("@")[1] || "";
+  let key = "", org = null;
+  if (u.hd) for (const d of [emailDomain, u.hd]) { if (!d) continue; const o = await enrolledOrg(env, "g:" + d); if (o) { key = "g:" + d; org = o; break; } }
   if (!org) return fn === "home" ? render(NOT_ENROLLED) : actionReply(NOT_ENROLLED);
 
   if (fn === "home") {
