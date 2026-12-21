@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-18-fake-fox-voyager-stay-on-your-planet",
+    "date": "2026-12-18",
+    "kind": "False rumor",
+    "verdict": "Fake",
+    "political": false,
+    "title": "A Fox News headline about a Voyager 2 warning to Earth",
+    "summary": "An image on X looked like a Fox News on-screen headline saying Voyager 2 had picked up a message telling us to stay on our planet. Fox News told Lead Stories it never aired that headline, and no established news outlet reported the story.",
+    "tell": "The story traces back to a video channel that says its content is only for entertainment.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 18, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fox-news-did-not-broadcast-a-chyron-that-said-stay-on-your-planet-about-a-message-received-from-voyager-2.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-18-fake-vatican-final-christmas",
     "date": "2026-12-18",
     "kind": "False rumor",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 14, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-dolphinese-slur-words-humans.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-11-false-rumor-marvel-sues-rockstar-gta6",
-    "date": "2026-12-11",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Marvel suing Rockstar over Red Hulk in GTA VI",
-    "summary": "Posts on Threads claimed Marvel sued Rockstar Games for $10 million over how Red Hulk appears in GTA VI. Lead Stories traced the story to a satire account on X and found no news coverage, company announcements or court records of any lawsuit.",
-    "tell": "No news outlet, court record or statement from either company backs it up, and it started on an account that says it's for entertainment.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 11, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-marvel-did-not-sue-rockstar-games-over-red-hulk-in-gta-six.html"
       }
     ]
   }

@@ -1,5 +1,38 @@
 [
   {
+    "id": "2026-12-21-fake-town-permit-emails-palm-beach",
+    "date": "2026-12-21",
+    "channels": [
+      "Email"
+    ],
+    "title": "Fake town permit emails asking for payment",
+    "summary": "Scammers are sending emails, invoices and payment requests that pretend to come from the Town of Palm Beach's Planning, Zoning and Building Department. The messages push people to send money, share personal details or act right away. Palm Beach (Fla.) police warned about this.",
+    "what_to_do": "Before paying a permit or building invoice, contact the department yourself using contact details from the town's official website, and check the sender's actual email address rather than the display name. Be wary of links, attachments and requests to pay in unusual ways.",
+    "sources": [
+      {
+        "name": "CBS12 (WPEC), reporting the Palm Beach (Fla.) Police Department warning (Dec 20, 2026)",
+        "url": "https://cbs12.com/news/florida/palm-beach-police-warn-residents-new-email-scam-fake-invoices-fraudulent-payment-requests-planning-zoning-building-department-town-of-palm-beach-florida-news-december-20-2026"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-21-hacked-facebook-vehicle-sale-troy",
+    "date": "2026-12-21",
+    "channels": [
+      "Social media",
+      "Phone call"
+    ],
+    "title": "Cars for sale posted from a hacked Facebook account",
+    "summary": "Scammers took over a Facebook account and used it to post several vehicles for sale. The posts send buyers to a phone number for more details or to pay a deposit. Troy (Ala.) police warned people not to call the number or send money.",
+    "what_to_do": "Confirm who a seller really is before sending any deposit for something you saw on social media. If you already paid, contact your bank and local police right away.",
+    "sources": [
+      {
+        "name": "Wiregrass Daily News, reporting the Troy (Ala.) Police Department warning (Dec 20, 2026)",
+        "url": "https://wiregrassdailynews.com/news/community-alerts/2026-12-20/troy-police-warn-of-facebook-vehicle-sale-scam/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-20-fake-bond-fee-calls-dekalb-norman",
     "date": "2026-12-20",
     "channels": [
@@ -92,6 +125,10 @@
       {
         "name": "WCVB, reporting the Abington (Mass.) Police Department warning (Dec 19, 2026)",
         "url": "https://www.wcvb.com/article/abington-police-phone-scam-fake-officer/74750466"
+      },
+      {
+        "name": "Baltimore Chronicle, reporting the Baltimore County (Md.) Sheriff's Office warning (Dec 19, 2026)",
+        "url": "https://baltimorechronicle.com/baltimore/maryland-jury-duty-scam-returns-as-baltimore-county-sheriff-issues-christmas-warning/"
       }
     ],
     "featured": {
