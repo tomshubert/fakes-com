@@ -16,6 +16,8 @@ export async function onRequestGet({ env }) {
   }));
   const totals = {};
   for (const r of rows) for (const [k, v] of Object.entries(r)) if (k !== "date") totals[k] = (totals[k] || 0) + v;
-  return Response.json({ since: "2026-11-23", days: rows, totals_30_days: totals },
+  // Which non-AI link checks are switched on (true/false only).
+  const link_lists = { google_web_risk: !!env.WEB_RISK_API_KEY, urlhaus: !!env.URLHAUS_AUTH_KEY };
+  return Response.json({ since: "2026-11-23", link_lists, days: rows, totals_30_days: totals },
     { headers: { "cache-control": "public, max-age=300" } });
 }
