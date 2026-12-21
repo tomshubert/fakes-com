@@ -14,7 +14,14 @@ export async function onRequestGet({ request, env }) {
     const tok = await appToken(env, tid);
     const apps = await exo(tok, tid, "Get-App", { OrganizationApp: true });
     const mine = apps.filter((a) => String(a.AppId || a.Identity || "").toLowerCase().includes(ADDIN_ID));
-    return json({ ok: true, count: apps.length, fakes: mine.map((a) => ({ name: a.DisplayName, enabled: a.Enabled, providedTo: a.ProvidedTo, userList: a.UserList, defaultState: a.DefaultStateForUser, version: a.AppVersion, type: a.Type })) });
+    // ?mailbox=: what Exchange says that person's mailbox gets (every add-in, including ours if it reached them).
+    const mbx = new URL(request.url).searchParams.get("mailbox");
+    let forMailbox;
+    if (mbx && /^[^\s@]+@[^\s@]+$/.test(mbx)) {
+      try { forMailbox = (await exo(tok, tid, "Get-App", { Mailbox: mbx })).map((a) => ({ name: a.DisplayName, enabled: a.Enabled, type: a.Type, providedTo: a.ProvidedTo, userList: a.UserList, id: a.AppId })); }
+      catch (e) { forMailbox = "error: " + String(e.message).slice(0, 300); }
+    }
+    return json({ ok: true, count: apps.length, forMailbox, all: apps.map((a) => ({ name: a.DisplayName, providedTo: a.ProvidedTo, userList: a.UserList, type: a.Type, enabled: a.Enabled })), fakes: mine.map((a) => ({ name: a.DisplayName, enabled: a.Enabled, providedTo: a.ProvidedTo, userList: a.UserList, defaultState: a.DefaultStateForUser, version: a.AppVersion, type: a.Type })) });
   } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 400) }); }
 }
 
