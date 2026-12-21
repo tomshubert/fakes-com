@@ -1,6 +1,6 @@
 // GET /api/office/appstatus?tid=... (console only): what Exchange says about our Outlook add-in in that
 // office (installed, enabled, who it's provided to). Read only.
-import { isAdmin } from "../../../lib/office-clients.js";
+import { isAdmin, loadClients } from "../../../lib/office-clients.js";
 import { exo, ADDIN_ID } from "../../../lib/exchange.js";
 import { appToken } from "../../../lib/apptoken.js";
 
@@ -15,5 +15,28 @@ export async function onRequestGet({ request, env }) {
     const apps = await exo(tok, tid, "Get-App", { OrganizationApp: true });
     const mine = apps.filter((a) => String(a.AppId || a.Identity || "").toLowerCase().includes(ADDIN_ID));
     return json({ ok: true, count: apps.length, fakes: mine.map((a) => ({ name: a.DisplayName, enabled: a.Enabled, providedTo: a.ProvidedTo, userList: a.UserList, defaultState: a.DefaultStateForUser, version: a.AppVersion, type: a.Type })) });
+  } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 400) }); }
+}
+
+// POST {tid, addUser} (console only, TEST offices only): also show the button to another mailbox in that
+// office, e.g. the person running the test, who may be viewing someone else's mailbox with delegate access
+// (an add-in shows for the signed-in person, not for the mailbox they've opened).
+export async function onRequestPost({ request, env }) {
+  if (!(await isAdmin(request, env))) return json({ error: "Sign in." }, 401);
+  let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
+  const tid = String(b.tid || "").toLowerCase(), user = String(b.addUser || "").trim().toLowerCase();
+  if (!/^[0-9a-f-]{36}$/.test(tid) || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(user)) return json({ error: "Bad request." }, 400);
+  const c = (await loadClients(env))[tid];
+  if (!c || !c.test) return json({ error: "Only for TEST offices." }, 400);
+  try {
+    const tok = await appToken(env, tid);
+    let mbx;
+    try { mbx = await exo(tok, tid, "Get-Mailbox", { Identity: user }); } catch (e) { return json({ ok: false, error: `${user} has no mailbox in this office: ` + String(e.message).slice(0, 200) }); }
+    const apps = await exo(tok, tid, "Get-App", { OrganizationApp: true });
+    const mine = apps.find((a) => String(a.AppId || a.Identity || "").toLowerCase().includes(ADDIN_ID));
+    if (!mine) return json({ ok: false, error: "The button isn't installed in this office." });
+    const list = [...new Set([...(mine.UserList || []).map(String), user])];
+    await exo(tok, tid, "Set-App", { Identity: ADDIN_ID, OrganizationApp: true, ProvidedTo: "SpecificUsers", UserList: list, DefaultStateForUser: "Enabled" });
+    return json({ ok: true, userList: list, mailbox: Array.isArray(mbx) ? (mbx[0] || {}).RecipientTypeDetails : mbx && mbx.RecipientTypeDetails });
   } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 400) }); }
 }
