@@ -24,7 +24,7 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 const esc = (s) => String(s == null ? "" : s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
 const text = (t) => ({ textParagraph: { text: t } });
 const card = (title, sections, subtitle) => ({ header: { title, subtitle: subtitle || "Fakes.com", imageUrl: LOGO, imageType: "CIRCLE" }, sections });
-const render = (c) => json({ renderActions: { action: { navigations: [{ pushCard: c }] } } });
+const render = (c) => json({ action: { navigations: [{ pushCard: c }] } });
 const actionReply = (c) => json({ action: { navigations: [{ updateCard: c }] } });
 const checkButton = (label = "Check this email") => ({ buttonList: { buttons: [{ text: label, onClick: { action: { function: BASE + "check" } } }] } });
 const footer = { widgets: [text('<font color="#6b7280">Nothing from your email is kept. Questions: hello@fakes.com</font>')] };
