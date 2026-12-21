@@ -11,8 +11,10 @@ import { enrolledOrg } from "../../../lib/office-clients.js";
 import { recordCost } from "../../../lib/costs.js";
 
 const BASE = "https://office.fakes.com/api/gmail/";
-// The add-on's Google service account (Cloud project fakes-check-gmail, deployment "fakes-check"); GMAIL_ADDON_SA overrides.
-const ADDON_SA = "service-177635060877@gcp-sa-gsuiteaddons.iam.gserviceaccount.com";
+// The add-on deployments' Google service accounts (deployment "fakes-check" in each Cloud project):
+// fakes-check-gmail (tom@fakes.com, yourweb.com organization) and fakes-check-gmail-ts (tom@tomshubert.com,
+// the test install). GMAIL_ADDON_SA (comma-separated) replaces the list.
+const ADDON_SAS = ["service-177635060877@gcp-sa-gsuiteaddons.iam.gserviceaccount.com", "service-556016165093@gcp-sa-gsuiteaddons.iam.gserviceaccount.com"];
 const ACTION_SCOPE = "https://www.googleapis.com/auth/gmail.addons.current.message.action";
 const PER_USER_PER_DAY = 25;
 const MAX_RAW = 1_400_000;
@@ -53,7 +55,8 @@ async function who(env, body, fn) {
   const sys = await verifyGoogleIdToken(a.systemIdToken, {});
   const okAud = [BASE + fn, BASE + fn + "/"].includes(String(sys.aud).split("?")[0]);
   if (!okAud || !sys.email_verified || !/@gcp-sa-gsuiteaddons\.iam\.gserviceaccount\.com$/.test(sys.email || "")) throw new Error("not google: " + sys.aud + " " + sys.email);
-  if (sys.email !== (env.GMAIL_ADDON_SA || ADDON_SA)) throw new Error("other deployment: " + sys.email);
+  const allowed = env.GMAIL_ADDON_SA ? String(env.GMAIL_ADDON_SA).split(",").map((x) => x.trim()) : ADDON_SAS;
+  if (!allowed.includes(sys.email)) throw new Error("other deployment: " + sys.email);
   // 2) Who clicked.
   const u = await verifyGoogleIdToken(a.userIdToken, {});
   return { email: String(u.email || "").toLowerCase(), name: u.name || "", sub: u.sub, hd: String(u.hd || "").toLowerCase(), sa: sys.email, scopes: a.authorizedScopes || null };
