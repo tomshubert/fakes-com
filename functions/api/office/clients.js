@@ -3,6 +3,7 @@
 import { appToken, appReady } from "../../../lib/apptoken.js";
 import { uninstallForEveryone } from "../../../lib/exchange.js";
 import { sendEnded, newFlow } from "../../../lib/flow.js";
+import { isGoogleWorkspace } from "../../../lib/gworkspace.js";
 import { tenantOf } from "../../../lib/tenant.js";
 import { changeStripeUsers, cancelAtPeriodEnd, endNow } from "../../../lib/office-signup.js";
 import { stripeMode } from "../../../lib/stripe.js";
@@ -42,6 +43,12 @@ export async function onRequestPost({ request, env }) {
     const email = String(b.email || "").trim().toLowerCase(), showTo = String(b.showTo || "").trim().toLowerCase();
     const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
     if (!re.test(email) || !re.test(showTo)) return json({ error: "Enter both email addresses." }, 400);
+    if (await isGoogleWorkspace(email.split("@")[1])) {
+      // Google Workspace: straight to the price step (no app approval); emails go to hello@ only.
+      const d = email.split("@")[1];
+      const rec = await newFlow(env, { email, domain: d, tid: "g:" + d, kind: "google", stage: "approved", verifiedAt: new Date().toISOString(), newsletter: false, test: { showTo } });
+      return json({ link: "https://office.fakes.com/start?t=" + rec.requesterToken, tid: "g:" + d });
+    }
     const t1 = await tenantOf(email.split("@")[1]), t2 = await tenantOf(showTo.split("@")[1]);
     if (!t1) return json({ error: `${email.split("@")[1]} isn't a Microsoft 365 organization.` }, 400);
     if (t2 !== t1) return json({ error: "The button mailbox must be in the same Microsoft 365 organization." }, 400);
