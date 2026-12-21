@@ -56,13 +56,16 @@ function wireFeedback(d) {
 
 function render(d) {
   const [label, tone, sub] = VERDICTS[d.verdict] || VERDICTS.cant_tell;
-  const list = (title, items) => items && items.length ? `<h3>${title}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
+  // Same look as the Gmail panel: a colored verdict with its icon, then each red flag with a red "!", each
+  // reassuring sign with a green check and each step with a blue check (icons in office/addin/icons/).
+  const VICON = { likely_scam: "scam", suspicious: "suspicious", no_red_flags_found: "ok" }[d.verdict] || "unsure";
+  const list = (title, items, kind, icon) => items && items.length ? `<h3 class="${kind}">${title}</h3><ul class="icons">${items.map(i => `<li><img src="icons/${icon}.png" alt="" width="18" height="18"><span>${esc(i)}</span></li>`).join("")}</ul>` : "";
   show("result", `
-    <div class="verdict ${tone}"><div class="label">${label}</div><div class="sub">${sub}</div></div>
+    <div class="verdict ${tone}"><img src="icons/${VICON}.png" alt="" width="34" height="34"><div><div class="label">${label}</div><div class="sub">${sub}</div></div></div>
     <p class="headline">${esc(d.headline)}</p>
-    ${list("Red flags", d.red_flags)}
-    ${list("Reassuring signs", d.reassuring_signs)}
-    ${list("What to do", d.what_to_do)}
+    ${list("Red flags", d.red_flags, "hbad", "flag")}
+    ${list("Reassuring signs", d.reassuring_signs, "hgood", "ok")}
+    ${list("What to do", d.what_to_do, "hstep", "step")}
     ${d.how_to_verify ? `<h3>How to check for sure</h3><p>${esc(d.how_to_verify)}</p>` : ""}
     <div class="fb" id="fb"><span>Was this right?</span> <button type="button" data-v="up">Yes</button> <button type="button" data-v="wrong">No, it's wrong</button></div>
     <p class="who">${d.cached ? "Already checked (saved result). " : ""}${(d.verdict === "likely_scam" || d.verdict === "suspicious") && !d.cached && d.org !== "Personal plan" ? "Your IT person has been notified. " : ""}${esc(d.org || "")}</p>`);
