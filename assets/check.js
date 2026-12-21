@@ -436,7 +436,9 @@
     var hl = document.createElement("p"); hl.className = "verdict-line"; hl.textContent = r.headline;
     head.appendChild(st); head.appendChild(hl); out.appendChild(head);
     if (typeof r.risk === "number") { var g = document.createElement("div"); g.className = "scam-meter"; g.innerHTML = gaugeSvg(r.risk, mode === "message" ? "Likely scam" : "Likely fake"); out.appendChild(g); }
-    if (r.red_flags.length) out.appendChild(section(mode === "message" ? "Red flags" : "Warning signs", li(r.red_flags)));
+    var wk = (r.worth_knowing || []).concat(r.verdict === "no_red_flags_found" ? r.red_flags : []);
+    if (r.red_flags.length && r.verdict !== "no_red_flags_found") out.appendChild(section(mode === "message" ? "Red flags" : "Warning signs", li(r.red_flags)));
+    if (wk.length) out.appendChild(section("Worth knowing", li(wk)));
     if (r.reassuring_signs.length) out.appendChild(section("Signs in its favor", li(r.reassuring_signs)));
     if (r.what_to_do.length) out.appendChild(section("What to do", li(r.what_to_do)));
     if (r.how_to_verify) { var p = document.createElement("p"); p.textContent = r.how_to_verify; out.appendChild(section("How to check for sure", p)); }

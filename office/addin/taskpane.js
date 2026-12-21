@@ -15,7 +15,8 @@ ${i}`);return}throw Ps(e.error,e.error_description,e.suberror)?new J(e.error,e.e
     <div class="verdict ${t}"><img src="icons/${o}.png" alt="" width="34" height="34"><div><div class="label">${e}</div><div class="sub">${r}</div></div></div>
     ${typeof n.risk=="number"?`<div class="meter">${Qa(n.risk)}</div>`:""}
     <p class="headline">${go(n.headline)}</p>
-    ${i("Red flags",n.red_flags,"hbad","flag")}
+    ${n.verdict==="no_red_flags_found"?"":i("Red flags",n.red_flags,"hbad","flag")}
+    ${i("Worth knowing",[...n.worth_knowing||[],...n.verdict==="no_red_flags_found"?n.red_flags||[]:[]],"hinfo","info")}
     ${i("Reassuring signs",n.reassuring_signs,"hgood","ok")}
     ${i("What to do",n.what_to_do,"hstep","step")}
     ${n.how_to_verify?`<h3>How to check for sure</h3><p>${go(n.how_to_verify)}</p>`:""}

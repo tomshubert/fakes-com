@@ -65,7 +65,8 @@ function render(d) {
     <div class="verdict ${tone}"><img src="icons/${VICON}.png" alt="" width="34" height="34"><div><div class="label">${label}</div><div class="sub">${sub}</div></div></div>
     ${typeof d.risk === "number" ? `<div class="meter">${gaugeSvg(d.risk)}</div>` : ""}
     <p class="headline">${esc(d.headline)}</p>
-    ${list("Red flags", d.red_flags, "hbad", "flag")}
+    ${d.verdict === "no_red_flags_found" ? "" : list("Red flags", d.red_flags, "hbad", "flag")}
+    ${list("Worth knowing", [...(d.worth_knowing || []), ...(d.verdict === "no_red_flags_found" ? d.red_flags || [] : [])], "hinfo", "info")}
     ${list("Reassuring signs", d.reassuring_signs, "hgood", "ok")}
     ${list("What to do", d.what_to_do, "hstep", "step")}
     ${d.how_to_verify ? `<h3>How to check for sure</h3><p>${esc(d.how_to_verify)}</p>` : ""}

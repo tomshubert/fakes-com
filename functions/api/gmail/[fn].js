@@ -146,7 +146,10 @@ async function handle({ request, env, params }) {
     ...(typeof result.risk === "number" ? [{ image: { imageUrl: `https://office.fakes.com/office/addin/gauge/${Math.round(result.risk / 5) * 5}.png`, altText: "Scam Meter: " + (result.risk >= 67 ? "Likely scam" : result.risk >= 34 ? "Be careful" : "Looks OK") } }] : []),
     text(`<b>${esc(result.headline)}</b>`),
   ] }];
-  if ((result.red_flags || []).length) sections.push({ header: `<font color="#b42318"><b>Red flags</b></font>`, widgets: result.red_flags.map((f) => line(esc(f), "flag")) });
+  if ((result.red_flags || []).length && result.verdict !== "no_red_flags_found") sections.push({ header: `<font color="#b42318"><b>Red flags</b></font>`, widgets: result.red_flags.map((f) => line(esc(f), "flag")) });
+  // Older saved results may still list "red flags" on a no-red-flags verdict: show those as Worth knowing.
+  const wk = [...(result.worth_knowing || []), ...(result.verdict === "no_red_flags_found" ? result.red_flags || [] : [])];
+  if (wk.length) sections.push({ header: `<font color="#475467"><b>Worth knowing</b></font>`, widgets: wk.map((f) => line(esc(f), "info")) });
   if ((result.what_to_do || []).length) sections.push({ header: `<font color="#1f63a8"><b>What to do</b></font>`, widgets: result.what_to_do.map((f) => line(esc(f), "step")) });
   if (result.verdict === "no_red_flags_found") sections.push({ widgets: [text('<font color="#6b7280">No red flags isn\'t a guarantee. If it asks for money, a password or a quick decision, check with the sender another way.</font>')] });
   sections.push(footer);
