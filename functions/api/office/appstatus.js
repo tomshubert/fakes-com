@@ -1,7 +1,7 @@
 // GET /api/office/appstatus?tid=... (console only): what Exchange says about our Outlook add-in in that
 // office (installed, enabled, who it's provided to). Read only.
 import { isAdmin, loadClients } from "../../../lib/office-clients.js";
-import { exo, ADDIN_ID, uninstallForEveryone } from "../../../lib/exchange.js";
+import { exo, ADDIN_ID, uninstallForEveryone, installForEveryone } from "../../../lib/exchange.js";
 import { appToken } from "../../../lib/apptoken.js";
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -39,6 +39,15 @@ export async function onRequestPost({ request, env }) {
     const c0 = (await loadClients(env))[tid];
     if (!c0 || !c0.test) return json({ error: "Only for TEST offices." }, 400);
     try { await uninstallForEveryone(await appToken(env, tid), tid); return json({ ok: true, removed: true }); }
+    catch (e) { return json({ ok: false, error: String(e.message).slice(0, 300) }); }
+  }
+  // {tid, reinstall:true}: remove and re-add our button in a TEST office installed for everyone (test.everyone),
+  // so it picks up the current manifest (Exchange keeps the copy it had at install time).
+  if (b.reinstall) {
+    if (!/^[0-9a-f-]{36}$/.test(tid)) return json({ error: "Bad request." }, 400);
+    const c1 = (await loadClients(env))[tid];
+    if (!c1 || !c1.test || !c1.test.everyone) return json({ error: "Only for our own test tenant." }, 400);
+    try { const tok = await appToken(env, tid); await uninstallForEveryone(tok, tid); return json({ ok: true, result: await installForEveryone(tok, tid) }); }
     catch (e) { return json({ ok: false, error: String(e.message).slice(0, 300) }); }
   }
   if (!/^[0-9a-f-]{36}$/.test(tid) || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(user)) return json({ error: "Bad request." }, 400);
