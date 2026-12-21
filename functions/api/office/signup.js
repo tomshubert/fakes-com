@@ -115,7 +115,7 @@ export async function onRequestPost({ request, env }) {
       if (by) clients[tid].referredBy = by[0];
     }
     clients[tid].installNote = note || null;
-    try { const p = await syncCardFee(env, clients[tid]); if (p) clients[tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; } catch (e) { console.error("card fee", e.message); }
+    try { const p = await syncCardFee(env, clients[tid]); if (p) { clients[tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; if (p.firstFee) clients[tid].firstCardFee = p.firstFee; } } catch (e) { console.error("card fee", e.message); }
     await saveClients(env, clients);
     return json({ ok: true, install, note, org: clients[tid].name, users, billed: billable(users), refCode: clients[tid].refCode });
   }

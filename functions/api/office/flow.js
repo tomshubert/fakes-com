@@ -211,7 +211,7 @@ export async function onRequestPost({ request, env }) {
     if (rec.kind === "google") { clients[rec.tid].kind = "google"; clients[rec.tid].appApproved = false; }
     clients[rec.tid].installed = install !== "failed" && install !== "google"; clients[rec.tid].installNote = note || null;
     if (!clients[rec.tid].refCode) clients[rec.tid].refCode = newRefCode();
-    try { const p = await syncCardFee(env, clients[rec.tid]); if (p) clients[rec.tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; } catch (e) { console.error("card fee", e.message); }
+    try { const p = await syncCardFee(env, clients[rec.tid]); if (p) { clients[rec.tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; if (p.firstFee) clients[rec.tid].firstCardFee = p.firstFee; } } catch (e) { console.error("card fee", e.message); }
     if (rec.ref && !clients[rec.tid].referredBy) { const by = Object.entries(clients).find(([t, x]) => x.refCode === rec.ref && t !== rec.tid); if (by) clients[rec.tid].referredBy = by[0]; }
     await saveClients(env, clients);
     const first = rec.stage !== "paid";
