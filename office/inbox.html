@@ -121,7 +121,7 @@
   </div>
   <div class="stack" role="img" aria-label="Two real screenshots, overlapping: in front, Outlook with the Check with Fakes panel saying Likely a scam; behind it, Gmail with the same panel saying Likely scam.">
     <figure class="shot back"><span class="chip">Gmail</span><img src="/office/img/gmail-check.jpg?v=4" width="986" height="708" alt=""><span class="lens" data-fx="0.971" data-fy="0.480" data-zoom="4" data-dx="1.05" data-dy="-0.75" aria-hidden="true"></span></figure>
-    <figure class="shot front"><span class="chip">Outlook</span><img src="/office/img/outlook-check.jpg?v=4" width="1275" height="768" alt=""><span class="lens" data-fx="0.908" data-fy="0.138" data-zoom="2.4" data-dx="0.45" data-dy="-1.2" aria-hidden="true"></span></figure>
+    <figure class="shot front"><span class="chip">Outlook</span><img src="/office/img/outlook-check.jpg?v=4" width="1275" height="768" alt=""><span class="lens" data-fx="0.910" data-fy="0.145" data-zoom="1.9" data-dx="-0.8" data-dy="-1.0" data-r="0.26" aria-hidden="true"></span></figure>
   </div>
 </div></section>
 
@@ -251,7 +251,7 @@
       var cx = bx + dx * d, cy = by + dy * d;
       l.style.left = (cx - d / 2) + "px"; l.style.top = (cy - d / 2) + "px";
       // Ring around the button, line from ring to lens edge.
-      var r = Math.max(7, d * 0.17), R = d / 2, len = Math.hypot(cx - bx, cy - by), ux = (cx - bx) / len, uy = (cy - by) / len;
+      var r = Math.max(7, d * (+l.dataset.r || 0.17)), R = d / 2, len = Math.hypot(cx - bx, cy - by), ux = (cx - bx) / len, uy = (cy - by) / len;
       var svg = fig.querySelector("svg.callout");
       if (!svg) { svg = el("svg", { "class": "callout", "aria-hidden": "true" }); fig.appendChild(svg); }
       svg.setAttribute("width", fig.clientWidth); svg.setAttribute("height", fig.clientHeight);
