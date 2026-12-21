@@ -81,8 +81,7 @@
 .ib .stack .front{position:absolute;right:0;bottom:0;width:94%;transform:rotate(1deg);z-index:2}
 @media (max-width:820px){.ib .stack{aspect-ratio:auto;display:grid;gap:24px}.ib .stack .back,.ib .stack .front{position:relative;width:100%;transform:none;left:auto;right:auto;top:auto;bottom:auto}}
 .ib .lens{position:absolute;z-index:3;width:clamp(46px,5.5vw,68px);aspect-ratio:1;border-radius:50%;border:3px solid #ff8a66;background-color:#ffffff;background-repeat:no-repeat;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.7);pointer-events:none}
-.ib .lens::after{content:"";position:absolute;width:38%;height:6px;background:#ff8a66;border-radius:5px;right:-30%;bottom:2%;transform:rotate(45deg);transform-origin:left center}
-.ib .lens.r::after{right:auto;left:14%;bottom:10%;transform:rotate(135deg)}
+.ib .callout{position:absolute;left:0;top:0;z-index:3;overflow:visible;pointer-events:none}
 .ib .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;padding:0;list-style:none}
 .ib .steps li{border-top:3px solid var(--ink);padding-top:12px;max-width:none}
 .ib .steps li::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);color:var(--ink-2);display:block;margin-bottom:4px}
@@ -119,8 +118,8 @@
     <p class="muted" style="margin-top:14px">Keep your inbox in check. From $25 a year per person (Personal), or $1.50 a person a month for everyone at the office (Enterprise).</p>
   </div>
   <div class="stack" role="img" aria-label="Two real screenshots, overlapping: in front, Outlook with the Check with Fakes panel saying Likely a scam; behind it, Gmail with the same panel saying Likely scam.">
-    <figure class="shot back"><span class="chip">Gmail</span><img src="/office/img/gmail-check.jpg?v=4" width="986" height="708" alt=""><span class="lens" data-fx="0.971" data-fy="0.480" data-zoom="4" data-at="right" aria-hidden="true"></span></figure>
-    <figure class="shot front"><span class="chip">Outlook</span><img src="/office/img/outlook-check.jpg?v=4" width="1275" height="768" alt=""><span class="lens" data-fx="0.908" data-fy="0.138" data-zoom="2.4" data-at="above" aria-hidden="true"></span></figure>
+    <figure class="shot back"><span class="chip">Gmail</span><img src="/office/img/gmail-check.jpg?v=4" width="986" height="708" alt=""><span class="lens" data-fx="0.971" data-fy="0.480" data-zoom="4" data-dx="1.05" data-dy="-0.75" aria-hidden="true"></span></figure>
+    <figure class="shot front"><span class="chip">Outlook</span><img src="/office/img/outlook-check.jpg?v=4" width="1275" height="768" alt=""><span class="lens" data-fx="0.908" data-fy="0.138" data-zoom="2.4" data-dx="0.45" data-dy="-1.2" aria-hidden="true"></span></figure>
   </div>
 </div></section>
 
@@ -232,9 +231,11 @@
 </main>
 <script>
 // Magnifier lenses over the Check with Fakes button in each hero screenshot. data-fx/fy: where the button is
-// in the screenshot (0-1); the lens shows that spot enlarged and sits just beside it.
+// in the screenshot (0-1). data-dx/dy: where the lens centre sits, in lens widths from the button. A ring marks
+// the button and a line joins it to the lens.
 (function () {
-  function bxOf(img, fx) { return img.offsetLeft + fx * img.clientWidth; }
+  var NS = "http://www.w3.org/2000/svg";
+  function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
   function place() {
     document.querySelectorAll(".ib .lens").forEach(function (l) {
       var fig = l.parentNode, img = fig.querySelector("img"); if (!img || !img.complete || !img.clientWidth) return;
@@ -242,13 +243,22 @@
       l.style.backgroundImage = "url(" + img.currentSrc + ")";
       l.style.backgroundSize = (W * z) + "px " + (H * z) + "px";
       l.style.backgroundPosition = (d / 2 - fx * W * z) + "px " + (d / 2 - fy * H * z) + "px";
-      var bx = img.offsetLeft + fx * W, by = img.offsetTop + fy * H;
-      var at = l.dataset.at;
-      // No room on the right (phones): put it on the left of the button instead.
-      if (at === "right" && fig.getBoundingClientRect().left + bxOf(img, fx) + d * 1.5 > document.documentElement.clientWidth - 8) at = "left";
-      var x = at === "left" ? bx - d * 1.15 : at === "right" ? bx + d * 0.45 : bx - d * 0.85, y = at === "above" ? by - d * 1.25 : by - d * 1.1;
-      l.classList.toggle("r", at === "right");
-      l.style.left = x + "px"; l.style.top = y + "px";
+      var bx = img.offsetLeft + fx * W, by = img.offsetTop + fy * H, dx = +l.dataset.dx, dy = +l.dataset.dy;
+      // No room on the right (phones): mirror the lens to the left of the button.
+      if (dx > 0 && fig.getBoundingClientRect().left + bx + d * (dx + 0.6) > document.documentElement.clientWidth - 8) dx = -dx;
+      var cx = bx + dx * d, cy = by + dy * d;
+      l.style.left = (cx - d / 2) + "px"; l.style.top = (cy - d / 2) + "px";
+      // Ring around the button, line from ring to lens edge.
+      var r = Math.max(7, d * 0.17), R = d / 2, len = Math.hypot(cx - bx, cy - by), ux = (cx - bx) / len, uy = (cy - by) / len;
+      var svg = fig.querySelector("svg.callout");
+      if (!svg) { svg = el("svg", { "class": "callout", "aria-hidden": "true" }); fig.appendChild(svg); }
+      svg.setAttribute("width", fig.clientWidth); svg.setAttribute("height", fig.clientHeight);
+      svg.textContent = "";
+      var x1 = bx + ux * r, y1 = by + uy * r, x2 = cx - ux * R, y2 = cy - uy * R;
+      [["#ffffff", 6, 0.85], ["#ff8a66", 3, 1]].forEach(function (s) {
+        svg.appendChild(el("circle", { cx: bx, cy: by, r: r, fill: "none", stroke: s[0], "stroke-width": s[1], opacity: s[2] }));
+        if (len > r + R + 2) svg.appendChild(el("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: s[0], "stroke-width": s[1], "stroke-linecap": "round", opacity: s[2] }));
+      });
     });
   }
   window.addEventListener("load", place); window.addEventListener("resize", place);
