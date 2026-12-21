@@ -31,7 +31,7 @@ export async function onRequest(ctx) {
   // not linked from fakes.com and noindex (custom domain attached Dec 20, 2026; office.fakes.com/inbox shows it too).
   if (url.hostname === "inbox.fakes.com") {
     if (path === "/" || path === "/index.html") return ctx.env.ASSETS.fetch(new URL("/office/inbox.html", url));
-    if (path === "/favicon.svg") return ctx.next();
+    if (path === "/favicon.svg" || path.startsWith("/office/img/")) return ctx.next();
     return Response.redirect("https://inbox.fakes.com/", 302);
   }
   const office = url.hostname === "office.fakes.com";
