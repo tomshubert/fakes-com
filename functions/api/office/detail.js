@@ -26,7 +26,7 @@ function usersAt(c, month) {
 export async function onRequestGet({ request, env }) {
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
   if (!(await isAdmin(request, env))) return json({ error: "Sign in." }, 401);
-  const tid = (new URL(request.url).searchParams.get("tid") || "").toLowerCase();
+  const tid = (new URL(request.url).searchParams.get("tid") || "").toLowerCase().trim();
   const clients = await loadClients(env), c = clients[tid];
   if (!c) return json({ error: "No such office." }, 404);
   const kv = env.LIMITS, months = lastMonths(6), cur = months[months.length - 1];

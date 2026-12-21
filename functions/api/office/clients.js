@@ -12,7 +12,8 @@ import { loadClients, saveClients, isAdmin, pacificToday, nextMonth, DEFAULT_RAT
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// A Microsoft 365 tenant ID, or "g:<domain>" for a Google Workspace office (Gmail add-on).
+const GUID = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|g:[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})$/i;
 
 async function view(env) {
   const clients = await loadClients(env);
@@ -48,7 +49,7 @@ export async function onRequestPost({ request, env }) {
     return json({ link: "https://office.fakes.com/start?t=" + rec.requesterToken, tid: t1 });
   }
   const tid = String(b.tid || "").trim().toLowerCase();
-  if (!GUID.test(tid)) return json({ error: "The tenant ID should look like 1a2b3c4d-1234-5678-9abc-1234567890ab." }, 400);
+  if (!GUID.test(tid)) return json({ error: "Use a Microsoft tenant ID like 1a2b3c4d-1234-5678-9abc-1234567890ab, or g:yourdomain.com for a Google Workspace office." }, 400);
   const clients = await loadClients(env);
   if (b.endNow) {
     const c = clients[tid];

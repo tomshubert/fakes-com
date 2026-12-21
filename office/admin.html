@@ -91,7 +91,7 @@ details{margin:6px 0 10px}
       <h3 id="formTitle">Add a client</h3>
       <div class="grid">
         <label>Client name <input id="f_name" required maxlength="80" autocomplete="off"></label>
-        <label>Microsoft tenant ID <input id="f_tid" required placeholder="1a2b3c4d-…" autocomplete="off" spellcheck="false"></label>
+        <label>Microsoft tenant ID, or g:domain.com for Google Workspace <input id="f_tid" required placeholder="1a2b3c4d-… or g:example.com" autocomplete="off" spellcheck="false"></label>
         <label>Licensed mailbox users <input id="f_users" type="number" min="0" step="1" required aria-describedby="usersHelp"><span id="usersHelp" class="muted" style="font-size:13px">For offices paying through Stripe, changing this updates their subscription (added users prorated, removals from the next bill). Offices you add here by hand aren't billed; to bill an office, have its admin sign up at office.fakes.com/signup.</span></label>
         <label>Price per user per month ($) <input id="f_rate" type="number" min="0" step="0.01" required></label>
         <label>Billing starts <input id="f_start" type="date"></label>
@@ -131,6 +131,6 @@ details{margin:6px 0 10px}
     <div id="usage"></div>
   </div>
 </main>
-<script src="/office/admin.js?v=138d966b"></script>
+<script src="/office/admin.js?v=00169215"></script>
 </body>
 </html>

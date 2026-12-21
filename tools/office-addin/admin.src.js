@@ -62,7 +62,7 @@ function contactsHtml(c) {
 
 // ----- One office's detail page (opened from the client list; address console.fakes.com/#office=<tenant>) -----
 function showFromHash() {
-  const m = location.hash.match(/^#office=([0-9a-f-]{36})$/i);
+  const m = location.hash.match(/^#office=([0-9a-f-]{36}|g:[a-z0-9.-]+)$/i);
   if (m) openDetail(m[1]); else { const s = $("detail"); if (s) s.hidden = true; }
 }
 window.addEventListener("hashchange", showFromHash);

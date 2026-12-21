@@ -1,0 +1,141 @@
+// The "Check with Fakes" Gmail add-on (Google Workspace add-on, HTTP runtime). Google calls these URLs:
+//   POST /api/gmail/home   homepage and "message opened" card (a Check this email button)
+//   POST /api/gmail/check  the button: reads the open email with the add-on's per-message token and checks it
+// Every request carries Google's system ID token (proves it's Google calling for our deployment) and the
+// user's ID token (who clicked; hd = their Google Workspace domain). Only paying offices are served: the
+// office console lists Google Workspace offices as "g:<domain>". Nothing from the email is stored; only
+// the same per-user counts as the Outlook button.
+import { runCheck } from "../../../lib/checker.js";
+import { verifyGoogleIdToken } from "../../../lib/googleauth.js";
+import { enrolledOrg } from "../../../lib/office-clients.js";
+import { recordCost } from "../../../lib/costs.js";
+
+const BASE = "https://office.fakes.com/api/gmail/";
+const ACTION_SCOPE = "https://www.googleapis.com/auth/gmail.addons.current.message.action";
+const PER_USER_PER_DAY = 25;
+const MAX_RAW = 1_400_000;
+const LOGO = "https://office.fakes.com/office/addin/icon-80.png";
+
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const esc = (s) => String(s == null ? "" : s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
+const text = (t) => ({ textParagraph: { text: t } });
+const card = (title, sections, subtitle) => ({ header: { title, subtitle: subtitle || "Fakes.com", imageUrl: LOGO, imageType: "CIRCLE" }, sections });
+const render = (c) => json({ renderActions: { action: { navigations: [{ pushCard: c }] } } });
+const actionReply = (c) => json({ action: { navigations: [{ updateCard: c }] } });
+const checkButton = (label = "Check this email") => ({ buttonList: { buttons: [{ text: label, onClick: { action: { function: BASE + "check" } } }] } });
+const footer = { widgets: [text('<font color="#6b7280">Nothing from your email is kept. Questions: hello@fakes.com</font>')] };
+
+async function bump(env, key, ttl) {
+  const n = Number((await env.LIMITS.get(key)) || 0) + 1;
+  await env.LIMITS.put(key, String(n), { expirationTtl: ttl });
+  return n;
+}
+function headerOf(raw, name) {
+  const head = raw.split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, " ");
+  const m = head.match(new RegExp("^" + name + ":\\s*(.*)$", "im"));
+  return m ? m[1].trim() : "";
+}
+
+const NOTE = `
+
+GMAIL ADD-ON: This submission comes from the "Check with Fakes" add-on in Gmail at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or opened an attachment, tell their IT person right away.`;
+
+const NOT_ENROLLED = card("Check with Fakes", [{ widgets: [
+  text("<b>Your organization hasn't subscribed to Check with Fakes</b>, or its subscription has ended."),
+  text("An administrator can sign up at <a href=\"https://office.fakes.com\">office.fakes.com</a>. Anyone can still check a message for free at <a href=\"https://fakes.com/check\">fakes.com/check</a>."),
+] }]);
+
+async function who(env, body, fn) {
+  const a = body.authorizationEventObject || {};
+  // 1) Google is calling, for our deployment.
+  const sys = await verifyGoogleIdToken(a.systemIdToken, {});
+  const okAud = [BASE + fn, BASE + fn + "/"].includes(String(sys.aud).split("?")[0]);
+  if (!okAud || !sys.email_verified || !/@gcp-sa-gsuiteaddons\.iam\.gserviceaccount\.com$/.test(sys.email || "")) throw new Error("not google: " + sys.aud + " " + sys.email);
+  if (env.GMAIL_ADDON_SA && sys.email !== env.GMAIL_ADDON_SA) throw new Error("other deployment: " + sys.email);
+  // 2) Who clicked.
+  const u = await verifyGoogleIdToken(a.userIdToken, {});
+  return { email: String(u.email || "").toLowerCase(), name: u.name || "", sub: u.sub, hd: String(u.hd || "").toLowerCase(), sa: sys.email, scopes: a.authorizedScopes || null };
+}
+
+async function handle({ request, env, params }) {
+  const fn = String(params.fn || "");
+  if (!["home", "check"].includes(fn)) return json({ error: "not found" }, 404);
+  let body; try { body = await request.json(); } catch { return json({ error: "bad request" }, 400); }
+  let u;
+  try { u = await who(env, body, fn); }
+  catch (e) { console.error("gmail addon auth:", e.message); return json({ error: "unauthorized" }, 401); }
+  if (env.LIMITS && !env.GMAIL_ADDON_SA) await env.LIMITS.put("gmail:addon:sa", u.sa, { expirationTtl: 60 * 60 * 24 * 30 });
+
+  const key = u.hd ? "g:" + u.hd : "";
+  const org = key ? await enrolledOrg(env, key) : null;
+  if (!org) return fn === "home" ? render(NOT_ENROLLED) : actionReply(NOT_ENROLLED);
+
+  if (fn === "home") {
+    const opened = body.gmail && body.gmail.messageId;
+    return render(card("Check with Fakes", [{ widgets: [
+      text(opened ? "Not sure about this email? Fakes.com can check it for scam signs: who really sent it, where its links go, and what it asks you to do." : "Open an email, then use this panel to check it for scam signs."),
+      ...(opened ? [checkButton()] : []),
+    ] }, footer], org));
+  }
+
+  // check
+  if (Array.isArray(u.scopes) && !u.scopes.includes(ACTION_SCOPE)) return json({ requesting_google_scopes: { all_scopes: true } });
+  const g = body.gmail || {};
+  const token = (body.authorizationEventObject || {}).userOAuthToken;
+  if (!g.messageId || !g.accessToken || !token) return actionReply(card("Check with Fakes", [{ widgets: [text("Open an email first, then click Check this email.")] }]));
+
+  const user = u.sub, day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
+  const todayKey = `office:day:${key}:${user}:${day}`;
+  if (Number((await env.LIMITS.get(todayKey)) || 0) >= PER_USER_PER_DAY)
+    return actionReply(card("Daily limit reached", [{ widgets: [text(`You've checked ${PER_USER_PER_DAY} emails today. Please try again tomorrow or ask your IT person.`)] }]));
+
+  const r = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(g.messageId)}?format=raw`, {
+    headers: { Authorization: `Bearer ${token}`, "X-Goog-Gmail-Access-Token": g.accessToken },
+  });
+  if (!r.ok) { console.error("gmail read", r.status, (await r.text()).slice(0, 300)); return actionReply(card("Couldn't read this email", [{ widgets: [text("Gmail didn't let us read this email just now. Please try again.")] }])); }
+  const m = await r.json();
+  if (!m.raw || m.raw.length > MAX_RAW) return actionReply(card("Too large to check", [{ widgets: [text("This email is too large to check (over about 1 MB). Don't open its attachments; ask your IT person.")] }]));
+  const bin = atob(m.raw.replace(/-/g, "+").replace(/_/g, "/"));
+  const raw = new TextDecoder("utf-8").decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+
+  // Same email checked before in this office: reuse the verdict (free, not counted).
+  const msgId = headerOf(raw, "message-id");
+  let cacheKey = "", result = null;
+  if (msgId) {
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key + "|" + msgId));
+    cacheKey = "office:verdict:" + [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const hit = await env.LIMITS.get(cacheKey);
+    if (hit) { try { result = JSON.parse(hit); } catch {} }
+  }
+  if (!result) {
+    const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, NOTE);
+    await recordCost(env, `office:${key}`, out.cost);
+    if (out.status !== 200 || out.body.error) return actionReply(card("Check with Fakes", [{ widgets: [text(esc(out.body.error || "The checker had a problem. Please try again in a minute."))] }]));
+    result = out.body;
+    const keep = 60 * 60 * 24 * 400;
+    await bump(env, todayKey, 60 * 60 * 48);
+    await bump(env, `office:use:${key}:${month}:${user}`, keep);
+    const nameKey = `office:name:${key}:${user}`;
+    if (!(await env.LIMITS.get(nameKey))) await env.LIMITS.put(nameKey, `${u.name} <${u.email}>`.trim().slice(0, 200), { expirationTtl: keep });
+    const v = result.verdict;
+    await bump(env, `office:vt:${key}:${month}:${["likely_scam", "suspicious"].includes(v) ? v : "no_red_flags_found"}`, keep);
+    if (v === "likely_scam" || v === "suspicious") await bump(env, `office:uf:${key}:${month}:${user}`, keep);
+    await env.LIMITS.put(`office:last:${key}:${user}`, day, { expirationTtl: keep });
+    if (cacheKey) await env.LIMITS.put(cacheKey, JSON.stringify(result), { expirationTtl: 60 * 60 * 24 * 30 });
+  }
+
+  const V = { likely_scam: ["Likely scam", "#b42318"], suspicious: ["Suspicious", "#b54708"], no_red_flags_found: ["No red flags found", "#067647"], cant_tell: ["Can't tell", "#475467"] }[result.verdict] || ["Result", "#475467"];
+  const list = (arr) => (arr || []).map((x) => "• " + esc(x)).join("<br>");
+  const sections = [{ widgets: [text(`<font color="${V[1]}"><b>${V[0]}</b></font>`), text(esc(result.headline))] }];
+  if ((result.red_flags || []).length) sections.push({ header: "Red flags", widgets: [text(list(result.red_flags))] });
+  if ((result.what_to_do || []).length) sections.push({ header: "What to do", widgets: [text(list(result.what_to_do))] });
+  if (result.verdict === "no_red_flags_found") sections.push({ widgets: [text('<font color="#6b7280">No red flags isn\'t a guarantee. If it asks for money, a password or a quick decision, check with the sender another way.</font>')] });
+  sections.push(footer);
+  return actionReply(card(V[0], sections, org));
+}
+
+export async function onRequestPost(ctx) {
+  try { return await handle(ctx); }
+  catch (e) { console.error("gmail addon failed:", e && (e.stack || e.message)); return json({ error: "server error" }, 500); }
+}
+export function onRequest() { return json({ error: "This address is for Google's Gmail add-on service." }, 405); }
