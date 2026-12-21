@@ -73,6 +73,9 @@
 .ib .app .rail .cwf{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;padding:0}
 .ib .app .rail .cwf img{width:11px;height:13px}
 @media (max-width:820px){.ib .shots{grid-template-columns:1fr}}
+.ib .shot{position:relative;margin:0;min-width:0}
+.ib .shot img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25)}
+.ib .shot .chip{position:absolute;top:-12px;left:14px;z-index:1;background:#ffffff;color:#0f1d30;font-weight:700;font-size:13px;padding:4px 10px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .ib .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;padding:0;list-style:none}
 .ib .steps li{border-top:3px solid var(--ink);padding-top:12px;max-width:none}
 .ib .steps li::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);color:var(--ink-2);display:block;margin-bottom:4px}
@@ -108,27 +111,10 @@
     <div class="ctas"><a class="btn" href="#plans">See plans</a> <a class="btn ghost" href="#how">How it works</a></div>
     <p class="muted" style="margin-top:14px">Keep your inbox in check. From $25 a year for one person, or $1.50 a person a month for offices.</p>
   </div>
-  <div class="win" role="img" aria-label="Example: an email open in the inbox, with the Check with Fakes button in the email's toolbar and the Check with Fakes panel open beside it, showing the verdict Likely scam, three red flags and what to do.">
-    <div class="wbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> Inbox</div>
-    <div class="wmail">
-      <div class="wtools"><span>Reply</span><span>Forward</span><span>Delete</span><span class="cwf"><img src="/favicon.svg" alt=""> Check with Fakes</span></div>
-      <p class="mail">From: "Account Security" &lt;alerts@secure-billing.example&gt;<br>Subject: Your payment was declined, act within 24 hours</p>
-      <p class="blur">We couldn't process your last payment. Update your details within 24 hours to avoid losing access…</p>
-    </div>
-  <div class="panel">
-    <div class="bar"><img src="/favicon.svg" alt="">Check with Fakes</div>
-    <div class="body">
-      <span class="verdict">Likely scam</span>
-      <p style="margin:10px 0 4px"><b>This isn't from the company it names.</b></p>
-      <ul>
-        <li>The sender's address doesn't belong to the company</li>
-        <li>The button goes to a look-alike website</li>
-        <li>It rushes you with a 24-hour deadline</li>
-      </ul>
-      <p style="margin:0;font-size:15px"><b>What to do:</b> don't click or reply. Delete it. If you're worried about your account, go to the company's site yourself.</p>
-    </div>
-  </div>
-  </div>
+  <figure class="shot hero-shot">
+    <span class="chip">Gmail</span>
+    <img src="/office/img/gmail-check.jpg" width="1119" height="826" alt="A real Gmail screenshot: a forwarded 'Your password expires today' email is open, and the Check with Fakes panel beside it says Likely scam, lists five red flags in red, and starts the What to do steps.">
+  </figure>
 </div></section>
 
 <section style="padding-block:20px"><div class="in wherebar"><span>Works inside</span> Gmail · Google Workspace · Outlook · Microsoft 365 · Outlook.com · Hotmail</div></section>
@@ -138,11 +124,8 @@
   <p class="muted">It isn't another website or app. Check with Fakes is added to the email program you already use, and its panel opens right next to the message you're reading.</p>
   <div class="shots">
     <figure>
-      <div class="app g" role="img" aria-label="Illustration of Gmail with an email open and the Check with Fakes panel open on the right, showing Likely scam. The Check with Fakes shield icon is highlighted in Gmail's right-hand side bar.">
-        <div class="top"><span>Gmail</span><span class="search">Search mail</span></div>
-        <div class="row"><div class="nav"><b>Inbox</b><br>Starred<br>Sent<br>Drafts</div><div class="msg"><h4>Your payment was declined</h4><p class="from">"Account Security" &lt;alerts@secure-billing.example&gt;</p><div class="lines"><i></i><i style="width:85%"></i><i style="width:92%"></i><i style="width:60%"></i></div></div><div class="side"><div class="h"><img src="/favicon.svg" alt="">Check with Fakes</div><span class="v">Likely scam</span><ul><li>Sender isn't the company it names</li><li>Link goes to a look-alike site</li><li>24-hour deadline pressure</li></ul><b>What to do:</b> don't click. Delete it.</div><div class="rail"><i></i><i></i><span class="cwf"><img src="/favicon.svg" alt=""></span><i></i></div></div>
-      </div>
-      <figcaption><b>In Gmail:</b> click the shield in the right-hand side bar. The panel opens beside the email.</figcaption>
+      <div class="shot"><img src="/office/img/gmail-check.jpg" width="1119" height="826" alt="Real Gmail screenshot with the Check with Fakes panel open beside an email, showing Likely scam." style="box-shadow:0 10px 30px rgba(15,29,48,.18);border-color:var(--rule)"></div>
+      <figcaption><b>In Gmail (real screenshot):</b> click the shield in the right-hand side bar. The panel opens beside the email. The sample scam's names and addresses are made up.</figcaption>
     </figure>
     <figure>
       <div class="app o" role="img" aria-label="Illustration of Outlook with an email open, the Check with Fakes button highlighted in the email's toolbar, and the Check with Fakes panel open on the right showing Likely scam.">
@@ -153,7 +136,7 @@
       <figcaption><b>In Outlook:</b> click <b>Check with Fakes</b> on the email's toolbar (or under <b>Apps</b>). The panel opens on the right.</figcaption>
     </figure>
   </div>
-  <p class="muted" style="font-size:14px;margin-top:12px">Illustrations. Gmail and Outlook look a little different depending on your version and settings.</p>
+  <p class="muted" style="font-size:14px;margin-top:12px">The Outlook picture is an illustration for now. Gmail and Outlook look a little different depending on your version and settings.</p>
 </div></section>
 
 <section id="how"><div class="in">
