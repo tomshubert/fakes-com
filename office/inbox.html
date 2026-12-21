@@ -76,6 +76,10 @@
 .ib .shot{position:relative;margin:0;min-width:0}
 .ib .shot img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25)}
 .ib .shot .chip{position:absolute;top:-12px;left:14px;z-index:1;background:#ffffff;color:#0f1d30;font-weight:700;font-size:13px;padding:4px 10px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ib .stack{position:relative;min-width:0;aspect-ratio:1.05/1;max-width:100%}
+.ib .stack .back{position:absolute;left:0;top:0;width:58%;transform:rotate(-2.5deg);z-index:1}
+.ib .stack .front{position:absolute;right:0;bottom:0;width:80%;transform:rotate(1.5deg);z-index:2}
+@media (max-width:820px){.ib .stack{aspect-ratio:auto;display:grid;gap:24px}.ib .stack .back,.ib .stack .front{position:relative;width:100%;transform:none;left:auto;right:auto;top:auto;bottom:auto}}
 .ib .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;padding:0;list-style:none}
 .ib .steps li{border-top:3px solid var(--ink);padding-top:12px;max-width:none}
 .ib .steps li::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);color:var(--ink-2);display:block;margin-bottom:4px}
@@ -111,10 +115,10 @@
     <div class="ctas"><a class="btn" href="#plans">See plans</a> <a class="btn ghost" href="#how">How it works</a></div>
     <p class="muted" style="margin-top:14px">Keep your inbox in check. From $25 a year for one person, or $1.50 a person a month for offices.</p>
   </div>
-  <figure class="shot hero-shot">
-    <span class="chip">Gmail</span>
-    <img src="/office/img/gmail-check.jpg" width="1119" height="826" alt="A real Gmail screenshot: a forwarded 'Your password expires today' email is open, and the Check with Fakes panel beside it says Likely scam, lists five red flags in red, and starts the What to do steps.">
-  </figure>
+  <div class="stack" role="img" aria-label="Two real screenshots, overlapping: Outlook with the Check with Fakes panel saying Likely a scam, and in front of it Gmail with the Check with Fakes panel saying Likely scam.">
+    <figure class="shot back"><span class="chip">Outlook</span><img src="/office/img/outlook-check.jpg" width="730" height="690" alt=""></figure>
+    <figure class="shot front"><span class="chip">Gmail</span><img src="/office/img/gmail-check.jpg" width="1119" height="826" alt=""></figure>
+  </div>
 </div></section>
 
 <section style="padding-block:20px"><div class="in wherebar"><span>Works inside</span> Gmail · Google Workspace · Outlook · Microsoft 365 · Outlook.com · Hotmail</div></section>
@@ -128,15 +132,11 @@
       <figcaption><b>In Gmail (real screenshot):</b> click the shield in the right-hand side bar. The panel opens beside the email. The sample scam's names and addresses are made up.</figcaption>
     </figure>
     <figure>
-      <div class="app o" role="img" aria-label="Illustration of Outlook with an email open, the Check with Fakes button highlighted in the email's toolbar, and the Check with Fakes panel open on the right showing Likely scam.">
-        <div class="top"><span>Outlook</span><span class="search">Search</span></div>
-        <div class="ribbon"><span>Reply</span><span>Forward</span><span>Delete</span><span>Report</span><span class="cwf">Check with Fakes</span></div>
-        <div class="row"><div class="nav"><b>Inbox</b><br>Drafts<br>Sent Items<br>Junk Email</div><div class="msg"><h4>Your payment was declined</h4><p class="from">"Account Security" &lt;alerts@secure-billing.example&gt;</p><div class="lines"><i></i><i style="width:85%"></i><i style="width:92%"></i><i style="width:60%"></i></div></div><div class="side"><div class="h"><img src="/favicon.svg" alt="">Check with Fakes</div><span class="v">Likely scam</span><ul><li>Sender isn't the company it names</li><li>Link goes to a look-alike site</li><li>24-hour deadline pressure</li></ul><b>What to do:</b> don't click. Delete it.</div></div>
-      </div>
-      <figcaption><b>In Outlook:</b> click <b>Check with Fakes</b> on the email's toolbar (or under <b>Apps</b>). The panel opens on the right.</figcaption>
+      <div class="shot"><img src="/office/img/outlook-check.jpg" width="730" height="690" alt="Real Outlook screenshot: the Check with Fakes button on the ribbon and its panel beside an email, showing Likely a scam with red flags." style="box-shadow:0 10px 30px rgba(15,29,48,.18);border-color:var(--rule)"></div>
+      <figcaption><b>In Outlook (real screenshot):</b> click <b>Check with Fakes</b> on the ribbon (or under <b>Apps</b>). The panel opens on the right. The sample scam's names and addresses are made up.</figcaption>
     </figure>
   </div>
-  <p class="muted" style="font-size:14px;margin-top:12px">The Outlook picture is an illustration for now. Gmail and Outlook look a little different depending on your version and settings.</p>
+  <p class="muted" style="font-size:14px;margin-top:12px">Real screenshots, with personal details blurred. Gmail and Outlook look a little different depending on your version and settings.</p>
 </div></section>
 
 <section id="how"><div class="in">
