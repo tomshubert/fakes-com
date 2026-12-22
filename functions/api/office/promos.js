@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
       if (!EMAIL.test(to)) return json({ error: "Enter their email address." }, 400);
       const l = p.lock || { type: "any" };
       if ((l.type === "email" && to !== l.value) || (l.type === "domain" && to.split("@")[1] !== l.value))
-        return json({ error: `This code only works for ${whoCanUse(p)}, so it wouldn't work for ${to}.` }, 400);
+        return json({ error: `This code is for ${l.type === "email" ? l.value : "@" + l.value + " addresses"} only, so it wouldn't work for ${to}.` }, 400);
       const url = START + encodeURIComponent(p.code), deal = describe(p);
       const plan = p.plan === "personal" ? " on the Personal plan" : p.plan === "enterprise" ? " on the Enterprise plan" : "";
       const ends = p.expires ? ` Use it by ${new Date(p.expires + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` : "";
