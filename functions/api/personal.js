@@ -5,6 +5,7 @@ import { normEmail, newToken, emailForToken, getPersonal, savePersonal, applyPer
 import { stripe, stripeMode } from "../../lib/stripe.js";
 import { billingPortalUrl } from "../../lib/office-signup.js";
 import { addSubscriber } from "../../lib/subscribe.js";
+import { tenantOf } from "../../lib/tenant.js";
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
@@ -27,6 +28,12 @@ export async function onRequestPost({ request, env }) {
     const ip = request.headers.get("CF-Connecting-IP") || "?", day = new Date().toISOString().slice(0, 10);
     if (!(await bump(env, `personal:ip:${day}:${ip}`, 5)) || !(await bump(env, `personal:to:${day}:${email}`, 3)) || !(await bump(env, `personal:site:${day}`, 200)))
       return json({ error: "Too many requests today. Please try again tomorrow or email hello@fakes.com." }, 429);
+    // A work address on Microsoft 365 must sign up through the office route (inbox.fakes.com/get-started, where
+    // offices with 1-4 mailboxes can still choose Personal): that route approves and installs the button.
+    // This page can't install anything for a Microsoft 365 organization (Dec 21, 2026).
+    if (await tenantOf(email.split("@")[1])) {
+      return json({ error: "This is a Microsoft 365 work address, so it signs up a different way: go to inbox.fakes.com/get-started and enter your email there. You can still choose the $25 Personal plan.", m365: true }, 400);
+    }
     const t = await newToken(env, email);
     const rec = (await getPersonal(env, email)) || { email, created: new Date().toISOString() };
     rec.newsletter = b.newsletter !== false;

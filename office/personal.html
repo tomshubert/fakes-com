@@ -87,6 +87,7 @@ dialog.pop .body{padding:4px 22px 22px}
     $("pGo").disabled = true; msg.textContent = "Sending…";
     var r = await api({ action: "begin", email: email, newsletter: $("pNews").checked, website: $("pWebsite").value });
     $("pGo").disabled = false;
+    if (r.m365) { msg.innerHTML = 'This is a Microsoft 365 work address, so it signs up a different way. <a href="/get-started">Continue here</a> and enter your email again; you can still choose the $25 Personal plan.'; return; }
     if (r.error) { msg.textContent = r.error; return; }
     f.innerHTML = "<p><b>Check your inbox.</b> We've emailed <b>" + esc(r.email) + "</b> a link to confirm it's you and continue. It should arrive within a minute; check your junk or spam folder if you don't see it.</p>";
   });
