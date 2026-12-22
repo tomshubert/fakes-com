@@ -21,7 +21,11 @@ const PER_USER_PER_DAY = 25;
 const MAX_RAW = 1_400_000;
 const LOGO = "https://office.fakes.com/office/addin/icon-80.png";
 
-const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+// Safety net: Gmail rejects the WHOLE card ("Something went wrong when executing the add-on") if any link isn't on
+// the deployment's openLinkUrlPrefixes. So every href in a card that isn't on an allowed prefix becomes plain text.
+const LINK_OK = /^https:\/\/(office\.fakes\.com|fakes\.com)(\/|$)/;
+const safeLinks = (s) => s.replace(/<a href=\\"([^"\\]*)\\">(.*?)<\/a>/g, (m, url, label) => (LINK_OK.test(url) ? m : label));
+const json = (obj, status = 200) => new Response(safeLinks(JSON.stringify(obj)), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const esc = (s) => String(s == null ? "" : s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
 const text = (t) => ({ textParagraph: { text: t } });
 const card = (title, sections, subtitle) => ({ header: { title, subtitle: subtitle || "Fakes.com", imageUrl: LOGO, imageType: "CIRCLE" }, sections });
