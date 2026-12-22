@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-21-fake-costco-companion-robot-doll",
+    "date": "2026-12-21",
+    "kind": "AI photo",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Costco selling a female companion robot doll for $2,100",
+    "summary": "A photo shared on X showed a companion robot doll on sale at Costco for $2,100. Lead Stories found the image was made with AI tools, and no such item appears on Costco's website.",
+    "tell": "The sign misspells the Costco name and the price text is blurry.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 21, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-photo-costco-selling-female-companion-robot-dolls-2100-is-ai-generated.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-18-fake-fox-voyager-stay-on-your-planet",
     "date": "2026-12-18",
     "kind": "False rumor",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 14, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-shelves-collapsing-like-dominoes-in-massive-supermarket.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-14-satire-dolphinese-slurs",
-    "date": "2026-12-14",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Scientists finding human slurs in dolphin language",
-    "summary": "A headline screenshot shared on X claimed biologists had decoded \"Dolphinese\" and found it full of insults for humans. Lead Stories traced it to a 2022 story from a self-described comedy and satire site and found no such research.",
-    "tell": "The screenshot hides where the story came from, and the original article is years old and labeled as satire.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 14, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-dolphinese-slur-words-humans.html"
       }
     ]
   }

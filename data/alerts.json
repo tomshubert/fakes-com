@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-22-fake-cash-app-support-sellers-harris-county-ga",
+    "date": "2026-12-22",
+    "channels": [
+      "Online marketplace",
+      "Phone call"
+    ],
+    "title": "Fake Cash App support calls aimed at online sellers",
+    "summary": "A Harris County, Georgia, man selling furniture online was told by a buyer that payment had been sent through Cash App, but it never arrived. A caller posing as Cash App support then got him to share his phone screen, which the sheriff's office says let the money be turned into bitcoin, and then asked him to deposit $500 to set up a business account.",
+    "what_to_do": "Never share your phone screen with someone who says they are customer support, and never pay a fee to receive a payment. Check payments yourself inside your payment app, and reach support only through the official app.",
+    "sources": [
+      {
+        "name": "WTVM, reporting the Harris County (Ga.) Sheriff's Office warning (Dec 21, 2026)",
+        "url": "https://www.wtvm.com/2026/12/21/harris-county-sheriffs-office-warns-online-sellers-cash-app-scam/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-21-fake-town-permit-emails-palm-beach",
     "date": "2026-12-21",
     "channels": [
@@ -40,7 +57,7 @@
       "Text message"
     ],
     "title": "Calls demanding bond money for a jailed relative",
-    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone. The DeKalb County (Ala.) Sheriff's Office and Norman (Okla.) police have warned about this.",
+    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, jail staff, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone or by payment app. Sheriff's offices in DeKalb County (Ala.) and Haywood County (Tenn.) and police in Norman (Okla.) have warned about this.",
     "what_to_do": "Don't send money to anyone who calls or texts about a relative's bond; officials won't ask for payment over the phone. Call the jail or sheriff's office yourself at a number you look up, and report the call to police.",
     "sources": [
       {
@@ -50,6 +67,10 @@
       {
         "name": "KOCO 5, reporting the Norman (Okla.) Police Department warning (Dec 19, 2026)",
         "url": "https://www.koco.com/article/norman-police-warn-scam-bond-money-demands/74750606"
+      },
+      {
+        "name": "WBBJ / Action News 5, reporting the Haywood County (Tenn.) Sheriff's Office warning (Dec 21, 2026)",
+        "url": "https://www.wbbjtv.com/2026/12/21/sheriffs-office-warns-residents-about-bond-payment-scam/"
       }
     ]
   },
