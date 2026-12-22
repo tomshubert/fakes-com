@@ -48,10 +48,16 @@ const NOTE = `
 
 GMAIL ADD-ON: This submission comes from the "Check with Fakes" add-on in Gmail at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or opened an attachment, tell their IT person right away.`;
 
+// Free trial (Tom, Dec 21, 2026): anyone signed in with a verified Google address gets TRIAL_CHECKS free checks
+// in total, then the subscribe card. Counted per address in KV trial:g:<email> (no expiry).
+const TRIAL_CHECKS = 3;
+const SIGNUP = "https://office.fakes.com/";  // forwards to inbox.fakes.com/get-started (one start for Personal and Enterprise)
 const NOT_ENROLLED = card("Check with Fakes", [{ widgets: [
-  text("<b>This account doesn't have Check with Fakes yet</b>, or its subscription has ended."),
-  text("For yourself: <a href=\"https://office.fakes.com/personal\">get the personal plan</a> ($25 a year). For your whole office: <a href=\"https://office.fakes.com\">office.fakes.com</a>. Anyone can still check a message for free at <a href=\"https://fakes.com/check\">fakes.com/check</a>."),
+  text(`<b>You've used your ${TRIAL_CHECKS} free checks.</b> To keep checking emails, subscribe: $25 a year for yourself, or $1.50 per person a month for your whole organization.`),
+  text(`<a href="${SIGNUP}">Get Check with Fakes</a>. Anyone can still check a message for free at <a href="https://fakes.com/check">fakes.com/check</a>.`),
 ] }]);
+const trialKey = (email) => "trial:g:" + email;
+const trialLine = (left) => text(`<font color="#475467">Free trial: <b>${left}</b> free check${left === 1 ? "" : "s"} left. <a href="${SIGNUP}">Subscribe</a> for unlimited checks.</font>`);
 
 async function who(env, body, fn) {
   const a = body.authorizationEventObject || {};
@@ -80,6 +86,11 @@ async function handle({ request, env, params }) {
   if (u.hd) for (const d of [emailDomain, u.hd]) { if (!d) continue; const o = await enrolledOrg(env, "g:" + d); if (o) { key = "g:" + d; org = o; break; } }
   // Otherwise the person's own personal plan ($25 a year, lib/personal.js), matched by their verified email.
   if (!org && u.email && u.verified && (await activePersonal(env, u.email))) { key = "p:" + u.email; org = "Personal plan"; }
+  let trialLeft = null;
+  if (!org && u.email && u.verified) {
+    const used = Number((await env.LIMITS.get(trialKey(u.email))) || 0);
+    if (used < TRIAL_CHECKS) { trialLeft = TRIAL_CHECKS - used; key = "t:" + u.email; org = "Free trial"; }
+  }
   if (!org) return fn === "home" ? render(NOT_ENROLLED) : actionReply(NOT_ENROLLED);
 
   if (fn === "home") {
@@ -87,6 +98,7 @@ async function handle({ request, env, params }) {
     return render(card("Check with Fakes", [{ widgets: [
       text(opened ? "Not sure about this email? Fakes.com can check it for scam signs: who really sent it, where its links go, and what it asks you to do." : "Open an email, then use this panel to check it for scam signs."),
       ...(opened ? [checkButton()] : []),
+      ...(trialLeft != null ? [trialLine(trialLeft)] : []),
     ] }, footer], org));
   }
 
@@ -120,10 +132,11 @@ async function handle({ request, env, params }) {
     if (hit) { try { result = JSON.parse(hit); } catch {} }
   }
   if (!result) {
-    const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, key.startsWith("p:") ? PERSONAL_NOTE : NOTE);
+    const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, key.startsWith("p:") || key.startsWith("t:") ? PERSONAL_NOTE : NOTE);
     await recordCost(env, `office:${key}`, out.cost);
     if (out.status !== 200 || out.body.error) return actionReply(card("Check with Fakes", [{ widgets: [text(esc(out.body.error || "The checker had a problem. Please try again in a minute."))] }]));
     result = out.body;
+    if (trialLeft != null) { await env.LIMITS.put(trialKey(u.email), String(TRIAL_CHECKS - trialLeft + 1)); trialLeft -= 1; }
     const keep = 60 * 60 * 24 * 400;
     await bump(env, todayKey, 60 * 60 * 48);
     await bump(env, `office:use:${key}:${month}:${user}`, keep);
@@ -152,6 +165,7 @@ async function handle({ request, env, params }) {
   if (wk.length) sections.push({ header: `<font color="#475467"><b>Worth knowing</b></font>`, widgets: wk.map((f) => line(esc(f), "info")) });
   if ((result.what_to_do || []).length) sections.push({ header: `<font color="#1f63a8"><b>What to do</b></font>`, widgets: result.what_to_do.map((f) => line(esc(f), "step")) });
   if (result.verdict === "no_red_flags_found") sections.push({ widgets: [text('<font color="#6b7280">No red flags isn\'t a guarantee. If it asks for money, a password or a quick decision, check with the sender another way.</font>')] });
+  if (trialLeft != null) sections.push({ widgets: [trialLine(trialLeft)] });
   sections.push(footer);
   return actionReply(card(V[0], sections, org));
 }

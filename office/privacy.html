@@ -42,6 +42,15 @@
   <h2>Signing in</h2>
   <p>Microsoft or Google signs you in to the button and tells us who you are and which organization you belong to. We never see your password. For offices, the Microsoft 365 Global Administrator approves our app once; it uses that approval to add the button for the office and to count licensed mailboxes for billing. We don't read anyone's mailbox to do that.</p>
 
+  <h2>Google user data (Gmail)</h2>
+  <p>In Gmail, Check with Fakes asks Google for these permissions only:</p>
+  <ul>
+    <li><b>Run as a Gmail add-on and act on the email you have open</b> (gmail.addons.execute and gmail.addons.current.message.action). We read the one email you have open, and only when you click <b>Check this email</b>. We can't read your other emails, send email or change your mailbox.</li>
+    <li><b>Your email address and basic profile</b> (userinfo.email and userinfo.profile), to know who you are and whether you or your organization subscribes.</li>
+  </ul>
+  <p>We use this information only to check that email for scam signs and show you the result. It goes to Anthropic for the analysis, as described below, and to no one else. We don't sell it, use it for advertising, or use it to build any profile of you, and no person at Fakes.com reads it unless you ask us to, or the law or a security problem requires it.</p>
+  <p>Check with Fakes's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
   <h2>Subscriptions and payments</h2>
   <p>When an office or a person subscribes, we keep the name and email address of the person who signed up and, for offices, of the administrator who approved it, the organization's name and its Microsoft 365 or Google Workspace ID, and the number of mailboxes. Payments are handled by Stripe, which receives your card or bank details; we never see them (see <a href="https://stripe.com/privacy">Stripe's privacy policy</a>). We email you about your subscription from hello@fakes.com, and you may choose to get our free weekly scam-alert email, which you can leave with one click.</p>
 
