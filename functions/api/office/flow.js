@@ -47,9 +47,11 @@ export async function onRequestPost({ request, env }) {
     let tid = null, kind = "microsoft";
     if (await isGoogleWorkspace(domain)) { tid = "g:" + domain; kind = "google"; }
     else tid = await tenantOf(domain);
-    if (!tid) return json({ error: isPersonalGmail(domain) || /^(outlook|hotmail|live|msn|yahoo|aol|icloud|me)\./.test(domain)
-      ? "That's a personal email address. The office plan is for work addresses on Microsoft 365 or Google Workspace. (A personal plan is coming soon.)"
-      : `${domain} doesn't seem to use Microsoft 365 or Google Workspace for email, so the button can't be added there. Please use your work address, or email hello@fakes.com.`, notM365: true }, 400);
+    // Personal addresses (Gmail, Outlook.com, Hotmail, ...) go on to the one-person Personal plan (/api/personal begin).
+    if (!tid && (isPersonalGmail(domain) || /^(outlook|hotmail|live|msn)\./.test(domain))) return json({ personalAddr: true, email });
+    if (!tid) return json({ error: /^(yahoo|aol|icloud|me|mac|ymail|proton|protonmail)\./.test(domain)
+      ? "The button works in Gmail and Outlook (including Outlook.com and Hotmail). That address isn't on either, so the button can't be added there. Please use an address you read in Gmail or Outlook."
+      : `${domain} doesn't seem to use Microsoft 365 or Google Workspace for email, so the button can't be added there. Please use an address you read in Gmail or Outlook, or email hello@fakes.com.`, notM365: true }, 400);
     const ip = request.headers.get("CF-Connecting-IP") || "?", day = new Date().toISOString().slice(0, 10);
     if (!(await bump(env, `flow:ip:${day}:${ip}`, 5)) || !(await bump(env, `flow:site:${day}`, 100))) return json({ error: "Too many requests today. Please try again tomorrow or email hello@fakes.com." }, 429);
     const clients = await loadClients(env), c = clients[tid];
