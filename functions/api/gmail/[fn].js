@@ -65,15 +65,33 @@ const NOT_ENROLLED = card("Check with Fakes", [{ widgets: [
 const trialKey = (email) => "trial:g:" + email;
 const trialLine = (left) => text(`<font color="#475467">Free trial: <b>${left}</b> free check${left === 1 ? "" : "s"} left. <a href="${SIGNUP}">Subscribe</a> for unlimited checks.</font>`);
 
+// Diagnostics (Dec 22, 2026, after a Marketplace reviewer saw "Something went wrong"): the last 40 calls, with
+// what Google sent (no tokens, no email content), readable in the console via /api/office/gmaildiag.
+async function diag(env, fn, body, outcome, u) {
+  try {
+    const a = (body && body.authorizationEventObject) || {};
+    let sys = {};
+    try { sys = JSON.parse(atob(String(a.systemIdToken || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch {}
+    const row = { at: new Date().toISOString(), fn, outcome: String(outcome).slice(0, 200), sa: sys.email || null, aud: sys.aud || null,
+      hasUserIdToken: !!a.userIdToken, hasOAuthToken: !!a.userOAuthToken, scopes: a.authorizedScopes || null,
+      host: body && body.commonEventObject ? body.commonEventObject.hostApp : null, messageOpen: !!(body && body.gmail && body.gmail.messageId),
+      user: u ? u.email : null };
+    const list = JSON.parse((await env.LIMITS.get("gmaildiag")) || "[]");
+    list.unshift(row);
+    await env.LIMITS.put("gmaildiag", JSON.stringify(list.slice(0, 40)), { expirationTtl: 30 * 86400 });
+  } catch {}
+}
+
 async function who(env, body, fn) {
   const a = body.authorizationEventObject || {};
   // 1) Google is calling, for our deployment.
   const sys = await verifyGoogleIdToken(a.systemIdToken, {});
   const okAud = [BASE + fn, BASE + fn + "/"].includes(String(sys.aud).split("?")[0]);
   if (!okAud || !sys.email_verified || !/@gcp-sa-gsuiteaddons\.iam\.gserviceaccount\.com$/.test(sys.email || "")) throw new Error("not google: " + sys.aud + " " + sys.email);
-  const allowed = env.GMAIL_ADDON_SA ? String(env.GMAIL_ADDON_SA).split(",").map((x) => x.trim()) : ADDON_SAS;
+  const allowed = [...ADDON_SAS, ...String(env.GMAIL_ADDON_SA || "").split(",").map((x) => x.trim()).filter(Boolean)];
   if (!allowed.includes(sys.email)) throw new Error("other deployment: " + sys.email);
-  // 2) Who clicked.
+  // 2) Who clicked. With granular consent the person may not have granted userinfo.email yet: no userIdToken.
+  if (!a.userIdToken) { const e = new Error("no userIdToken"); e.needScopes = true; throw e; }
   const u = await verifyGoogleIdToken(a.userIdToken, {});
   return { email: String(u.email || "").toLowerCase(), name: u.name || "", sub: u.sub, hd: String(u.hd || "").toLowerCase(), verified: u.email_verified === true || u.email_verified === "true", sa: sys.email, scopes: a.authorizedScopes || null };
 }
@@ -84,7 +102,13 @@ async function handle({ request, env, params }) {
   let body; try { body = await request.json(); } catch { return json({ error: "bad request" }, 400); }
   let u;
   try { u = await who(env, body, fn); }
-  catch (e) { console.error("gmail addon auth:", e.message); return json({ error: "unauthorized" }, 401); }
+  catch (e) {
+    console.error("gmail addon auth:", e.message);
+    await diag(env, fn, body, "auth: " + e.message);
+    if (e.needScopes) return json({ requesting_google_scopes: { all_scopes: true } });
+    return json({ error: "unauthorized" }, 401);
+  }
+  await diag(env, fn, body, "ok", u);
   // A Workspace office is listed by its domain: the user's own email domain (an organization can have several),
   // or its primary domain (hd). Personal Gmail accounts have no hd and are never served.
   const emailDomain = u.email.split("@")[1] || "";
@@ -178,6 +202,10 @@ async function handle({ request, env, params }) {
 
 export async function onRequestPost(ctx) {
   try { return await handle(ctx); }
-  catch (e) { console.error("gmail addon failed:", e && (e.stack || e.message)); return json({ error: "server error" }, 500); }
+  catch (e) {
+    console.error("gmail addon failed:", e && (e.stack || e.message));
+    try { await diag(ctx.env, String((ctx.params || {}).fn || ""), {}, "error: " + (e && e.message)); } catch {}
+    return render(card("Check with Fakes", [{ widgets: [text("Something went wrong on our side. Please try again in a minute. If it keeps happening, email support@fakes.com.")] }]));
+  }
 }
 export function onRequest() { return json({ error: "This address is for Google's Gmail add-on service." }, 405); }
