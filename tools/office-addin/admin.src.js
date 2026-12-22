@@ -38,7 +38,7 @@ async function signIn() {
   catch (e) { $("status").textContent = "Sign-in didn't finish: " + (e.errorCode || e.message); }
 }
 
-async function loadAll() { await loadClients(); await loadUsage(); await loadCosts(); }
+async function loadAll() { await loadClients(); await loadUsage(); await loadCosts(); loadCodes(); loadComps(); }
 
 // ---------- Clients ----------
 async function loadClients() {
@@ -288,4 +288,41 @@ $("cancelSub").addEventListener("click", () => { $("confirmCancel").hidden = fal
 $("cancelYes").addEventListener("click", cancelStripe);
 $("cancelNo").addEventListener("click", () => { $("confirmCancel").hidden = true; });
 $("month").addEventListener("change", () => { if (token || CONSOLE) { loadUsage(); loadCosts(); } });
+
+// Coupon codes (functions/api/office/promos.js) and free Personal plans (functions/api/office/comp.js).
+function renderCodes(codes) {
+  const desc = (c) => (c.percent ? c.percent + "% off" : money(c.amount) + " off") + (c.duration === "once" ? ", first bill" : c.duration === "forever" ? ", forever" : `, ${c.months} months`)
+    + (c.plan !== "any" ? `, ${c.plan === "personal" ? "Personal" : "Enterprise"} only` : "") + (c.firstTime ? ", new customers" : "");
+  $("pc_list").innerHTML = !codes.length ? '<p class="muted">No codes yet.</p>' : `<table><thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>Ends</th><th>Note</th><th></th></tr></thead><tbody>${codes.map((c) =>
+    `<tr${c.active ? "" : ' class="muted"'}><td><b>${esc(c.code)}</b></td><td>${esc(desc(c))}</td><td>${c.used}${c.max ? " of " + c.max : ""}</td><td>${esc(c.expires || "Never")}</td><td>${esc(c.note)}</td><td>${c.active ? `<button type="button" data-off="${esc(c.id)}">Switch off</button>` : "Off"}</td></tr>`).join("")}</tbody></table>`;
+  $("pc_list").querySelectorAll("[data-off]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true; const d = await api("/api/office/promos", { action: "off", id: b.dataset.off });
+    if (d.error) { $("pc_msg").textContent = d.error; b.disabled = false; return; } loadCodes();
+  }));
+}
+async function loadCodes() { const d = await api("/api/office/promos"); if (d.error) { $("pc_list").textContent = d.error; return; } renderCodes(d.codes || []); }
+function renderComps(list) {
+  $("cp_list").innerHTML = !list.length ? '<p class="muted">Nobody yet.</p>' : `<table><thead><tr><th>Email</th><th>Since</th><th>Note</th><th></th></tr></thead><tbody>${list.map((c) =>
+    `<tr${c.ended ? ' class="muted"' : ""}><td>${esc(c.email)}</td><td>${esc(String(c.since).slice(0, 10))}</td><td>${esc(c.note)}</td><td>${c.ended ? "Off since " + esc(c.ended.slice(0, 10)) : `<button type="button" data-rm="${esc(c.email)}">Switch off</button>`}</td></tr>`).join("")}</tbody></table>`;
+  $("cp_list").querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", async () => {
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Click again to switch off"; return; }
+    b.disabled = true; const d = await api("/api/office/comp", { email: b.dataset.rm, remove: true });
+    if (d.error) { $("cp_msg").textContent = d.error; b.disabled = false; return; } renderComps(d.comps || []);
+  }));
+}
+async function loadComps() { const d = await api("/api/office/comp"); if (d.error) { $("cp_list").textContent = d.error; return; } renderComps(d.comps || []); }
+$("pc_dur").addEventListener("change", () => { $("pc_monthsL").hidden = $("pc_dur").value !== "repeating"; });
+$("pc_go").addEventListener("click", async () => {
+  $("pc_msg").textContent = "Creating…";
+  const d = await api("/api/office/promos", { action: "create", code: $("pc_code").value, value: $("pc_value").value, kind: $("pc_kind").value, duration: $("pc_dur").value,
+    months: $("pc_months").value, plan: $("pc_plan").value, max: $("pc_max").value, expires: $("pc_exp").value, note: $("pc_note").value, firstTime: $("pc_first").checked });
+  if (d.error) { $("pc_msg").textContent = d.error; return; }
+  $("pc_msg").textContent = `Created ${d.code.code}.`; $("pc_code").value = ""; $("pc_note").value = ""; loadCodes();
+});
+$("cp_go").addEventListener("click", async () => {
+  $("cp_msg").textContent = "Saving…";
+  const d = await api("/api/office/comp", { email: $("cp_email").value, note: $("cp_note").value, give: true, welcome: $("cp_mail").checked });
+  if (d.error) { $("cp_msg").textContent = d.error; return; }
+  $("cp_msg").textContent = `Done: ${$("cp_email").value.trim()} has it free${d.mailed ? " and we've emailed them" : ""}.`; $("cp_email").value = ""; $("cp_note").value = ""; renderComps(d.comps || []);
+});
 init().catch((e) => { $("status").textContent = "Couldn't start: " + e.message; });

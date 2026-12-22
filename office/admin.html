@@ -83,6 +83,36 @@ details{margin:6px 0 10px}
       <p id="t_out" role="status"></p>
     </section>
 
+    <section class="card">
+      <h2 class="h3">Coupon codes</h2>
+      <p>Codes people type at checkout ("Add promotion code"). Stripe applies the discount and shows it on every bill.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+        <label>Code <input id="pc_code" autocomplete="off" placeholder="ALAN20" style="text-transform:uppercase"></label>
+        <label>Discount <span style="display:flex;gap:6px"><input id="pc_value" type="number" min="0.01" step="0.01" style="width:6em"> <select id="pc_kind"><option value="percent">% off</option><option value="amount">$ off</option></select></span></label>
+        <label>For how long <select id="pc_dur"><option value="once">First bill only</option><option value="repeating">Several months</option><option value="forever">Forever</option></select></label>
+        <label id="pc_monthsL" hidden>Months <input id="pc_months" type="number" min="1" max="36" value="3"></label>
+        <label>Plan <select id="pc_plan"><option value="any">Any plan</option><option value="personal">Personal only</option><option value="enterprise">Enterprise only</option></select></label>
+        <label>Most uses (blank = no limit) <input id="pc_max" type="number" min="1"></label>
+        <label>Last day (blank = never ends) <input id="pc_exp" type="date"></label>
+        <label>Note to yourself <input id="pc_note" maxlength="200" placeholder="For Alan"></label>
+      </div>
+      <p><label><input type="checkbox" id="pc_first"> New customers only</label></p>
+      <p><button type="button" id="pc_go">Create code</button> <span id="pc_msg" role="status"></span></p>
+      <div id="pc_list"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="h3">Free Personal plans</h2>
+      <p>Give someone the Personal plan free (family, friends). No card, nothing to renew; switch it off any time. They get a welcome email with how to add the button.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+        <label>Their email <input id="cp_email" type="email" autocomplete="off"></label>
+        <label>Note to yourself <input id="cp_note" maxlength="120" placeholder="My wife"></label>
+      </div>
+      <p><label><input type="checkbox" id="cp_mail" checked> Send them the welcome email</label></p>
+      <p><button type="button" id="cp_go">Give it free</button> <span id="cp_msg" role="status"></span></p>
+      <div id="cp_list"></div>
+    </section>
+
     <h2>Clients</h2>
     <div id="clients"></div>
     <section id="detail" class="card" hidden tabindex="-1" aria-live="polite"></section>
@@ -132,6 +162,6 @@ details{margin:6px 0 10px}
     <div id="usage"></div>
   </div>
 </main>
-<script src="/office/admin.js?v=1797869329"></script>
+<script src="/office/admin.js?v=1797907419"></script>
 </body>
 </html>
