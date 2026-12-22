@@ -289,16 +289,30 @@ $("cancelYes").addEventListener("click", cancelStripe);
 $("cancelNo").addEventListener("click", () => { $("confirmCancel").hidden = true; });
 $("month").addEventListener("change", () => { if (token || CONSOLE) { loadUsage(); loadCosts(); } });
 
-// Coupon codes (functions/api/office/promos.js) and free Personal plans (functions/api/office/comp.js).
-function renderCodes(codes) {
-  const desc = (c) => (c.percent ? c.percent + "% off" : money(c.amount) + " off") + (c.duration === "once" ? ", first bill" : c.duration === "forever" ? ", forever" : `, ${c.months} months`)
-    + (c.plan !== "any" ? `, ${c.plan === "personal" ? "Personal" : "Enterprise"} only` : "") + (c.firstTime ? ", new customers" : "");
-  $("pc_list").innerHTML = !codes.length ? '<p class="muted">No codes yet.</p>' : `<table><thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>Ends</th><th>Note</th><th></th></tr></thead><tbody>${codes.map((c) =>
-    `<tr${c.active ? "" : ' class="muted"'}><td><b>${esc(c.code)}</b></td><td>${esc(desc(c))}</td><td>${c.used}${c.max ? " of " + c.max : ""}</td><td>${esc(c.expires || "Never")}</td><td>${esc(c.note)}</td><td>${c.active ? `<button type="button" data-off="${esc(c.id)}">Switch off</button>` : "Off"}</td></tr>`).join("")}</tbody></table>`;
-  $("pc_list").querySelectorAll("[data-off]").forEach((b) => b.addEventListener("click", async () => {
-    b.disabled = true; const d = await api("/api/office/promos", { action: "off", id: b.dataset.off });
-    if (d.error) { $("pc_msg").textContent = d.error; b.disabled = false; return; } loadCodes();
+// Coupon codes (functions/api/office/promos.js; rules in lib/promos.js) and free Personal plans (functions/api/office/comp.js).
+let codes = [], sending = null;
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
+function renderCodes(list) {
+  codes = list;
+  $("pc_list").innerHTML = !list.length ? '<p class="muted">No codes yet.</p>' : list.map((c) => `
+    <div class="card" style="margin:10px 0${c.active ? "" : ";opacity:.6"}">
+      <p style="margin:0 0 4px"><b style="font-size:1.1em">${esc(c.code)}</b> ${c.active ? "" : "<b>(off)</b>"} · ${esc(c.text)}${c.plan !== "any" ? ` · ${c.plan === "personal" ? "Personal" : "Enterprise"} only` : ""}${c.note ? ` · <span class="muted">${esc(c.note)}</span>` : ""}</p>
+      <p style="margin:0 0 4px">Who: <b>${esc(c.who)}</b> · Used <b>${c.used}</b>${c.max ? ` of ${c.max}` : " (no limit)"}${c.expires ? ` · Last day ${esc(c.expires)}` : ""}${c.firstTime ? " · New customers only" : ""}</p>
+      ${(c.uses || []).length ? `<p style="margin:0 0 4px" class="muted">Used by: ${c.uses.map((u) => `${esc(u.org ? u.org + " (" + u.email + ")" : u.email)}, ${esc(u.plan)}, ${esc(day(u.date))}`).join("; ")}</p>` : ""}
+      ${(c.sent || []).length ? `<p style="margin:0 0 4px" class="muted">Emailed to: ${c.sent.map((x) => `${esc(x.name ? x.name + " <" + x.to + ">" : x.to)} on ${esc(day(x.date))}`).join("; ")}</p>` : ""}
+      <p style="margin:6px 0 0">${c.active ? `<button type="button" data-send="${esc(c.code)}">Email this code</button> <button type="button" data-off="${esc(c.code)}">Switch off</button>` : `<button type="button" data-on="${esc(c.code)}">Switch back on</button>`}</p>
+    </div>`).join("");
+  $("pc_list").querySelectorAll("[data-off],[data-on]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true; const d = await api("/api/office/promos", { action: b.dataset.off ? "off" : "on", code: b.dataset.off || b.dataset.on });
+    if (d.error) { $("pc_msg").textContent = d.error; b.disabled = false; return; } renderCodes(d.codes || []);
   }));
+  $("pc_list").querySelectorAll("[data-send]").forEach((b) => b.addEventListener("click", () => openSend(b.dataset.send)));
+}
+function openSend(code) {
+  const c = codes.find((x) => x.code === code); sending = code;
+  $("ps_code").textContent = code; $("ps_msg").textContent = ""; $("ps_note").value = "";
+  $("ps_to").value = c && c.lock && c.lock.type === "email" ? c.lock.value : ""; $("ps_name").value = "";
+  $("pc_send").hidden = false; $("ps_name").focus();
 }
 async function loadCodes() { const d = await api("/api/office/promos"); if (d.error) { $("pc_list").textContent = d.error; return; } renderCodes(d.codes || []); }
 function renderComps(list) {
@@ -312,12 +326,26 @@ function renderComps(list) {
 }
 async function loadComps() { const d = await api("/api/office/comp"); if (d.error) { $("cp_list").textContent = d.error; return; } renderComps(d.comps || []); }
 $("pc_dur").addEventListener("change", () => { $("pc_monthsL").hidden = $("pc_dur").value !== "repeating"; });
+$("pc_lock").addEventListener("change", () => { const v = $("pc_lock").value; $("pc_lockL").hidden = v === "any"; $("pc_lockT").textContent = v === "domain" ? "Domain (like loansbyalan.com)" : "Email address"; });
+$("pc_uses").addEventListener("change", () => { $("pc_maxL").hidden = $("pc_uses").value !== "many"; });
 $("pc_go").addEventListener("click", async () => {
   $("pc_msg").textContent = "Creating…";
+  const uses = $("pc_uses").value;
   const d = await api("/api/office/promos", { action: "create", code: $("pc_code").value, value: $("pc_value").value, kind: $("pc_kind").value, duration: $("pc_dur").value,
-    months: $("pc_months").value, plan: $("pc_plan").value, max: $("pc_max").value, expires: $("pc_exp").value, note: $("pc_note").value, firstTime: $("pc_first").checked });
+    months: $("pc_months").value, plan: $("pc_plan").value, lock: $("pc_lock").value, lockValue: $("pc_lockV").value,
+    uses, max: uses === "many" ? $("pc_max").value : "", expires: $("pc_exp").value, note: $("pc_note").value, firstTime: $("pc_first").checked });
   if (d.error) { $("pc_msg").textContent = d.error; return; }
-  $("pc_msg").textContent = `Created ${d.code.code}.`; $("pc_code").value = ""; $("pc_note").value = ""; loadCodes();
+  $("pc_msg").textContent = `Created ${d.code.code}: ${d.code.text}, ${d.code.who}.`; $("pc_code").value = ""; $("pc_note").value = ""; $("pc_lockV").value = "";
+  renderCodes(d.codes || []); openSend(d.code.code);
+});
+$("ps_x").addEventListener("click", () => { $("pc_send").hidden = true; sending = null; });
+$("ps_go").addEventListener("click", async () => {
+  if (!sending) return;
+  $("ps_msg").textContent = "Sending…"; $("ps_go").disabled = true;
+  const d = await api("/api/office/promos", { action: "send", code: sending, to: $("ps_to").value, name: $("ps_name").value, note: $("ps_note").value });
+  $("ps_go").disabled = false;
+  if (d.error) { $("ps_msg").textContent = d.error; return; }
+  $("ps_msg").textContent = `Sent to ${$("ps_to").value.trim()}.`; renderCodes(d.codes || []);
 });
 $("cp_go").addEventListener("click", async () => {
   $("cp_msg").textContent = "Saving…";

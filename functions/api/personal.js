@@ -6,6 +6,7 @@ import { stripe, stripeMode } from "../../lib/stripe.js";
 import { billingPortalUrl } from "../../lib/office-signup.js";
 import { addSubscriber } from "../../lib/subscribe.js";
 import { tenantOf } from "../../lib/tenant.js";
+import { cleanCode, checkCode, recordUse } from "../../lib/promos.js";
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
@@ -37,6 +38,7 @@ export async function onRequestPost({ request, env }) {
     const t = await newToken(env, email);
     const rec = (await getPersonal(env, email)) || { email, created: new Date().toISOString() };
     rec.newsletter = b.newsletter !== false;
+    if (cleanCode(b.code)) rec.promo = cleanCode(b.code);
     await savePersonal(env, rec);
     try { await sendPersonalVerify(env, email, t); } catch (e) { console.error("personal verify", e.message); return json({ error: "We couldn't send the email just now. Please try again." }, 503); }
     return json({ ok: true, email });
@@ -50,14 +52,30 @@ export async function onRequestPost({ request, env }) {
     if (!rec.verifiedAt) { rec.verifiedAt = new Date().toISOString(); await savePersonal(env, rec); if (rec.newsletter) await addSubscriber(env, email, "personal").catch(() => {}); }
     return json({ email, active: !!rec.active, status: rec.stripe ? rec.stripe.status : null, periodEnd: rec.stripe ? rec.stripe.periodEnd : null,
       cancelAtPeriodEnd: !!(rec.stripe && rec.stripe.cancelAtPeriodEnd), price: PERSONAL_PRICE, tax: env.STRIPE_TAX !== "off", mode: stripeMode(env),
-      pk: env.STRIPE_PUBLISHABLE_KEY || null, install: installLinks(env), hasBilling: !!(rec.stripe && rec.stripe.customer) });
+      pk: env.STRIPE_PUBLISHABLE_KEY || null, install: installLinks(env), hasBilling: !!(rec.stripe && rec.stripe.customer),
+      promo: rec.promo ? await checkCode(env, rec.promo, { email, plan: "personal" }).then((r) => (r.ok ? { code: r.code, text: r.text } : { code: rec.promo, error: r.error })) : null });
+  }
+
+  // Coupon code on the price step: {code} checks and remembers it; {code:""} clears it.
+  if (b.action === "code") {
+    if (!cleanCode(b.code)) { rec.promo = null; await savePersonal(env, rec); return json({ ok: true, cleared: true }); }
+    const r = await checkCode(env, b.code, { email, plan: "personal" });
+    if (r.error) return json({ error: r.error }, 400);
+    rec.promo = r.code; await savePersonal(env, rec);
+    return json({ ok: true, code: r.code, text: r.text });
   }
 
   if (b.action === "checkout") {
     if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
     if (rec.active) return json({ error: "You already subscribe." }, 409);
     try {
-      const s = await personalCheckout(env, { email, token: b.t, embedded: !!(b.embedded && env.STRIPE_PUBLISHABLE_KEY) });
+      let promo = null;
+      if (rec.promo) {
+        const r = await checkCode(env, rec.promo, { email, plan: "personal" });
+        if (r.error) return json({ error: `Code ${rec.promo}: ${r.error} Remove it to continue without it.`, badCode: true }, 400);
+        promo = { coupon: r.promo.coupon.id, code: r.code };
+      }
+      const s = await personalCheckout(env, { email, token: b.t, embedded: !!(b.embedded && env.STRIPE_PUBLISHABLE_KEY), ...(promo || {}) });
       return s.client_secret ? json({ clientSecret: s.client_secret }) : json({ url: s.url });
     } catch (e) { console.error("personal checkout", e.message); return json({ error: "We couldn't open the payment page just now. Please try again in a minute, or email hello@fakes.com." }, 503); }
   }
@@ -73,6 +91,7 @@ export async function onRequestPost({ request, env }) {
     rec.endedNotified = null;
     await savePersonal(env, rec);
     if (first && rec.active) await sendPersonalWelcome(env, email, b.t);
+    if (s.metadata.code) await recordUse(env, s.metadata.code, { email, org: "", plan: "personal", session: s.id }).catch((e) => console.error("promo use", e.message));
     return json({ ok: true, active: rec.active, install: installLinks(env) });
   }
 

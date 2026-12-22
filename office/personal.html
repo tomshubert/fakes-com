@@ -120,9 +120,24 @@ dialog.pop .body{padding:4px 22px 22px}
       '<tr><th scope="row">Covers</th><td>' + esc(S.email) + ", in Gmail and Outlook</td></tr></tbody></table>" +
       '<p class="muted">' + (S.tax ? "Plus sales tax where it applies. " : "") + "Renews every year until you cancel; cancel any time from this page.</p>" +
       (S.mode === "test" ? '<p class="note">Test mode: no real card is charged.</p>' : "") +
+      '<div class="codebox"></div>' +
       '<label class="check"><input type="checkbox" id="accept"> <span>I accept the <a href="/terms">terms</a>.</span></label>' +
       '<p><button type="button" class="btn big" id="pay">Continue to payment</button></p><p class="muted">You pay on Stripe\u2019s secure page. Fakes.com never sees your card.</p><p class="msg" id="payMsg" role="status"></p>', "Finish your subscription");
     $("pay").addEventListener("click", pay);
+    drawCode();
+  }
+  // Coupon code (lib/promos.js): S.promo is the remembered one, { code, text } or { code, error }.
+  function drawCode() {
+    var box = document.querySelector(".codebox"); if (!box) return;
+    var P = S.promo, on = P && !P.error;
+    box.innerHTML = '<p role="status">' + (on ? "<b>Code " + esc(P.code) + ":</b> " + esc(P.text) + '. <button type="button" class="btn" id="codeRm">Remove</button>' : "") + "</p>" +
+      (on ? "" : '<details' + (P && P.error ? " open" : "") + '><summary>Have a code?</summary><p><label for="codeIn">Code</label> <input id="codeIn" type="text" maxlength="30" autocomplete="off" style="text-transform:uppercase;width:12em" value="' + (P ? esc(P.code) : "") + '"> <button type="button" class="btn" id="codeGo">Apply</button></p><p class="msg" id="codeMsg" role="status">' + (P && P.error ? esc(P.error) : "") + "</p></details>");
+    if ($("codeRm")) $("codeRm").addEventListener("click", async function () { await api({ action: "code", code: "" }); S.promo = null; drawCode(); });
+    if ($("codeGo")) {
+      var go = async function () { var r = await api({ action: "code", code: $("codeIn").value }); if (r.error) { $("codeMsg").textContent = r.error; return; } S.promo = r.cleared ? null : { code: r.code, text: r.text }; drawCode(); };
+      $("codeGo").addEventListener("click", go);
+      $("codeIn").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    }
   }
 
   var stripeJs;

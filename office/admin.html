@@ -85,20 +85,32 @@ details{margin:6px 0 10px}
 
     <section class="card">
       <h2 class="h3">Coupon codes</h2>
-      <p>Codes people type at checkout ("Add promotion code"). Stripe applies the discount and shows it on every bill.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+      <p>Make a code, choose who can use it, and email it with your own note. People enter it at the price step (an emailed code is filled in for them). Stripe applies the discount and shows it on every bill.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
         <label>Code <input id="pc_code" autocomplete="off" placeholder="ALAN20" style="text-transform:uppercase"></label>
-        <label>Discount <span style="display:flex;gap:6px"><input id="pc_value" type="number" min="0.01" step="0.01" style="width:6em"> <select id="pc_kind"><option value="percent">% off</option><option value="amount">$ off</option></select></span></label>
+        <label>Discount <span style="display:flex;gap:6px"><input id="pc_value" type="number" min="0.01" step="0.01" style="width:6em" aria-label="Discount amount"> <select id="pc_kind" aria-label="Discount type"><option value="percent">% off</option><option value="amount">$ off</option></select></span></label>
         <label>For how long <select id="pc_dur"><option value="once">First bill only</option><option value="repeating">Several months</option><option value="forever">Forever</option></select></label>
         <label id="pc_monthsL" hidden>Months <input id="pc_months" type="number" min="1" max="36" value="3"></label>
         <label>Plan <select id="pc_plan"><option value="any">Any plan</option><option value="personal">Personal only</option><option value="enterprise">Enterprise only</option></select></label>
-        <label>Most uses (blank = no limit) <input id="pc_max" type="number" min="1"></label>
+        <label>Who can use it <select id="pc_lock"><option value="any">Anyone with the code</option><option value="email">One email address</option><option value="domain">One domain</option></select></label>
+        <label id="pc_lockL" hidden><span id="pc_lockT">Email address</span> <input id="pc_lockV" autocomplete="off"></label>
+        <label>How many uses <select id="pc_uses"><option value="single">Single use</option><option value="many">A number I choose</option><option value="unlimited">Unlimited</option></select></label>
+        <label id="pc_maxL" hidden>Most uses <input id="pc_max" type="number" min="1" value="10"></label>
         <label>Last day (blank = never ends) <input id="pc_exp" type="date"></label>
         <label>Note to yourself <input id="pc_note" maxlength="200" placeholder="For Alan"></label>
       </div>
       <p><label><input type="checkbox" id="pc_first"> New customers only</label></p>
       <p><button type="button" id="pc_go">Create code</button> <span id="pc_msg" role="status"></span></p>
       <div id="pc_list"></div>
+      <div id="pc_send" class="card" hidden style="margin-top:12px">
+        <h3 class="h3" style="margin-top:0">Email code <span id="ps_code"></span></h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+          <label>Their name <input id="ps_name" autocomplete="off" placeholder="Alan Sherman"></label>
+          <label>Their email <input id="ps_to" type="email" autocomplete="off"></label>
+        </div>
+        <label style="display:block;margin-top:10px">Your note (optional; shown above the code)<textarea id="ps_note" rows="4" style="width:100%;box-sizing:border-box" placeholder="Thanks for being a client. Here's a deal on the scam-check button I told you about."></textarea></label>
+        <p><button type="button" id="ps_go">Send email</button> <button type="button" id="ps_x">Close</button> <span id="ps_msg" role="status"></span></p>
+      </div>
     </section>
 
     <section class="card">
@@ -162,6 +174,6 @@ details{margin:6px 0 10px}
     <div id="usage"></div>
   </div>
 </main>
-<script src="/office/admin.js?v=1797907419"></script>
+<script src="/office/admin.js?v=1797907973"></script>
 </body>
 </html>

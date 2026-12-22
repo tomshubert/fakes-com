@@ -160,6 +160,27 @@ async function finishApprove() {
   quote(`<p class="note">Approved. Now let's set up your subscription.</p>`);
 }
 
+
+// ----- Coupon code (lib/promos.js): shown on every price step -----
+let PROMO = null; // { code, text } when one is applied, { code, error } when the remembered one no longer works
+function codeBox() {
+  const on = PROMO && !PROMO.error;
+  return `<div class="codebox"><p id="codeShow" role="status">${on ? `<b>Code ${esc(PROMO.code)}:</b> ${esc(PROMO.text)}. <button type="button" class="btn" id="codeRm">Remove</button>` : ""}</p>
+    <details id="codeD"${PROMO && PROMO.error ? " open" : ""}${on ? " hidden" : ""}><summary>Have a code?</summary>
+    <p><label for="codeIn">Code</label> <input id="codeIn" type="text" maxlength="30" autocomplete="off" style="text-transform:uppercase;width:12em" value="${PROMO ? esc(PROMO.code) : ""}"> <button type="button" class="btn" id="codeGo">Apply</button></p>
+    <p class="msg" id="codeMsg" role="status">${PROMO && PROMO.error ? esc(PROMO.error) : ""}</p></details></div>`;
+}
+function wireCode() {
+  const redraw = () => { const box = document.querySelector(".codebox"); if (box) { box.outerHTML = codeBox(); wireCode(); } };
+  const go = async () => {
+    const r = await api({ action: "code", code: $("codeIn").value, plan: PLAN.plan });
+    if (r.error) { $("codeMsg").textContent = r.error; return; }
+    PROMO = r.cleared ? null : { code: r.code, text: r.text }; redraw();
+  };
+  if ($("codeGo")) { $("codeGo").addEventListener("click", go); $("codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }); }
+  if ($("codeRm")) $("codeRm").addEventListener("click", async () => { await api({ action: "code", code: "" }); PROMO = null; redraw(); });
+}
+
 // ----- Price and payment (the person signing up) -----
 let tries = 0;
 // 1-4 mailboxes: choose Personal ($25 per chosen person per year) or Enterprise (everyone, monthly, 5-user minimum).
@@ -202,12 +223,14 @@ function personalPrice(r, extra) {
     </tbody></table>
     <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Card only. Renews yearly; cancel any time on your account page. You can add people later (up to 4).</p>
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}
+    ${codeBox()}
     <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button> <button type="button" class="btn" id="back">Back</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
   $("pay").addEventListener("click", () => startPay(r));
   $("back").addEventListener("click", () => { planPicked = false; quote(extra); });
+  wireCode();
 }
 async function quote(extra = "") {
   if (S.kind === "google") return quoteGoogle(extra);
@@ -218,6 +241,7 @@ async function quote(extra = "") {
     return view(`${extra}<h2>Your price</h2><p class="msg">${esc(r.error)}</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>`);
   }
   if (r.paid || S.clientActive) return allSet({ org: r.org });
+  if (r.promo !== undefined) PROMO = r.promo;
   const k = r.quote;
   if (k.users && r.personal && !planPicked) return pickPlan(r, extra);
   if (!k.users) return view(`<h2>No Microsoft 365 mailboxes found</h2><p>We didn't find any Microsoft 365 (Exchange Online) mailboxes in <b>${esc(r.org)}</b>. The Check with Fakes button works in Outlook with Microsoft 365 email, so there's nothing to install it on yet. Questions: <b>hello@fakes.com</b>.</p>`);
@@ -231,11 +255,13 @@ async function quote(extra = "") {
     <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Pay from a bank account (ACH) or by card.${r.cardFee ? ` ${r.cardFee.from > new Date().toISOString().slice(0, 10) ? `Paying by credit card adds a ${r.cardFee.percent}% card fee to each monthly bill from ${esc(new Date(r.cardFee.from + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))}, shown as its own line.` : `Paying by credit card adds a card fee of up to 3% to every charge, including today's: the fee on today's charge is added to your first monthly bill, and each monthly bill has its own fee line.`} There's no fee for bank accounts (ACH), debit or prepaid cards.` : ""}</p>
     ${k.users > 50 ? `<p class="note">More than 50 users? Email <b>hello@fakes.com</b> for a quote before you sign up.</p>` : ""}
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : ""}
+    ${codeBox()}
     <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
   $("pay").addEventListener("click", () => startPay(r));
+  wireCode();
   if (S.test && S.test.everyone) {
     $("pay").insertAdjacentHTML("afterend", ` <button type="button" class="btn big" id="free">Finish test setup (no charge)</button>`);
     $("free").addEventListener("click", () => activate(null));
@@ -258,6 +284,7 @@ async function quoteGoogle(extra = "") {
   const r = await api({ action: "quote" });
   if (r.error) return view(`${extra}<h2>Your price</h2><p class="msg">${esc(r.error)}</p><p><button type="button" class="btn" onclick="location.reload()">Try again</button></p>`);
   if (r.paid || S.clientActive) return allSet({ org: r.org, install: "google" });
+  if (r.promo !== undefined) PROMO = r.promo;
   const k = r.quote;
   view(`${extra}<p class="label">Step 2 of 2</p><h2>Your price</h2>
     <p><b>${esc(S.email)}</b> is confirmed, and <b>${esc(r.domain)}</b> uses Google Workspace. The <b>Check with Fakes</b> button will work in Gmail for everyone at ${esc(r.domain)}.</p>
@@ -267,6 +294,7 @@ async function quoteGoogle(extra = "") {
     <table class="price"><tbody id="g_tbl"></tbody></table>
     <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Pay from a bank account (ACH) or by card.${r.cardFee ? ` ${r.cardFee.from > new Date().toISOString().slice(0, 10) ? `Paying by credit card adds a ${r.cardFee.percent}% card fee to each monthly bill from ${esc(new Date(r.cardFee.from + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))}, shown as its own line.` : `Paying by credit card adds a card fee of up to 3% to every charge, including today's: the fee on today's charge is added to your first monthly bill, and each monthly bill has its own fee line.`} There's no fee for bank accounts (ACH), debit or prepaid cards.` : ""}</p>
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : ""}
+    ${codeBox()}
     <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
@@ -278,6 +306,7 @@ async function quoteGoogle(extra = "") {
       <tr><th scope="row">Today, for the rest of this month</th><td>about <b>${money(Math.round(monthly * k.daysLeft / k.daysInMonth * 100) / 100)}</b> <span class="muted">(${k.daysLeft} of ${k.daysInMonth} days)</span></td></tr>`;
   };
   table(); $("g_users").addEventListener("input", table);
+  wireCode();
   $("pay").addEventListener("click", () => startPay(r, async () => {
     const org = $("g_org").value.trim(), users = Math.floor(Number($("g_users").value));
     if (!org) { $("payMsg").textContent = "Please enter your company's name."; $("g_org").focus(); return false; }

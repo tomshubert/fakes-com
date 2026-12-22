@@ -11,6 +11,7 @@ import { stripe, stripeMode } from "../../../lib/stripe.js";
 import { quoteFor, createCheckout, createPersonalOrgCheckout, applySubscription, billable, newRefCode, syncCardFee, cardFeeFrom, cardFeeRate, taxOn } from "../../../lib/office-signup.js";
 import { addSubscriber } from "../../../lib/subscribe.js";
 import { sendMail } from "../../../lib/mail.js";
+import { cleanCode, checkCode, recordUse } from "../../../lib/promos.js";
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
@@ -57,7 +58,7 @@ export async function onRequestPost({ request, env }) {
     const clients = await loadClients(env), c = clients[tid];
     if (c && c.blocked) return json({ error: "Sign-up for your organization is restricted. Please email hello@fakes.com.", restricted: true }, 403);
     if (c && c.active) return json({ error: "Your organization already subscribes. To manage it, use the account link from your welcome email, or email hello@fakes.com.", already: true }, 409);
-    const rec = await newFlow(env, { email, domain, tid, kind, ref: /^[a-z0-9]{7}$/.test(b.ref || "") ? b.ref : "", newsletter: b.newsletter !== false });
+    const rec = await newFlow(env, { email, domain, tid, kind, ref: /^[a-z0-9]{7}$/.test(b.ref || "") ? b.ref : "", newsletter: b.newsletter !== false, ...(cleanCode(b.code) ? { promo: cleanCode(b.code) } : {}) });
     log(rec, "started"); await saveFlow(env, rec);
     try { await sendVerify(env, rec); } catch (e) { console.error("verify mail", e.message); return json({ error: "We couldn't send the email just now. Please try again." }, 503); }
     return json({ ok: true, email, domain, kind });
@@ -138,6 +139,17 @@ export async function onRequestPost({ request, env }) {
   if (role !== "requester") return json({ error: "Bad request." }, 400);
   if (!["approved", "paid"].includes(rec.stage)) return json({ error: "Your organization hasn't approved the app yet." }, 409);
 
+  // Coupon code on the price step (lib/promos.js). {code, plan}: check it for this person and remember it;
+  // {code:""} clears it. The quote answers carry the remembered code too (promo).
+  if (b.action === "code") {
+    if (!cleanCode(b.code)) { rec.promo = null; await saveFlow(env, rec); return json({ ok: true, cleared: true }); }
+    const r = await checkCode(env, b.code, { email: rec.email, plan: b.plan === "personal" ? "personal" : "enterprise" });
+    if (r.error) return json({ error: r.error }, 400);
+    rec.promo = r.code; await saveFlow(env, rec);
+    return json({ ok: true, code: r.code, text: r.text });
+  }
+  const promoFor = async (plan) => { if (!rec.promo) return null; const r = await checkCode(env, rec.promo, { email: rec.email, plan }); return r.ok ? { code: r.code, text: r.text } : { code: rec.promo, error: r.error }; };
+
   if (b.action === "quote" && rec.kind === "google") {
     // Google offices choose how many people will use it (5-user minimum); the daily check raises the count
     // if more people than that use the button (lib/office-signup.js recountAll).
@@ -147,7 +159,8 @@ export async function onRequestPost({ request, env }) {
     if (!rec.org) rec.org = "";
     await saveFlow(env, rec);
     return json({ google: true, org: rec.org, domain: rec.domain, users: rec.users, quote: quoteFor(rec.users), mode: stripeMode(env), paid: rec.stage === "paid",
-      tax: taxOn(env), pk: env.STRIPE_PUBLISHABLE_KEY || null, cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(rec.users) * 1000) / 10 } : null });
+      tax: taxOn(env), pk: env.STRIPE_PUBLISHABLE_KEY || null, cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(rec.users) * 1000) / 10 } : null,
+      promo: await promoFor("enterprise") });
   }
 
   if (b.action === "quote") {
@@ -162,7 +175,8 @@ export async function onRequestPost({ request, env }) {
     await saveFlow(env, rec);
     return json({ org: rec.org, users, quote: quoteFor(users), mode: stripeMode(env), paid: rec.stage === "paid",
       personal: rec.mailboxes ? { price: 25, mailboxes: rec.mailboxes.map((m) => ({ name: m.name, email: m.email })) } : null,
-      tax: taxOn(env), pk: env.STRIPE_PUBLISHABLE_KEY || null, cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(users) * 1000) / 10 } : null });
+      tax: taxOn(env), pk: env.STRIPE_PUBLISHABLE_KEY || null, cardFee: cardFeeFrom(env) ? { from: cardFeeFrom(env), percent: Math.round(cardFeeRate(users) * 1000) / 10 } : null,
+      promo: await promoFor(null) });
   }
 
   if (b.action === "checkout") {
@@ -170,6 +184,12 @@ export async function onRequestPost({ request, env }) {
     if (client && client.active) return json({ error: "Your organization already subscribes." }, 409);
     if (rec.kind === "google" && !rec.org) return json({ error: "Please enter your company's name." }, 400);
     if (!rec.users) return json({ error: "We didn't find any Microsoft 365 mailboxes in your organization, so there's nothing to install the button on yet." }, 400);
+    let promo = null;
+    if (rec.promo) {
+      const r = await checkCode(env, rec.promo, { email: rec.email, plan: b.plan === "personal" ? "personal" : "enterprise" });
+      if (r.error) return json({ error: `Code ${rec.promo}: ${r.error} Remove it to continue without it.`, badCode: true }, 400);
+      promo = { coupon: r.promo.coupon.id, code: r.code };
+    }
     if (b.plan === "personal") {
       if (rec.kind === "google" || !rec.mailboxes) return json({ error: "The Personal plan is for organizations with 1 to 4 mailboxes." }, 400);
       const allowed = new Set(rec.mailboxes.map((m) => m.email));
@@ -178,7 +198,7 @@ export async function onRequestPost({ request, env }) {
       rec.plan = "personal"; rec.people = people; await saveFlow(env, rec);
       let ps;
       try {
-        ps = await createPersonalOrgCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, people, email: rec.email, flow: rec.id,
+        ps = await createPersonalOrgCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, people, email: rec.email, flow: rec.id, ...(promo || {}),
           successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1`,
           embedded: !!(b.embedded && env.STRIPE_PUBLISHABLE_KEY), returnUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}` });
       } catch (e) { console.error("checkout personal", e.message); return json({ error: "We couldn't open the payment page just now. Please try again in a minute, or email hello@fakes.com." }, 503); }
@@ -187,7 +207,7 @@ export async function onRequestPost({ request, env }) {
     rec.plan = "enterprise"; rec.people = null;
     let s;
     try {
-      s = await createCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, users: rec.users, email: rec.email, origin, ref: rec.ref, flow: rec.id,
+      s = await createCheckout(env, { tid: rec.tid, org: rec.org || rec.domain, users: rec.users, email: rec.email, origin, ref: rec.ref, flow: rec.id, ...(promo || {}),
         successUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}`, cancelUrl: `${START}${b.t}&canceled=1`,
         embedded: !!(b.embedded && env.STRIPE_PUBLISHABLE_KEY), returnUrl: `${START}${b.t}&paid={CHECKOUT_SESSION_ID}` });
     } catch (e) { console.error("checkout", e.message); return json({ error: "We couldn't open the payment page just now. Please try again in a minute, or email hello@fakes.com." }, 503); }
@@ -248,6 +268,7 @@ export async function onRequestPost({ request, env }) {
     const first = rec.stage !== "paid";
     rec.stage = "paid"; rec.paidAt = rec.paidAt || new Date().toISOString(); log(rec, `paid; button ${install}`); await saveFlow(env, rec);
     if (first) await sendWelcome(env, rec, clients[rec.tid]);
+    if (s.metadata.code) await recordUse(env, s.metadata.code, { email: rec.email, org: rec.org || rec.domain, plan: personal ? "personal" : "enterprise", session: s.id }).catch((e) => console.error("promo use", e.message));
     return json({ ok: true, install, note, org: clients[rec.tid].name, billed: personal ? rec.people.length : billable(rec.users), plan: personal ? "personal" : "enterprise", refCode: clients[rec.tid].refCode,
       installUrl: rec.kind === "google" ? env.GMAIL_INSTALL_URL || null : undefined });
   }

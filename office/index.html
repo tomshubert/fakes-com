@@ -70,6 +70,10 @@
   var f = document.getElementById("gsForm"); if (!f) return;
   var ref = new URLSearchParams(location.search).get("ref") || "";
   try { if (/^[a-z0-9]{7}$/.test(ref)) sessionStorage.setItem("fakesRef", ref); else ref = sessionStorage.getItem("fakesRef") || ""; } catch (e) {}
+  // A coupon code from an email Tom sent (?code=): carried into sign-up and filled in at the price step.
+  var code = (new URLSearchParams(location.search).get("code") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 30);
+  try { if (code) sessionStorage.setItem("fakesCode", code); else code = sessionStorage.getItem("fakesCode") || ""; } catch (e) {}
+  if (code) { var cn = document.createElement("p"); cn.className = "note"; cn.textContent = "Your code " + code + " will be applied at the price step."; f.insertBefore(cn, f.firstChild); }
   var clean = function (s) { return String(s).replace(/[<>&"]/g, ""); };
   f.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -77,13 +81,13 @@
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Please enter your email address."; return; }
     btn.disabled = true; msg.textContent = "Checking " + email.split("@")[1] + "…";
     var r = await fetch("/api/office/flow", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "begin", email: email, newsletter: document.getElementById("gsNews").checked, ref: ref, website: document.getElementById("gsWebsite").value }) })
+      body: JSON.stringify({ action: "begin", email: email, newsletter: document.getElementById("gsNews").checked, ref: ref, code: code, website: document.getElementById("gsWebsite").value }) })
       .then(function (x) { return x.json(); }).catch(function () { return { error: "Something went wrong. Please try again." }; });
     btn.disabled = false;
     if (r.personalAddr) {
       // Gmail, Outlook.com, Hotmail: the one-person Personal plan ($25 a year).
       r = await fetch("/api/personal", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "begin", email: email, newsletter: document.getElementById("gsNews").checked, website: document.getElementById("gsWebsite").value }) })
+        body: JSON.stringify({ action: "begin", email: email, newsletter: document.getElementById("gsNews").checked, code: code, website: document.getElementById("gsWebsite").value }) })
         .then(function (x) { return x.json(); }).catch(function () { return { error: "Something went wrong. Please try again." }; });
       if (r.error) { msg.textContent = r.error; return; }
       f.innerHTML = "<p><b>That's a personal address, so it's the Personal plan: $25 a year.</b></p><p>We've just emailed <b>" + clean(r.email) + "</b> a link to confirm it's you and continue. It should arrive within a minute; check your junk folder if you don't see it.</p>";
