@@ -28,7 +28,9 @@ const card = (title, sections, subtitle) => ({ header: { title, subtitle: subtit
 const render = (c) => json({ action: { navigations: [{ pushCard: c }] } });
 const actionReply = (c) => json({ action: { navigations: [{ updateCard: c }] } });
 const checkButton = (label = "Check this email") => ({ buttonList: { buttons: [{ text: label, onClick: { action: { function: BASE + "check" } } }] } });
-const footer = { widgets: [text(`<font color="#6b7280">Your email isn't stored. <a href="https://inbox.fakes.com/privacy">Privacy</a> · Questions: support@fakes.com</font>`)] };
+// Links in cards must start with an openLinkUrlPrefixes entry of the deployment (tools/gmail-addon/deployment.json:
+// office.fakes.com, fakes.com). inbox.fakes.com is NOT allowed there: one such link breaks the whole card.
+const footer = { widgets: [text(`<font color="#6b7280">Your email isn't stored. <a href="https://office.fakes.com/privacy">Privacy</a> · Questions: support@fakes.com</font>`)] };
 
 async function bump(env, key, ttl) {
   const n = Number((await env.LIMITS.get(key)) || 0) + 1;
