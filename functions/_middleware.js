@@ -48,6 +48,9 @@ export async function onRequest(ctx) {
     if (path === "/get-started") return ctx.env.ASSETS.fetch(new URL("/office/" + url.search, url));
     if (SHORT.includes(path)) return ctx.env.ASSETS.fetch(new URL("/office" + path + url.search, url));
     if (path === "/inbox") return Response.redirect("https://inbox.fakes.com/", 301);
+    // "Add to Gmail": the Google Workspace Marketplace listing (plain setting GMAIL_INSTALL_URL, approved Dec 23, 2026);
+    // until it's set, the normal sign-up start.
+    if (path === "/add-to-gmail") return Response.redirect(/^https:\/\/workspace\.google\.com\//.test(ctx.env.GMAIL_INSTALL_URL || "") ? ctx.env.GMAIL_INSTALL_URL : "https://inbox.fakes.com/get-started?go=1", 302);
     if (!(path === "/favicon.svg" || path.startsWith("/office/") || path.startsWith("/api/") || path.startsWith("/assets/"))) {
       return Response.redirect("https://inbox.fakes.com/", 302);
     }
