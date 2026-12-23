@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-22-ai-video-pope-leo-helped-to-car",
+    "date": "2026-12-22",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Pope Leo XIV needing help walking between cars",
+    "summary": "A short clip made to look like security camera footage was shared as proof that Pope Leo XIV needed help getting from one car to another. Lead Stories found no sign the Vatican or any news outlet released it, and several detection tools rated it likely made with AI.",
+    "tell": "The seconds in the camera's timestamp are partly blurred.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 22, 2026)",
+        "url": "https://hoax-alert.leadstories.com/2026/12/fact-check-unverified-video-does-not-prove-pope-leo-needed-help-walking-from-one-car-to-another.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-21-ai-video-motorcycle-goat-crash",
+    "date": "2026-12-21",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Motorcycle riders laughing after crashing into a goat",
+    "summary": "A video shared as a real crash showed a motorcycle hitting a goat, which then head-butts the laughing riders. Lead Stories found it was made with AI, and a similar copy online carries an AI label.",
+    "tell": "The goat and the bike change shape at the moment of the crash.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 21, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-motorcyclists-laughing-after-a-collision-with-goat.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-21-fake-costco-companion-robot-doll",
     "date": "2026-12-21",
     "kind": "AI photo",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 14, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-dallas-government-did-not-pass-law-requiring-permit-to-celebrate-christmas-at-home.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-14-ai-photos-trump-football-face",
-    "date": "2026-12-14",
-    "kind": "AI photo",
-    "verdict": "Fake",
-    "political": true,
-    "title": "Trump hit in the face by footballs at two games",
-    "summary": "A website posted photos it said showed Trump struck in the face by a football at the Army-Navy game and again at a Bengals-Chiefs game. Lead Stories found that detection tools from Google and OpenAI flagged both images as made with OpenAI tools, and no news outlet reported either incident.",
-    "tell": "A moment that dramatic at a televised game would be widely reported, and no news outlet covered it.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 14, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-photos-show-trump-getting-hit-in-face-with-football-ai.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-14-ai-video-supermarket-shelves-domino",
-    "date": "2026-12-14",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Supermarket shelves collapsing like dominoes",
-    "summary": "A video on X claimed to show store security footage of a worker on a ladder setting off a chain reaction that knocked down shelves across a huge supermarket. Lead Stories found it was made with AI: a detection tool rated it almost certainly AI-generated, and Google's SynthID check found an OpenAI watermark.",
-    "tell": "The falling shelves roll like an ocean wave, and at one point they pass right through a shopper and his cart without touching them.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 14, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-shelves-collapsing-like-dominoes-in-massive-supermarket.html"
       }
     ]
   }

@@ -1,5 +1,23 @@
 [
   {
+    "id": "2026-12-23-recovery-scams-holiday-victims-fbi-atlanta",
+    "date": "2026-12-23",
+    "channels": [
+      "Phone call",
+      "Email",
+      "Text"
+    ],
+    "title": "Offers to recover money you lost to a scam",
+    "summary": "The FBI's Atlanta office says people who lost money to a holiday scam are being contacted again by scammers posing as recovery services. They promise to get the lost money back for an upfront fee, keep the fee, and leave the victim out even more. The FBI says these scammers keep going back to the same victims.",
+    "what_to_do": "Never pay an upfront fee to anyone who promises to recover stolen money, and be wary of any call, email or message you didn't ask for offering this help. If you lost money, contact your bank directly and report it to the FBI's Internet Crime Complaint Center.",
+    "sources": [
+      {
+        "name": "WJCL, reporting the FBI Atlanta Field Office warning (Dec 20, 2026)",
+        "url": "https://www.wjcl.com/article/fbi-recovery-scams-holiday-fraud-victims/74752387"
+      }
+    ]
+  },
+  {
     "id": "2026-12-22-fake-cash-app-support-sellers-harris-county-ga",
     "date": "2026-12-22",
     "channels": [
@@ -100,7 +118,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York and Texas have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota and Texas have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -150,6 +168,22 @@
       {
         "name": "Baltimore Chronicle, reporting the Baltimore County (Md.) Sheriff's Office warning (Dec 19, 2026)",
         "url": "https://baltimorechronicle.com/baltimore/maryland-jury-duty-scam-returns-as-baltimore-county-sheriff-issues-christmas-warning/"
+      },
+      {
+        "name": "WMMR, reporting the Phoenixville (Pa.) Police Department warning (Dec 22, 2026)",
+        "url": "https://wmmr.com/2026/12/22/phoenixville-police-warn-of-phone-scam-involving-fake-arrest-warrants/"
+      },
+      {
+        "name": "WTVC NewsChannel 9, reporting the Cherokee County (N.C.) Sheriff's Office warning (Dec 22, 2026)",
+        "url": "https://newschannel9.com/news/local/cherokee-county-sheriff-warns-of-resurgence-in-jury-duty-missed-court-dates-phone-scam"
+      },
+      {
+        "name": "KEYC, reporting the Brown County (Minn.) Sheriff's Office warning (Dec 22, 2026)",
+        "url": "https://www.keyc.com/2026/12/22/brown-county-sheriff-warns-jury-duty-phone-scam/"
+      },
+      {
+        "name": "KOSA First Alert 7, reporting the Midland County (Texas) Sheriff's Office warning (Dec 22, 2026)",
+        "url": "https://firstalert7.com/2026/12/23/midland-county-sheriff-warns-phone-scams-impersonating-law-enforcement"
       }
     ],
     "featured": {
