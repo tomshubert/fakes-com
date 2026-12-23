@@ -89,6 +89,9 @@ Guides live in `content/verify/<brand-product>.html` and are published at /verif
 - Site emails (setup requests, confirmations, declines, office alerts) go through lib/mail.js: sent from the hello@fakes.com Google Workspace mailbox by a Google Apps Script (tools/mail-apps-script.gs, web app owned by the fakes.com Workspace account that has the hello@ alias, sending from hello@ via Gmail "Send mail as"; its /exec address is the plain setting MAIL_WEBHOOK). The site queues each message in KV for 10 minutes and pokes the script with a random id; the script collects it once from /api/mail/outbox and sends it with Gmail. No key or password involved. Without MAIL_WEBHOOK it falls back to Brevo, whose key can't send single emails (only the newsletter list).
 - _routes.json + functions/_middleware.js keep private repo files (CLAUDE.md, build.py, tools/, lib/, content/, functions/) from being served. Keep new private folders on that list.
 
+## Ideas on hold (Tom, Dec 23, 2026)
+- Phones beyond email: texts, calls and social media scams. Make fakes.com/check an installable app with an Android share target ("Share > Fakes.com" from Messages, WhatsApp, screenshots) and an iPhone Shortcut in the Share menu. Pinned until email is fully covered.
+
 ## Guide queue
 Topics Tom asked for. The weekly search-guide task takes the first one here (then removes it from this list in the same commit) before choosing its own topic.
 
