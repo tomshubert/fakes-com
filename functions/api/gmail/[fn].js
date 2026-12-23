@@ -19,7 +19,7 @@ const ADDON_SAS = ["service-177635060877@gcp-sa-gsuiteaddons.iam.gserviceaccount
 const ACTION_SCOPE = "https://www.googleapis.com/auth/gmail.addons.current.message.action";
 const PER_USER_PER_DAY = 25;
 const MAX_RAW = 1_400_000;
-const LOGO = "https://office.fakes.com/office/addin/gmail-icon-80.png"; // white-outlined shield, visible in dark mode (Dec 23, 2026)
+const LOGO = "https://office.fakes.com/office/addin/fakes-mark-80.png"; // the fakes.com site mark (red dot) with a white outline for dark mode (Dec 23, 2026)
 
 // Safety net: Gmail rejects the WHOLE card ("Something went wrong when executing the add-on") if any link isn't on
 // the deployment's openLinkUrlPrefixes. So every href in a card that isn't on an allowed prefix becomes plain text.
