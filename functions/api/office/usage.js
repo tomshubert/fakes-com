@@ -13,6 +13,10 @@ async function listAll(kv, prefix) {
   return out;
 }
 
+// Keys look like office:<kind>:<tid>:<month>:<user>, and tid itself can contain ":" (g:<domain> for Gmail
+// offices, p:<email> for Personal plans), so read month and user from the right.
+function splitUseKey(k) { const parts = k.split(":").slice(2); const user = parts.pop(); const m = parts.pop(); return { tid: parts.join(":"), m, user }; }
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
@@ -23,11 +27,11 @@ export async function onRequestGet({ request, env }) {
   for (const tid of Object.keys(names)) orgs[tid] = { org: names[tid], users: 0, checks: 0, people: [] };
   const keys = await listAll(env.LIMITS, "office:use:");
   for (const k of keys) {
-    const [, , tid, m, user] = k.split(":");
+    const { tid, m, user } = splitUseKey(k);
     if (m !== month) continue;
     const n = Number((await env.LIMITS.get(k)) || 0);
     const who = (await env.LIMITS.get(`office:name:${tid}:${user}`)) || user;
-    const o = orgs[tid] || (orgs[tid] = { org: names[tid] || "(no longer enrolled)", users: 0, checks: 0, people: [] });
+    const o = orgs[tid] || (orgs[tid] = { org: names[tid] || (tid.startsWith("p:") ? "Personal plan: " + tid.slice(2) : tid.startsWith("t:") ? "Gmail free trial: " + tid.slice(2) : "(no longer enrolled)"), users: 0, checks: 0, people: [] });
     o.users += 1; o.checks += n; o.people.push({ who, checks: n });
   }
   const list = Object.entries(orgs).map(([tenantId, o]) => ({ tenantId, ...o, people: o.people.sort((a, b) => b.checks - a.checks) }))

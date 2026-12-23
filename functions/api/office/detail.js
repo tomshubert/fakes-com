@@ -23,6 +23,10 @@ function usersAt(c, month) {
   return h.length ? h[h.length - 1].users : null;
 }
 
+// Keys look like office:<kind>:<tid>:<month>:<user>, and tid itself can contain ":" (g:<domain> for Gmail
+// offices, p:<email> for Personal plans), so read month and user from the right.
+function splitUseKey(k) { const parts = k.split(":").slice(2); const user = parts.pop(); const m = parts.pop(); return { tid: parts.join(":"), m, user }; }
+
 export async function onRequestGet({ request, env }) {
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
   if (!(await isAdmin(request, env))) return json({ error: "Sign in." }, 401);
@@ -34,12 +38,12 @@ export async function onRequestGet({ request, env }) {
   // People: every user who has used the button, with checks per month, flagged emails and last use.
   const people = {};
   for (const k of await listAll(kv, `office:use:${tid}:`)) {
-    const [, , , m, user] = k.split(":");
+    const { m, user } = splitUseKey(k);
     const p = people[user] || (people[user] = { user, months: {}, total: 0, flagged: 0 });
     const n = await num(kv, k); p.months[m] = n; p.total += n;
   }
   for (const k of await listAll(kv, `office:uf:${tid}:`)) {
-    const user = k.split(":")[4];
+    const { user } = splitUseKey(k);
     if (people[user]) people[user].flagged += await num(kv, k);
   }
   for (const p of Object.values(people)) {

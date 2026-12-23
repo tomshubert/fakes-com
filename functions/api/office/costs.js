@@ -35,7 +35,7 @@ export async function onRequestGet({ request, env }) {
   const useKeys = await listAll(kv, "office:use:");
   const checksBy = {};
   for (const k of useKeys) {
-    const [, , tid, m] = k.split(":");
+    const parts = k.split(":").slice(2); parts.pop(); const m = parts.pop(), tid = parts.join(":");
     if (m === month) checksBy[tid] = (checksBy[tid] || 0) + Number((await kv.get(k)) || 0);
   }
   const tids = new Set([...Object.keys(clients), ...Object.keys(checksBy)]);
