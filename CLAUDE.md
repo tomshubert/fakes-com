@@ -2,6 +2,9 @@
 
 Static site for fakes.com, owned by Tom Shubert (IT consultant). Published by Cloudflare Pages from the `main` branch of this repo; a push goes live in about a minute.
 
+## Publishing (Tom, Dec 23, 2026)
+- When Tom and Claude agree on a change and Claude builds exactly that, Claude publishes it (commit and push to main) without asking again. If the work deviates from what was agreed, Claude asks first and points out each deviation.
+
 ## How it's built
 - `python3 build.py` generates every HTML page at the repo root from `data/` and `content/`. Never hand-edit the generated `.html` files at the root or in `guides/`; edit the sources and rebuild.
 - `data/alerts.json`: scam alerts, newest first after sorting by `date`. Fields: id, date (YYYY-MM-DD), channels (1-3 short labels), title, summary, what_to_do, sources [{name, url}].
