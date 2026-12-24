@@ -13,7 +13,8 @@ const GRAPH = ["https://graph.microsoft.com/RoleManagement.ReadWrite.Directory"]
 let S = null, pca = null;
 
 const api = (body, token) => fetch("/api/office/flow", { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ t: T, ...body }) })
-  .then((r) => r.json()).catch(() => ({ error: "Something went wrong. Please try again." }));
+  .then(async (r) => { const t = await r.text(); try { return JSON.parse(t); } catch { return { error: `Something went wrong (code ${r.status}). Please try again in a minute, or email hello@fakes.com.` }; } })
+  .catch(() => ({ error: "We couldn't reach Fakes.com. Check your connection and try again." }));
 function view(html, h1) { $("view").innerHTML = html; if (h1) $("h1").textContent = h1; const f = $("view").querySelector("h2,button,a.btn"); }
 const wait = (text) => `<div class="wait" role="status"><span class="spin" aria-hidden="true"></span><span>${text}</span></div>`;
 function cleanUrl() { history.replaceState(null, "", "/start?t=" + T); }
@@ -145,9 +146,20 @@ async function finishApprove() {
   let tok;
   try { const p = await getPca(); const r = await p.loginPopup({ scopes: GRAPH, prompt: "select_account" }); tok = r.accessToken; }
   catch (e) { btn.disabled = false; msg.textContent = e && e.errorCode === "user_cancelled" ? "Sign-in was closed before it finished." : "Sign-in didn't finish: " + esc((e && (e.errorMessage || e.message)) || e).slice(0, 160); return; }
+  // Right after approval Microsoft can take a minute or two to catch up (Dec 23, 2026). Keep the spinner up and
+  // retry quietly for about 2 minutes while the server answers "not ready yet" (retry), then show what it said.
+  btn.hidden = true;
   msg.innerHTML = wait("Setting up permissions…");
-  const r = await api({ action: "approve" }, tok);
-  btn.disabled = false;
+  let r, tries = 0;
+  const started = Date.now();
+  for (;;) {
+    r = await api({ action: "approve" }, tok);
+    tries++;
+    if (!r.error || !r.retry || r.notAdmin || Date.now() - started > 120000) break;
+    msg.innerHTML = wait("Microsoft is still finishing your approval. This can take a minute or two, please keep this page open…");
+    await new Promise((res) => setTimeout(res, 10000));
+  }
+  btn.hidden = false; btn.disabled = false;
   if (r.error) {
     if (r.notAdmin && S.role === "requester") {
       view(`<h2>That account isn't a Global Administrator</h2><p>No problem: we'll ask your Global Admin for you.</p><p><button type="button" class="btn big" id="askNow">Ask my Global Admin</button></p>`, "Let's ask your admin");

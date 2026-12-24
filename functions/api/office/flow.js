@@ -18,6 +18,13 @@ const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
 const clean = (s, n) => String(s || "").replace(/[\r\n\t<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const CLIENT_ID = "cba71fe9-c223-42f6-acc9-d9355b862dbe";
 
+async function flowDiag(env, entry) {
+  try {
+    const list = JSON.parse((await env.LIMITS.get("flowdiag")) || "[]");
+    list.unshift({ at: new Date().toISOString(), ...entry });
+    await env.LIMITS.put("flowdiag", JSON.stringify(list.slice(0, 40)), { expirationTtl: 60 * 86400 });
+  } catch {}
+}
 async function bump(env, key, max) {
   const n = Number((await env.LIMITS.get(key)) || 0);
   if (n >= max) return false;
@@ -121,18 +128,33 @@ export async function onRequestPost({ request, env }) {
 
   // 3. Approve: after Microsoft's approval page, the admin signs in once (Graph) and we give our app its role.
   if (b.action === "approve") {
-    const graph = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    const cl = claimsOf(graph);
-    if (!cl.tid || cl.tid.toLowerCase() !== rec.tid) return json({ error: `Please sign in with an admin account from ${rec.domain}'s Microsoft 365.` }, 403);
-    try { await grantExchangeRole(graph); }
-    catch (e) {
-      const notAdmin = e.status === 403 || /Authorization_RequestDenied|Insufficient privileges/i.test(e.message);
-      return json({ error: notAdmin ? "That account isn't a Global Administrator, so it can't approve this." : "Microsoft answered: " + e.message.slice(0, 160), notAdmin }, notAdmin ? 403 : 502);
+    // Every try is noted in KV "flowdiag" (domain, steps, Microsoft's answer; no tokens), readable in the console at
+    // /api/office/gmaildiag?flow=1, and expected failures answer 4xx JSON (never 5xx, which can come back as a page).
+    const steps = [];
+    const note = (s) => steps.push(s);
+    const done = async (outcome, body, status) => { await flowDiag(env, { domain: rec.domain, role, outcome, steps }); return json(body, status); };
+    try {
+      const graph = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      const cl = claimsOf(graph);
+      note(`signed in: ${cl.tid ? (cl.tid.toLowerCase() === rec.tid ? "same org" : "other org") : "no token"}; roles ${(cl.wids || []).length}`);
+      if (!cl.tid || cl.tid.toLowerCase() !== rec.tid) return await done("wrong org", { error: `Please sign in with an admin account from ${rec.domain}'s Microsoft 365.` }, 403);
+      try { await grantExchangeRole(graph, note); }
+      catch (e) {
+        const notAdmin = e.status === 403 || /Authorization_RequestDenied|Insufficient privileges/i.test(e.message);
+        const wait = e.code === "sp_not_found";
+        const error = notAdmin ? "That account isn't a Global Administrator, so it can't approve this."
+          : wait ? "Microsoft is still finishing your approval. Please wait a minute, then click the button again."
+          : "Microsoft answered: " + e.message.slice(0, 200);
+        return await done(notAdmin ? "not admin" : wait ? "not ready" : "graph error", { error, notAdmin, retry: !notAdmin }, notAdmin ? 403 : 424);
+      }
+      const who = { name: cl.name || "", email: (cl.upn || cl.preferred_username || cl.unique_name || "").toLowerCase(), at: new Date().toISOString() };
+      rec.approvedBy = who; rec.stage = "approved"; log(rec, `approved by ${who.email}`); await saveFlow(env, rec);
+      if (role === "admin" || who.email !== rec.email) { try { await sendApproved(env, rec); } catch (e) { note("approved email failed: " + String(e.message).slice(0, 80)); } }
+      return await done("approved", { ok: true, selfAdmin: role === "requester" }, 200);
+    } catch (e) {
+      note("crash: " + String((e && e.message) || e).slice(0, 200));
+      return await done("crash", { error: "Something went wrong on our side. Please try again in a minute, or email hello@fakes.com.", retry: true }, 409);
     }
-    const who = { name: cl.name || "", email: (cl.upn || cl.preferred_username || cl.unique_name || "").toLowerCase(), at: new Date().toISOString() };
-    rec.approvedBy = who; rec.stage = "approved"; log(rec, `approved by ${who.email}`); await saveFlow(env, rec);
-    if (role === "admin" || who.email !== rec.email) await sendApproved(env, rec).catch(() => {});
-    return json({ ok: true, selfAdmin: role === "requester" });
   }
 
   // 4. Price, payment, install: the requester's link only, after approval.
