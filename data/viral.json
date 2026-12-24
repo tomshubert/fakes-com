@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-23-ai-video-statue-falls-on-priest",
+    "date": "2026-12-23",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "A church statue falling on a priest during a service",
+    "summary": "A clip shared on X was said to show a religious statue toppling onto a priest and knocking him down mid-service. Lead Stories found no news reports of it, and Google's SynthID checker found a watermark showing it was made or edited with AI.",
+    "tell": "No news outlet reported the accident, and the earlier church video it was built from shows no one being hit.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 23, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-religious-statue-falling-on-priests-head-during-church-service.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-23-ai-photo-clint-eastwood-birthday",
+    "date": "2026-12-23",
+    "kind": "AI photo",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Clint Eastwood's 96th birthday with five Hollywood stars",
+    "summary": "A picture shared on Facebook, and passed around again after Eastwood's death, claimed to show him marking his 96th birthday with Robert De Niro, Al Pacino, Anthony Hopkins, Jack Nicholson and Harrison Ford. Lead Stories found no news outlet that ran the photo, and several detection tools, including SynthID, flagged it as made with AI.",
+    "tell": "A gathering of this many famous actors would be widely reported, and searching news sites finds nothing.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 23, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-image-is-not-real-photo-of-clint-eastwood-celebrating-96th-birthday.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-22-ai-video-pope-leo-helped-to-car",
     "date": "2026-12-22",
     "kind": "AI video",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 16, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-real-bodycam-footage-does-not-show-deputy-shooting-florida-woman-in-underwear-fake-addition-is-ai-generated.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-16-fake-page-six-zelensky-townhouse",
-    "date": "2026-12-16",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": true,
-    "title": "Zelensky buying Harvey Weinstein's old townhouse",
-    "summary": "Posts pointed to what looked like a Page Six story saying Zelensky bought Harvey Weinstein's former Manhattan townhouse for $37 million. Lead Stories found the story was on a lookalike website registered two days earlier, and Page Six's own site has no such report.",
-    "tell": "The link's web address was not Page Six's real one, and a search of the real site turns up nothing.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 16, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-zelensky-weinstein-townhouse-page-six.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-14-dallas-christmas-permit-rumor",
-    "date": "2026-12-14",
-    "kind": "False rumor",
-    "verdict": "Misleading",
-    "political": true,
-    "title": "Dallas requiring a permit to celebrate Christmas at home",
-    "summary": "Posts on X claimed Dallas passed a law making Christians get a permit to celebrate Christmas in their own homes. Lead Stories found the Dec. 9 city ordinance only updates permit rules for temporary outdoor displays that need traffic control, and it never mentions Christians or Christmas.",
-    "tell": "The ordinance is posted on the city's website, and its text says nothing about religion or holidays at home.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 14, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-dallas-government-did-not-pass-law-requiring-permit-to-celebrate-christmas-at-home.html"
       }
     ]
   }

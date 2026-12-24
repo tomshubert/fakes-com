@@ -1,5 +1,43 @@
 [
   {
+    "id": "2026-12-24-fake-pastor-gift-card-texts-steubenville",
+    "date": "2026-12-24",
+    "channels": [
+      "Text message",
+      "Phone call",
+      "Gift cards"
+    ],
+    "title": "Texts from a fake pastor asking for gift cards",
+    "summary": "Steubenville, Ohio, police say a resident twice got texts pretending to be from a pastor, asking for gift cards to help a family in need. Police are also hearing about calls claiming a family member was in a car crash or in trouble, sometimes with screaming in the background, followed by an urgent demand for gift cards, gold or cryptocurrency.",
+    "what_to_do": "Before buying gift cards for anyone, call your pastor or relative yourself at a number you already know. A family safe word can help you check an emergency call quickly.",
+    "sources": [
+      {
+        "name": "WTOV 9, reporting the Steubenville (Ohio) Police Department warning (Dec 23, 2026)",
+        "url": "https://wtov9.com/news/local/avoiding-phone-scams-phone-scamssteubenvillegift-cardscryptocurrencypolice-departmenttext-messagessocial-mediascam-calls"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-24-fake-fedex-signature-texts-monroe-county-fl",
+    "date": "2026-12-24",
+    "channels": [
+      "Text message"
+    ],
+    "title": "Fake FedEx texts saying a signature is needed",
+    "summary": "The Monroe County (Fla.) Sheriff's Office says texts posing as FedEx claim a package couldn't be delivered because it needs a signature, and give 24 hours to reschedule through a link or the package goes back. The text asks you to reply so the link becomes clickable, and the site is built to collect personal details and passwords. Tipp City, Ohio, police have also warned about fake delivery texts asking for a fee or a click to reschedule.",
+    "what_to_do": "Don't reply to or tap links in delivery texts; check your package in the carrier's own app or website instead.",
+    "sources": [
+      {
+        "name": "CBS Miami, reporting the Monroe County (Fla.) Sheriff's Office warning (Dec 21, 2026)",
+        "url": "https://www.cbsnews.com/miami/news/south-florida-holiday-package-delivery-text-scam/"
+      },
+      {
+        "name": "WHIO, reporting the Tipp City (Ohio) Police Department warning (Dec 18, 2026)",
+        "url": "https://www.whio.com/news/local/tipp-city-police-warn-holiday-postal-delivery-scams/7VONT6NGGBBZDBSCCPE4PN4IQU/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-23-recovery-scams-holiday-victims-fbi-atlanta",
     "date": "2026-12-23",
     "channels": [
@@ -118,7 +156,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota and Texas have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas and Georgia have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -184,6 +222,14 @@
       {
         "name": "KOSA First Alert 7, reporting the Midland County (Texas) Sheriff's Office warning (Dec 22, 2026)",
         "url": "https://firstalert7.com/2026/12/23/midland-county-sheriff-warns-phone-scams-impersonating-law-enforcement"
+      },
+      {
+        "name": "WUGA, reporting the Clarke County (Ga.) Sheriff's Office warning (Dec 23, 2026)",
+        "url": "https://www.wuga.org/local-news/2026-12-23/clarke-county-sheriffs-office-warns-of-scam-phone-calls"
+      },
+      {
+        "name": "Southwest Arkansas Radio, reporting the Pike County (Ark.) Sheriff's Office warning (Dec 23, 2026)",
+        "url": "https://southwestarkansasradio.com/pike-county-sheriffs-office-warns-residents-of-phone-scam-involving-fake-deputy/"
       }
     ],
     "featured": {
