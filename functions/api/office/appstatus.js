@@ -4,6 +4,8 @@ import { isAdmin, loadClients } from "../../../lib/office-clients.js";
 import { exo, ADDIN_ID, uninstallForEveryone, installForEveryone } from "../../../lib/exchange.js";
 import { appToken } from "../../../lib/apptoken.js";
 
+const TEST_ADDIN_ID = "d2ba9fb6-a668-4f35-9442-82e9827cbebf";   // Id in office/addin/manifest-test.xml
+const TEST_MANIFEST_URL = "https://office.fakes.com/office/addin/manifest-test.xml";
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 export async function onRequestGet({ request, env }) {
@@ -49,6 +51,23 @@ export async function onRequestPost({ request, env }) {
     if (!c1 || !c1.test || !c1.test.everyone) return json({ error: "Only for our own test tenant." }, 400);
     try { const tok = await appToken(env, tid); await uninstallForEveryone(tok, tid); return json({ ok: true, result: await installForEveryone(tok, tid) }); }
     catch (e) { return json({ ok: false, error: String(e.message).slice(0, 300) }); }
+  }
+  // {tid, installTest:true}: install the TEST copy of the button (office/addin/manifest-test.xml: "Check with Fakes
+  // (Test)", with Outlook phone support) for everyone in our own test tenant only, next to the store copy.
+  // {tid, removeTest:true} takes it out again. Exchange checks the manifest when it installs it.
+  if (b.installTest || b.removeTest) {
+    if (!/^[0-9a-f-]{36}$/.test(tid)) return json({ error: "Bad request." }, 400);
+    const c2 = (await loadClients(env))[tid];
+    if (!c2 || !c2.test || !c2.test.everyone) return json({ error: "Only for our own test tenant." }, 400);
+    try {
+      const tok = await appToken(env, tid);
+      const apps = await exo(tok, tid, "Get-App", { OrganizationApp: true });
+      const have = apps.find((a) => String(a.AppId || a.Identity || "").toLowerCase().includes(TEST_ADDIN_ID));
+      if (b.removeTest) { if (have) await exo(tok, tid, "Remove-App", { Identity: TEST_ADDIN_ID, OrganizationApp: true, Confirm: false }); return json({ ok: true, removed: !!have }); }
+      if (have) await exo(tok, tid, "Remove-App", { Identity: TEST_ADDIN_ID, OrganizationApp: true, Confirm: false });
+      await exo(tok, tid, "New-App", { OrganizationApp: true, Url: TEST_MANIFEST_URL, ProvidedTo: "Everyone", DefaultStateForUser: "Enabled" });
+      return json({ ok: true, installed: true, replaced: !!have });
+    } catch (e) { return json({ ok: false, error: String(e.message).slice(0, 400) }); }
   }
   if (!/^[0-9a-f-]{36}$/.test(tid) || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(user)) return json({ error: "Bad request." }, 400);
   const c = (await loadClients(env))[tid];

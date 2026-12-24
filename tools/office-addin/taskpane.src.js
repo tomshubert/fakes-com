@@ -36,6 +36,46 @@ function getEml() {
   });
 }
 
+// Outlook on iPhone and Android (Mailbox 1.5) can't hand over the whole email (getAsFileAsync), so there we
+// rebuild a plain copy from what the phone app does give: sender, recipients, subject, date, message ID,
+// attachment names and the body (text and HTML, for the links). The routing and sender-verification headers
+// aren't available; the header X-Fakes-Partial tells the server so the checker doesn't hold that against the
+// sender (functions/api/office/check.js).
+const canFullCopy = () => typeof Office.context.mailbox.item.getAsFileAsync === "function" && Office.context.requirements.isSetSupported("Mailbox", "1.14");
+function bodyAs(type) {
+  return new Promise((resolve) => {
+    try { Office.context.mailbox.item.body.getAsync(type, r => resolve(r.status === Office.AsyncResultStatus.Succeeded ? String(r.value || "") : "")); }
+    catch { resolve(""); }
+  });
+}
+function b64utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function buildEml() {
+  const it = Office.context.mailbox.item;
+  const clean = (v) => String(v || "").replace(/[\r\n]+/g, " ").trim();
+  const addr = (a) => a ? (a.displayName && a.displayName !== a.emailAddress ? `"${clean(a.displayName).replace(/"/g, "'")}" <${clean(a.emailAddress)}>` : `<${clean(a.emailAddress)}>`) : "";
+  const list = (xs) => (Array.isArray(xs) ? xs : []).map(addr).filter(Boolean).join(", ");
+  const [text, html] = await Promise.all([bodyAs(Office.CoercionType.Text), bodyAs(Office.CoercionType.Html)]);
+  const atts = (it.attachments || []).filter(a => !a.isInline).map(a => `${clean(a.name)} (${clean(a.contentType) || "file"}, ${Math.round((a.size || 0) / 1024)} KB)`);
+  const date = it.dateTimeCreated instanceof Date ? it.dateTimeCreated.toUTCString() : "";
+  const sender = it.sender && it.from && it.sender.emailAddress && it.from.emailAddress && it.sender.emailAddress.toLowerCase() !== it.from.emailAddress.toLowerCase() ? it.sender : null;
+  const B = "fakes-" + Math.random().toString(36).slice(2);
+  const head = [
+    `From: ${addr(it.from)}`, sender ? `Sender: ${addr(sender)}` : "", `To: ${list(it.to)}`, it.cc && it.cc.length ? `Cc: ${list(it.cc)}` : "",
+    `Subject: ${clean(it.subject)}`, date ? `Date: ${date}` : "", it.internetMessageId ? `Message-ID: ${clean(it.internetMessageId)}` : "",
+    "X-Fakes-Partial: outlook-mobile (read on a phone: no routing or sender-verification headers available)",
+    atts.length ? `X-Fakes-Attachments: ${atts.join("; ").slice(0, 900)}` : "",
+    "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${B}"`,
+  ].filter(Boolean).join("\r\n");
+  const part = (type, body) => `--${B}\r\nContent-Type: ${type}; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n${body}\r\n`;
+  const raw = `${head}\r\n\r\n${part("text/plain", text.slice(0, 200000))}${html ? part("text/html", html.slice(0, 600000)) : ""}--${B}--\r\n`;
+  return b64utf8(raw);
+}
+
 function sendFeedback(d, vote, note) {
   const subject = (Office.context.mailbox.item && Office.context.mailbox.item.subject) || "";
   fetch("/api/office/feedback", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + lastToken },
@@ -78,7 +118,7 @@ async function run() {
   $("again").disabled = true;
   try {
     const req = Office.context.requirements;
-    if (!req.isSetSupported("Mailbox", "1.14") || !req.isSetSupported("NestedAppAuth", "1.1")) {
+    if (!req.isSetSupported("NestedAppAuth", "1.1")) {
       show("status", "This version of Outlook can't run the checker yet. Please update Outlook, or save the email and check it at <b>fakes.com/check</b>.");
       return;
     }
@@ -88,7 +128,7 @@ async function run() {
     const auth = await signIn(cfg.clientId);
     lastToken = auth.idToken;
     show("status", '<span class="spin"></span>Checking this email… this takes about 20 seconds.');
-    const eml = await getEml();
+    const eml = canFullCopy() ? await getEml() : await buildEml();
     const r = await fetch("/api/office/check", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + auth.idToken },
@@ -113,7 +153,9 @@ function ready() {
 
 Office.onReady(() => {
   $("again").addEventListener("click", () => { $("again").textContent = "Check again"; run(); });
-  if (Office.context.mailbox.addHandlerAsync && Office.EventType.ItemChanged)
-    Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged, () => { if (Office.context.mailbox.item) ready(); });
+  try {
+    if (Office.context.mailbox.addHandlerAsync && Office.EventType.ItemChanged)
+      Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged, () => { if (Office.context.mailbox.item) ready(); });
+  } catch {}
   run();
 });

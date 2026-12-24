@@ -30,6 +30,10 @@ const PERSONAL_NOTE = `
 
 OUTLOOK ADD-IN, PERSONAL PLAN: This submission comes from the "Check with Fakes" button in Outlook, used by an individual on the Fakes.com personal plan for their own mailbox (often Outlook.com or Hotmail). The <saved_email> is the complete original message taken straight from their mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an ordinary person, not necessarily technical, with no IT department. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Outlook's "Report phishing"; and if they already clicked, typed a password or paid, change that password, contact their bank or card company, and report it at reportfraud.ftc.gov.`;
 
+const MOBILE_NOTE = `
+
+READ ON A PHONE: This time the button was used in the Outlook app on a phone, which can't hand over the full original email. The <saved_email> was rebuilt from what the phone app gives: the From (and Sender, if different) address and display name, recipients, subject, date, Message-ID, the names of any attachments (X-Fakes-Attachments) and the body. It has NO Received, Return-Path, Authentication-Results, SPF, DKIM or DMARC headers, and that is expected, not suspicious: never treat missing headers or missing authentication results as a red flag or as a reason for a worse verdict. Judge the sender's address and display name, the links (in the HTML part), the attachments and the content. Add one short item to worth_knowing saying the sender's identity checks (SPF/DKIM/DMARC) aren't available from the phone app, so checking it again on a computer gives the fullest answer.`;
+
 import { sendMail, mailReady } from "../../../lib/mail.js";
 
 async function bump(env, key, ttl) {
@@ -95,7 +99,11 @@ async function handle({ request, env, waitUntil }) {
     if (hit) { try { return json({ ...JSON.parse(hit), org, user: claims.name || "", cached: true }); } catch {} }
   }
 
-  const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, claims.tid.startsWith("p:") ? PERSONAL_NOTE : OFFICE_NOTE);
+  // From Outlook on a phone the add-in can only rebuild the email from its visible parts (taskpane.src.js
+  // buildEml, header X-Fakes-Partial): no routing or sender-verification headers.
+  const partial = /outlook-mobile/i.test(headerOf(raw, "x-fakes-partial"));
+  const note = (claims.tid.startsWith("p:") ? PERSONAL_NOTE : OFFICE_NOTE) + (partial ? MOBILE_NOTE : "");
+  const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, note);
   await recordCost(env, `office:${claims.tid}`, out.cost);
   if (out.status !== 200 || out.body.error) return json(out.body, out.status);
 
