@@ -9,6 +9,7 @@ import { enrolledOrg } from "../../../lib/office-clients.js";
 import { activePersonal } from "../../../lib/personal.js";
 import { enrolledFor } from "../../../lib/office-clients.js";
 import { recordCost } from "../../../lib/costs.js";
+import { poolCheck, poolCount, poolFullMessage, dailyCapHit } from "../../../lib/fairuse.js";
 
 const MAX_EML_B64 = 1_400_000;   // about 1 MB of email
 const PER_USER_PER_DAY = 25;     // safety net only
@@ -84,8 +85,10 @@ async function handle({ request, env, waitUntil }) {
   const user = claims.oid || claims.sub;
   const day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
   const todayKey = `office:day:${claims.tid}:${user}:${day}`;
-  if (Number((await env.LIMITS.get(todayKey)) || 0) >= PER_USER_PER_DAY)
+  if (Number((await env.LIMITS.get(todayKey)) || 0) >= PER_USER_PER_DAY) {
+    await dailyCapHit(env, claims.tid, `${claims.name || ""} <${claims.preferred_username || claims.email || user}>`.trim());
     return json({ error: `You've checked ${PER_USER_PER_DAY} emails today, the daily limit. Please try again tomorrow or ask your IT person.` }, 429);
+  }
 
   // Same email checked again (by this person or a coworker): answer from the saved verdict. Free, and not
   // counted, so clicking around doesn't cost anything. Only the verdict is kept, keyed by a hash of the
@@ -99,6 +102,10 @@ async function handle({ request, env, waitUntil }) {
     if (hit) { try { return json({ ...JSON.parse(hit), org, user: claims.name || "", cached: true }); } catch {} }
   }
 
+  // Fair use (lib/fairuse.js): this month's shared pool of checks for the plan. Saved verdicts above are free.
+  const pool = await poolCheck(env, claims.tid);
+  if (!pool.ok) return json({ error: poolFullMessage(pool), code: "poolfull" }, 429);
+
   // From Outlook on a phone the add-in can only rebuild the email from its visible parts (taskpane.src.js
   // buildEml, header X-Fakes-Partial): no routing or sender-verification headers.
   const partial = /outlook-mobile/i.test(headerOf(raw, "x-fakes-partial"));
@@ -110,6 +117,7 @@ async function handle({ request, env, waitUntil }) {
   // Counts for billing (per user per month) and the daily safety limit. No email content is kept.
   await bump(env, todayKey, 60 * 60 * 48);
   await bump(env, `office:use:${claims.tid}:${month}:${user}`, 60 * 60 * 24 * 400);
+  if (waitUntil) waitUntil(poolCount(env, claims.tid)); else await poolCount(env, claims.tid);
   const nameKey = `office:name:${claims.tid}:${user}`;
   if (!(await env.LIMITS.get(nameKey)))
     await env.LIMITS.put(nameKey, `${claims.name || ""} <${claims.preferred_username || claims.email || ""}>`.trim().slice(0, 200), { expirationTtl: 60 * 60 * 24 * 400 });

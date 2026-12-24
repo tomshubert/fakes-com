@@ -121,7 +121,7 @@ dialog.pop .body{padding:4px 22px 22px}
       '<p class="muted">' + (S.tax ? "Plus sales tax where it applies. " : "") + "Renews every year until you cancel; cancel any time from this page.</p>" +
       (S.mode === "test" ? '<p class="note">Test mode: no real card is charged.</p>' : "") +
       '<div class="codebox"></div>' +
-      '<label class="check"><input type="checkbox" id="accept"> <span>I accept the <a href="/terms">terms</a>.</span></label>' +
+      '<label class="check"><input type="checkbox" id="accept"> <span>I accept the <a href="/terms">terms</a>, including fair use (50 checks a month).</span></label>' +
       '<p><button type="button" class="btn big" id="pay">Continue to payment</button></p><p class="muted">You pay on Stripe\u2019s secure page. Fakes.com never sees your card.</p><p class="msg" id="payMsg" role="status"></p>', "Finish your subscription");
     $("pay").addEventListener("click", pay);
     drawCode();

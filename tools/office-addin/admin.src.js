@@ -89,6 +89,7 @@ async function openDetail(tid) {
       <div class="kpi"><b>${billed}</b><span>users billed</span></div>
       <div class="kpi"><b>${money(c.billing === "stripe" && c.active && !c.test ? billed * Number(c.rate || 1.5) : 0)}</b><span>a month</span></div>
       <div class="kpi"><b>${cur.checks || 0}</b><span>checks this month</span></div>
+      ${d.fairUse ? `<div class="kpi"><b>${d.fairUse.used} / ${d.fairUse.allowance}</b><span>fair-use pool this month${d.fairUse.used >= d.fairUse.allowance * 0.75 ? " ⚠" : ""}</span></div>` : ""}
       <div class="kpi"><b>${(cur.found && (cur.found.likely_scam + cur.found.suspicious)) || 0}</b><span>scams or suspicious this month</span></div>
       <div class="kpi"><b>${money(tot.income - tot.cost)}</b><span>income minus AI cost, last 6 months</span></div>
     </div>
@@ -256,7 +257,7 @@ async function loadUsage() {
   if (d.error) { $("usage").innerHTML = `<p class="none">${esc(d.error)}</p>`; return; }
   $("usageSummary").textContent = `${d.total_users} user${d.total_users === 1 ? "" : "s"}, ${d.total_checks} check${d.total_checks === 1 ? "" : "s"}.`;
   $("usage").innerHTML = d.organizations.map((o) => `
-    <section class="org"><h3>${esc(o.org)} <span>${o.users} user${o.users === 1 ? "" : "s"} · ${o.checks} checks</span></h3>
+    <section class="org"><h3>${esc(o.org)} <span>${o.users} user${o.users === 1 ? "" : "s"} · ${o.checks} checks${o.fairUse ? ` · fair use ${o.fairUse.used} of ${o.fairUse.allowance} (${o.fairUse.pct}%), month-end pace ${o.fairUse.pace}${o.fairUse.watch ? " ⚠ watch" : ""}` : ""}</span></h3>
     ${o.people.length ? `<div class="scroll"><table><thead><tr><th>Person</th><th class="num">Checks</th></tr></thead><tbody>${o.people.map((p) => `<tr><td>${esc(p.who)}</td><td class="num">${p.checks}</td></tr>`).join("")}</tbody></table></div>` : `<p class="none">No use this month.</p>`}
     </section>`).join("") || `<p class="none">No use this month.</p>`;
 }

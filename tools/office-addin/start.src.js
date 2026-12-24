@@ -245,7 +245,7 @@ function personalPrice(r, extra) {
     <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Card only. Renews yearly; cancel any time on your account page. You can add people later (up to 4).</p>
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}
     ${codeBox()}
-    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
+    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>, including fair use (50 checks per person a month, shared).</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button> <button type="button" class="btn" id="back">Back</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
@@ -277,7 +277,7 @@ async function quote(extra = "") {
     ${k.users > 50 ? `<p class="note">More than 50 users? Email <b>hello@fakes.com</b> for a quote before you sign up.</p>` : ""}
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : ""}
     ${codeBox()}
-    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
+    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>, including fair use (40 checks per user a month, shared by everyone).</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");
@@ -316,7 +316,7 @@ async function quoteGoogle(extra = "") {
     <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Pay from a bank account (ACH) or by card.${r.cardFee ? ` ${r.cardFee.from > new Date().toISOString().slice(0, 10) ? `Paying by credit card adds a ${r.cardFee.percent}% card fee to each monthly bill from ${esc(new Date(r.cardFee.from + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))}, shown as its own line.` : `Paying by credit card adds a card fee of up to 3% to every charge, including today's: the fee on today's charge is added to your first monthly bill, and each monthly bill has its own fee line.`} There's no fee for bank accounts (ACH), debit or prepaid cards.` : ""}</p>
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged. Use Stripe's test card 4242 4242 4242 4242.</p>` : ""}
     ${codeBox()}
-    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>.</span></label>
+    <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>, including fair use (40 checks per user a month, shared by everyone).</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card or bank details.</p>
     <p class="msg" id="payMsg" role="status"></p>`, "Finish your subscription");

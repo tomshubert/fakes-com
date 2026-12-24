@@ -1,5 +1,6 @@
 // /api/personal: the $25-a-year personal plan (lib/personal.js). Start with an email (we send a personal
 // link), then everything else is authorized by that link's token: see the price, pay in Stripe, manage it.
+import { TERMS_VERSION } from "../../lib/terms.js";
 import { normEmail, newToken, emailForToken, getPersonal, savePersonal, applyPersonal, personalCheckout, installLinks,
   sendPersonalVerify, sendPersonalWelcome, PERSONAL_PRICE } from "../../lib/personal.js";
 import { stripe, stripeMode } from "../../lib/stripe.js";
@@ -68,6 +69,7 @@ export async function onRequestPost({ request, env }) {
   if (b.action === "checkout") {
     if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
     if (rec.active) return json({ error: "You already subscribe." }, 409);
+    rec.terms = { version: TERMS_VERSION, at: new Date().toISOString() }; await savePersonal(env, rec);
     try {
       let promo = null;
       if (rec.promo) {

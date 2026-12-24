@@ -1,6 +1,7 @@
 // GET /api/office/detail?tid=... (console only): everything about one office for its detail page:
 // contacts, billing, button, people and their activity, what the button found, cost vs. income by month,
 // referrals and the sign-up timeline. Counts only; no email content is ever stored.
+import { allowanceFor, poolUsed } from "../../../lib/fairuse.js";
 import { loadClients, isAdmin, MIN_USERS, DEFAULT_RATE } from "../../../lib/office-clients.js";
 import { stripeMode } from "../../../lib/stripe.js";
 
@@ -83,8 +84,11 @@ export async function onRequestGet({ request, env }) {
   const referred = Object.entries(clients).filter(([, x]) => x.referredBy === tid).map(([t, x]) => ({ tid: t, name: x.name, active: !!x.active }));
   const stripeUrl = c.stripe && c.stripe.customer ? `https://dashboard.stripe.com/${mode === "test" ? "test/" : ""}customers/${c.stripe.customer}` : null;
 
+  // Fair use (lib/fairuse.js): this month's shared pool of checks.
+  const fa = await allowanceFor(env, tid).catch(() => null);
+  const fairUse = fa ? { allowance: fa.allowance, used: await poolUsed(env, tid) } : null;
   return json({
-    tid, client: c, mode, stripeUrl, months, byMonth, referred,
+    tid, client: c, mode, stripeUrl, months, byMonth, referred, fairUse,
     referredBy: c.referredBy && clients[c.referredBy] ? clients[c.referredBy].name : null,
     people: Object.values(people).sort((a, b) => b.thisMonth - a.thisMonth || b.total - a.total),
     timeline: timeline.slice(-60),

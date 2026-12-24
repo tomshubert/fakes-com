@@ -7,6 +7,7 @@
 // the same per-user counts as the Outlook button.
 import { activePersonal } from "../../../lib/personal.js";
 import { runCheck } from "../../../lib/checker.js";
+import { poolCheck, poolCount, poolFullMessage, dailyCapHit } from "../../../lib/fairuse.js";
 import { verifyGoogleIdToken } from "../../../lib/googleauth.js";
 import { enrolledOrg } from "../../../lib/office-clients.js";
 import { recordCost } from "../../../lib/costs.js";
@@ -63,7 +64,7 @@ const NOT_ENROLLED = card("Check with Fakes", [{ widgets: [
   text(`<a href="${SIGNUP}">Get Check with Fakes</a>. Anyone can still check a message for free at <a href="https://fakes.com/check">fakes.com/check</a>.`),
 ] }]);
 const trialKey = (email) => "trial:g:" + email;
-const trialLine = (left) => text(`<font color="#475467">Free trial: <b>${left}</b> free check${left === 1 ? "" : "s"} left. <a href="${SIGNUP}">Subscribe</a> for unlimited checks.</font>`);
+const trialLine = (left) => text(`<font color="#475467">Free trial: <b>${left}</b> free check${left === 1 ? "" : "s"} left. <a href="${SIGNUP}">Subscribe</a> for more. Using the button means you accept our <a href="https://office.fakes.com/terms">terms</a>.</font>`);
 
 // Diagnostics (Dec 22, 2026, after a Marketplace reviewer saw "Something went wrong"): the last 40 calls, with
 // what Google sent (no tokens, no email content), readable in the console via /api/office/gmaildiag.
@@ -140,8 +141,10 @@ async function handle({ request, env, params }) {
 
   const user = u.sub, day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
   const todayKey = `office:day:${key}:${user}:${day}`;
-  if (Number((await env.LIMITS.get(todayKey)) || 0) >= PER_USER_PER_DAY)
+  if (Number((await env.LIMITS.get(todayKey)) || 0) >= PER_USER_PER_DAY) {
+    if (!key.startsWith("t:")) await dailyCapHit(env, key, `${u.name || ""} <${u.email || user}>`.trim());
     return actionReply(card("Daily limit reached", [{ widgets: [text(`You've checked ${PER_USER_PER_DAY} emails today. Please try again tomorrow.`)] }]));
+  }
 
   const r = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(g.messageId)}?format=raw`, {
     headers: { Authorization: `Bearer ${token}`, "X-Goog-Gmail-Access-Token": g.accessToken },
@@ -162,6 +165,9 @@ async function handle({ request, env, params }) {
     if (hit) { try { result = JSON.parse(hit); } catch {} }
   }
   if (!result) {
+    // Fair use (lib/fairuse.js): this month's shared pool of checks for the plan.
+    const pool = await poolCheck(env, key);
+    if (!pool.ok) return actionReply(card("This month's checks are used up", [{ widgets: [text(esc(poolFullMessage(pool)))] }]));
     const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, key.startsWith("p:") || key.startsWith("t:") ? PERSONAL_NOTE : NOTE);
     await recordCost(env, `office:${key}`, out.cost);
     if (out.status !== 200 || out.body.error) return actionReply(card("Check with Fakes", [{ widgets: [text(esc(out.body.error || "The checker had a problem. Please try again in a minute."))] }]));
@@ -170,6 +176,7 @@ async function handle({ request, env, params }) {
     const keep = 60 * 60 * 24 * 400;
     await bump(env, todayKey, 60 * 60 * 48);
     await bump(env, `office:use:${key}:${month}:${user}`, keep);
+    await poolCount(env, key);
     const nameKey = `office:name:${key}:${user}`;
     if (!(await env.LIMITS.get(nameKey))) await env.LIMITS.put(nameKey, `${u.name} <${u.email}>`.trim().slice(0, 200), { expirationTtl: keep });
     const v = result.verdict;

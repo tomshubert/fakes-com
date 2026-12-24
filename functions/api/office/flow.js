@@ -1,6 +1,7 @@
 // /api/office/flow: the office sign-up journey (see lib/flow.js for the steps). Everything after "begin" is
 // authorized by the personal link token (t) from our emails; approving also needs the admin's own Microsoft
 // sign-in (Graph token in the Authorization header, used only during that request).
+import { TERMS_VERSION } from "../../../lib/terms.js";
 import { tenantOf } from "../../../lib/tenant.js";
 import { isGoogleWorkspace, isPersonalGmail } from "../../../lib/gworkspace.js";
 import { newFlow, saveFlow, byToken, adminTokenFor, log, sendVerify, sendAdminRequest, sendApproved, sendDeclined, sendWelcome, adminNote, START, forRecord } from "../../../lib/flow.js";
@@ -203,6 +204,7 @@ export async function onRequestPost({ request, env }) {
 
   if (b.action === "checkout") {
     if (!b.accept) return json({ error: "Please read and accept the terms first." }, 400);
+    rec.terms = { version: TERMS_VERSION, at: new Date().toISOString() }; // copied to the client record at activation
     if (client && client.active) return json({ error: "Your organization already subscribes." }, 409);
     if (rec.kind === "google" && !rec.org) return json({ error: "Please enter your company's name." }, 400);
     if (!rec.users) return json({ error: "We didn't find any Microsoft 365 mailboxes in your organization, so there's nothing to install the button on yet." }, 400);
@@ -244,7 +246,7 @@ export async function onRequestPost({ request, env }) {
     if (prev.billing === "stripe" || (prev.name && !prev.test)) return json({ error: "That tenant is a real client." }, 400);
     const today = pacificToday();
     clients[rec.tid] = { ...prev, name: "TEST: " + (rec.org || rec.domain), users: rec.users, rate: 0, start: prev.start || today, active: true, billing: "test",
-      appApproved: true, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail || rec.email, flow: rec.id,
+      appApproved: true, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail || rec.email, flow: rec.id, termsAccepted: rec.terms || null,
       contacts: { subscriber: { email: rec.email, verifiedAt: rec.verifiedAt }, admin: null, approvedBy: rec.approvedBy || null },
       test: { showTo: "", everyone: true, at: new Date().toISOString() }, history: prev.history || [{ date: today, users: rec.users }],
       added: prev.added || new Date().toISOString(), updated: new Date().toISOString() };
@@ -275,7 +277,7 @@ export async function onRequestPost({ request, env }) {
       ...(personal ? { plan: "personal", covered, people: rec.people, rate: 25 / 12, users: rec.people.length } : { plan: "enterprise", covered: null, people: null, users: rec.users }),
       name: rec.org || rec.domain, start: prev.start || pacificToday(), appApproved: true,
       contacts: { subscriber: { ...(rec.requester || {}), email: rec.email, verifiedAt: rec.verifiedAt }, admin: rec.admin || null, approvedBy: rec.approvedBy || null },
-      flow: rec.id, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail,
+      flow: rec.id, termsAccepted: rec.terms || null, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail,
       ...(rec.test ? { test: { showTo: rec.test.showTo, ...(rec.test.everyone ? { everyone: true } : {}), at: new Date().toISOString() }, name: "TEST: " + (rec.org || rec.domain) } : { test: null }),
     });
     let install = "installed", note = "";
