@@ -43,10 +43,10 @@ export async function onRequestGet({ request, env }) {
   for (const tid of tids) {
     const micros = Number((await kv.get(`cost:office:${tid}:${month}`)) || 0);
     const billed = await kv.get(`office:billed:${month}:${tid}`);
+    const c = clients[tid];
     let revenue = 0;
     if (billed) { try { const b = JSON.parse(billed); revenue = Math.round((b.billedUsers || b.users) * b.rate * 100) / 100; } catch {} }
     else if (c && c.billing === "stripe" && c.active) revenue = Math.round(Math.max(Number(c.users) || 0, 5) * Number(c.rate || 1.5) * 100) / 100;
-    const c = clients[tid];
     office.push({ tid, name: c ? c.name : "(no longer a client)", checks: checksBy[tid] || 0, aiCost: dollars(micros), revenue, billed: !!billed || (c && c.billing === "stripe") });
   }
   office.sort((a, b) => a.name.localeCompare(b.name));
