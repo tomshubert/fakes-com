@@ -140,6 +140,14 @@ function afterConsent() {
     <p><button type="button" class="btn big" id="finishApprove">Sign in to finish approval</button></p><p class="msg" id="fMsg" role="status"></p>`, "Finish approval");
   $("finishApprove").addEventListener("click", finishApprove);
 }
+// What the admin reads while we keep checking with Microsoft (Tom's wording, Dec 23, 2026).
+const WAIT_STEPS = [
+  "Please stand by while we verify the permissions have been added to your Microsoft 365.",
+  "Thank you for your patience while we wait for Microsoft's permissions to take effect.",
+  "Still verifying. Microsoft usually finishes within a minute or two.",
+  "Thank you for continuing to wait. It shouldn't be long now…",
+  "Almost there. We're still checking with Microsoft…",
+];
 async function finishApprove() {
   const btn = $("finishApprove"), msg = $("fMsg");
   btn.disabled = true; msg.textContent = "Signing in…";
@@ -149,14 +157,14 @@ async function finishApprove() {
   // Right after approval Microsoft can take a minute or two to catch up (Dec 23, 2026). Keep the spinner up and
   // retry quietly for about 2 minutes while the server answers "not ready yet" (retry), then show what it said.
   btn.hidden = true;
-  msg.innerHTML = wait("Setting up permissions…");
+  msg.innerHTML = wait("Setting up permissions in your Microsoft 365…");
   let r, tries = 0;
   const started = Date.now();
   for (;;) {
     r = await api({ action: "approve" }, tok);
     tries++;
     if (!r.error || !r.retry || r.notAdmin || Date.now() - started > 120000) break;
-    msg.innerHTML = wait("Microsoft is still finishing your approval. This can take a minute or two, please keep this page open…");
+    msg.innerHTML = wait(WAIT_STEPS[Math.min(tries - 1, WAIT_STEPS.length - 1)]) + `<p class="note">We're checking with Microsoft in the background every few seconds. Please keep this page open; it will update on its own.</p>`;
     await new Promise((res) => setTimeout(res, 10000));
   }
   btn.hidden = false; btn.disabled = false;
