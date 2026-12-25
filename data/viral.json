@@ -32,6 +32,22 @@
     ]
   },
   {
+    "id": "2026-12-22-skit-plane-overhead-bin-argument",
+    "date": "2026-12-22",
+    "kind": "Staged video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Passengers fighting over an overhead bin on a plane",
+    "summary": "A video shared on X was said to show a real argument after a man pulled a woman's suitcase out of an overhead bin to fit his own. Lead Stories traced it to a channel that makes scripted short scenes and found it was acted out on a studio airplane set.",
+    "tell": "Searching a screenshot leads to the original clip from a channel that posts scripted scenes, posted more than a year earlier.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 22, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-video-does-not-show-real-plane-passengers-arguing-about-the-overhead-compartment-they-are-actors-in-a-skit.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-22-ai-video-pope-leo-helped-to-car",
     "date": "2026-12-22",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 17, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-bill-gates-did-not-write-a-blog-post-entitled-our-last-christmas-before-everything-changes.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-16-ai-opening-florida-bodycam",
-    "date": "2026-12-16",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Bodycam showing a deputy shooting a Florida woman",
-    "summary": "A clip shared on X claimed real bodycam footage showed a Florida deputy shooting a woman in her driveway. Lead Stories found the first four seconds were made with AI and attached to real footage of a June arrest in Hernando County, and the woman was not shot.",
-    "tell": "In the fake opening seconds, the bodycam's timestamp digits blur and change shape instead of counting up normally.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 16, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-real-bodycam-footage-does-not-show-deputy-shooting-florida-woman-in-underwear-fake-addition-is-ai-generated.html"
       }
     ]
   }

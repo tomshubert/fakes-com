@@ -1,5 +1,39 @@
 [
   {
+    "id": "2026-12-25-fake-traffic-citation-site-sparta-tn",
+    "date": "2026-12-25",
+    "channels": [
+      "Text message",
+      "Website"
+    ],
+    "title": "Fake traffic ticket sites asking for a small fee",
+    "summary": "Sparta (Tenn.) police say a message with a link leads to a fake site made to look like an official Tennessee traffic citation, showing a supposed speeding ticket and asking for a $6.99 payment. Police say the scammers use official-looking papers, government agency names and small payment requests to steal your card and personal details.",
+    "what_to_do": "Don't tap the link, reply or pay; if you think you might have a ticket, check with the court or agency yourself using contact details you look up.",
+    "sources": [
+      {
+        "name": "WSMV, reporting the Sparta (Tenn.) Police Department warning (Dec 24, 2026)",
+        "url": "https://www.wsmv.com/2026/12/24/sparta-police-warn-scam-tennessee-traffic-citation-website/"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-bank-cash-pickup-calls-portsmouth-nh",
+    "date": "2026-12-25",
+    "channels": [
+      "Phone call",
+      "Remote access"
+    ],
+    "title": "Calls saying your bank account isn't safe, then a pickup",
+    "summary": "Portsmouth (N.H.) police say callers claim your bank account has been compromised or is under investigation and tell you to withdraw cash and hand it over in person so it can go into a \"secure account.\" Some also ask you to download apps that let them control your device, and they push you to stay on the line and tell no one.",
+    "what_to_do": "Hang up and call your bank or local police at a number from your card or statement, never one the caller gives you. Never withdraw money or meet anyone to hand over cash, gift cards or valuables.",
+    "sources": [
+      {
+        "name": "Newport Dispatch, reporting the Portsmouth (N.H.) Police Department warning (Dec 23, 2026)",
+        "url": "https://newportdispatch.com/2026/12/23/police-warn-of-pick-up-cash-carrier-scams-in-portsmouth"
+      }
+    ]
+  },
+  {
     "id": "2026-12-24-fake-pastor-gift-card-texts-steubenville",
     "date": "2026-12-24",
     "channels": [
@@ -35,7 +69,18 @@
         "name": "WHIO, reporting the Tipp City (Ohio) Police Department warning (Dec 18, 2026)",
         "url": "https://www.whio.com/news/local/tipp-city-police-warn-holiday-postal-delivery-scams/7VONT6NGGBBZDBSCCPE4PN4IQU/"
       }
-    ]
+    ],
+    "featured": {
+      "since": "2026-12-25",
+      "format": "text message",
+      "agency": "the Monroe County (Fla.) Sheriff's Office",
+      "sample": "FedEx: Our courier could not deliver your package because a signature is required. Reschedule within 24 hrs or it returns to sender: fedex-redelivery.example/r Reply Y to activate the link.",
+      "tells": [
+        "A 24-hour deadline or the package goes back",
+        "Asks you to reply so the link works",
+        "The link isn't FedEx's own website"
+      ]
+    }
   },
   {
     "id": "2026-12-23-recovery-scams-holiday-victims-fbi-atlanta",
@@ -144,6 +189,23 @@
       {
         "name": "Tri-State Alert, reporting the Chambersburg (Pa.) Police Department warning (Dec 18, 2026)",
         "url": "https://www.tristatealert.com/chambersburg-police-warn-residents-of-phone-scam-targeting-bank-accounts"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-18-fake-police-charges-gift-cards-nysp",
+    "date": "2026-12-18",
+    "channels": [
+      "Phone call",
+      "Gift cards"
+    ],
+    "title": "Fake police calls about charges, paid in gift cards",
+    "summary": "New York State Police say callers posing as police or government agents claim you face serious criminal charges, such as money laundering, and threaten arrest if you push back. They tell you to keep it secret, take out cash and buy expensive gift cards at stores, stay on the phone for hours feeding you stories to tell bank and store staff, then ask for the card numbers and PINs.",
+    "what_to_do": "Hang up and never pay under threat; law enforcement doesn't call demanding money to settle criminal charges. Talk to someone you trust and contact your local police, and save any voicemails and phone numbers.",
+    "sources": [
+      {
+        "name": "WBNG, reporting the New York State Police warning (Dec 17, 2026)",
+        "url": "https://www.wbng.com/2026/12/17/state-police-warn-phone-scam-demanding-gift-cards-avoid-arrest/"
       }
     ]
   },
@@ -1669,23 +1731,6 @@
       {
         "name": "FBI IC3 Public Service Announcement I-101526-3-PSA",
         "url": "https://www.ic3.gov/PSA/2026/PSA261015-3"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-18-fake-police-charges-gift-cards-nysp",
-    "date": "2026-12-18",
-    "channels": [
-      "Phone call",
-      "Gift cards"
-    ],
-    "title": "Fake police calls about charges, paid in gift cards",
-    "summary": "New York State Police say callers posing as police or government agents claim you face serious criminal charges, such as money laundering, and threaten arrest if you push back. They tell you to keep it secret, take out cash and buy expensive gift cards at stores, stay on the phone for hours feeding you stories to tell bank and store staff, then ask for the card numbers and PINs.",
-    "what_to_do": "Hang up and never pay under threat; law enforcement doesn't call demanding money to settle criminal charges. Talk to someone you trust and contact your local police, and save any voicemails and phone numbers.",
-    "sources": [
-      {
-        "name": "WBNG, reporting the New York State Police warning (Dec 17, 2026)",
-        "url": "https://www.wbng.com/2026/12/17/state-police-warn-phone-scam-demanding-gift-cards-avoid-arrest/"
       }
     ]
   }
