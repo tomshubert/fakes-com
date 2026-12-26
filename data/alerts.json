@@ -24,12 +24,16 @@
       "Remote access"
     ],
     "title": "Calls saying your bank account isn't safe, then a pickup",
-    "summary": "Portsmouth (N.H.) police say callers claim your bank account has been compromised or is under investigation and tell you to withdraw cash and hand it over in person so it can go into a \"secure account.\" Some also ask you to download apps that let them control your device, and they push you to stay on the line and tell no one.",
+    "summary": "Portsmouth (N.H.) police say callers claim your bank account has been compromised or is under investigation and tell you to withdraw cash and hand it over in person so it can go into a \"secure account.\" Some also ask you to download apps that let them control your device, and they push you to stay on the line and tell no one. The Randolph County (N.C.) Sheriff's Office warns that a courier or rideshare driver may then come to your home to collect the cash or bank cards.",
     "what_to_do": "Hang up and call your bank or local police at a number from your card or statement, never one the caller gives you. Never withdraw money or meet anyone to hand over cash, gift cards or valuables.",
     "sources": [
       {
         "name": "Newport Dispatch, reporting the Portsmouth (N.H.) Police Department warning (Dec 23, 2026)",
         "url": "https://newportdispatch.com/2026/12/23/police-warn-of-pick-up-cash-carrier-scams-in-portsmouth"
+      },
+      {
+        "name": "WXLV ABC 45, reporting the Randolph County (N.C.) Sheriff's Office warning (Dec 24, 2026)",
+        "url": "https://abc45.com/news/local/randolph-county-sheriffs-office-warns-of-courier-pickup-scam-targeting-residents"
       }
     ]
   },
@@ -158,7 +162,7 @@
       "Text message"
     ],
     "title": "Calls demanding bond money for a jailed relative",
-    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, jail staff, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone or by payment app. Sheriff's offices in DeKalb County (Ala.) and Haywood County (Tenn.) and police in Norman (Okla.) have warned about this.",
+    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, jail staff, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone or by payment app. Sheriff's offices in DeKalb County (Ala.), Haywood County (Tenn.) and Craven County (N.C.) and police in Norman (Okla.) have warned about this.",
     "what_to_do": "Don't send money to anyone who calls or texts about a relative's bond; officials won't ask for payment over the phone. Call the jail or sheriff's office yourself at a number you look up, and report the call to police.",
     "sources": [
       {
@@ -172,6 +176,10 @@
       {
         "name": "WBBJ / Action News 5, reporting the Haywood County (Tenn.) Sheriff's Office warning (Dec 21, 2026)",
         "url": "https://www.wbbjtv.com/2026/12/21/sheriffs-office-warns-residents-about-bond-payment-scam/"
+      },
+      {
+        "name": "WCTI 12, reporting the Craven County (N.C.) Sheriff's Office warning (Dec 23, 2026)",
+        "url": "https://wcti12.com/news/local/craven-county-deputies-warn-of-phone-scam-targeting-families-of-inmates"
       }
     ]
   },
@@ -218,7 +226,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas and Georgia have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi and Washington have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -292,6 +300,18 @@
       {
         "name": "Southwest Arkansas Radio, reporting the Pike County (Ark.) Sheriff's Office warning (Dec 23, 2026)",
         "url": "https://southwestarkansasradio.com/pike-county-sheriffs-office-warns-residents-of-phone-scam-involving-fake-deputy/"
+      },
+      {
+        "name": "Walls (Miss.) Police Department warning, reported by DeSoto County News (Dec 23, 2026)",
+        "url": "https://desotocountynews.com/desoto-county-news/walls-police-warrant-scam-alert"
+      },
+      {
+        "name": "Valley News Live, reporting the Polk County (Minn.) Sheriff's Office warning (Dec 23, 2026)",
+        "url": "https://valleynewslive.com/2026/12/23/polk-county-sheriff-warns-jury-duty-phone-scam"
+      },
+      {
+        "name": "Spokane (Wash.) Police Department: warning about growing scam activity (Dec 24, 2026)",
+        "url": "https://my.spokanecity.org/police/news/2026/12/24/spokane-police-department-warns-community-of-growing-scam-activity/"
       }
     ],
     "featured": {
