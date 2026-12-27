@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-27-mailed-cash-bitcoin-chain-hays",
+    "date": "2026-12-27",
+    "channels": [
+      "Mail",
+      "Bitcoin"
+    ],
+    "title": "Told to mail cash to a stranger? It may be a scam chain",
+    "summary": "Hays (Kan.) police say some local victims have mailed as much as $30,000 in cash to addresses across the country, thinking it was a real transaction. In some cases scammers tell one victim to mail cash to a second victim, who is told to use it to buy bitcoin; getting real cash makes the second person trust the scheme and add their own money. Police say a big warning sign is being told not to talk to family or police.",
+    "what_to_do": "Before you mail cash, buy gift cards or buy bitcoin because someone asked you to, call your local police and talk it over with family. If cash shows up with instructions to buy bitcoin, don't do it; report it to police.",
+    "sources": [
+      {
+        "name": "Hays Post, reporting the Hays (Kan.) Police Department warning (Dec 27, 2026)",
+        "url": "https://hayspost.com/posts/40e1e40c-897a-45cd-b33b-a8185527dddf"
+      }
+    ]
+  },
+  {
     "id": "2026-12-25-fake-traffic-citation-site-sparta-tn",
     "date": "2026-12-25",
     "channels": [
@@ -162,7 +179,7 @@
       "Text message"
     ],
     "title": "Calls demanding bond money for a jailed relative",
-    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, jail staff, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone or by payment app. Sheriff's offices in DeKalb County (Ala.), Haywood County (Tenn.) and Craven County (N.C.) and police in Norman (Okla.) have warned about this.",
+    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, jail staff, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone or by payment app. Sheriff's offices in DeKalb County (Ala.), Haywood County (Tenn.), Craven County (N.C.) and Otter Tail County (Minn.) and police in Norman (Okla.) have warned about this.",
     "what_to_do": "Don't send money to anyone who calls or texts about a relative's bond; officials won't ask for payment over the phone. Call the jail or sheriff's office yourself at a number you look up, and report the call to police.",
     "sources": [
       {
@@ -180,6 +197,10 @@
       {
         "name": "WCTI 12, reporting the Craven County (N.C.) Sheriff's Office warning (Dec 23, 2026)",
         "url": "https://wcti12.com/news/local/craven-county-deputies-warn-of-phone-scam-targeting-families-of-inmates"
+      },
+      {
+        "name": "Y94 (KFGO), reporting the Otter Tail County (Minn.) Sheriff's Office warning (Dec 26, 2026)",
+        "url": "https://y94.com/2026/12/26/1388647/"
       }
     ]
   },
@@ -226,7 +247,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi and Washington have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi and Washington have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -312,6 +333,10 @@
       {
         "name": "Spokane (Wash.) Police Department: warning about growing scam activity (Dec 24, 2026)",
         "url": "https://my.spokanecity.org/police/news/2026/12/24/spokane-police-department-warns-community-of-growing-scam-activity/"
+      },
+      {
+        "name": "WSOC-TV, reporting the Chesterfield County (S.C.) Sheriff's Office warning (Dec 26, 2026)",
+        "url": "https://www.wsoctv.com/news/local/chesterfield-county-deputies-warn-phone-scam-involving-fake-officer/42QJSNC6RVC53J3T2NFY7TFRPU/"
       }
     ],
     "featured": {
