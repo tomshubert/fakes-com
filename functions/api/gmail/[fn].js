@@ -200,6 +200,7 @@ async function handle({ request, env, params }) {
   if (wk.length) sections.push({ header: `<font color="#475467"><b>Worth knowing</b></font>`, widgets: wk.map((f) => line(esc(f), "info")) });
   if ((result.what_to_do || []).length) sections.push({ header: `<font color="#1f63a8"><b>What to do</b></font>`, widgets: result.what_to_do.map((f) => line(esc(f), "step")) });
   if (result.verdict === "no_red_flags_found") sections.push({ widgets: [text('<font color="#6b7280">No red flags isn\'t a guarantee. If it asks for money, a password or a quick decision, check with the sender another way.</font>')] });
+  sections.push({ widgets: [text('<font color="#6b7280"><i>Fakes.com can be wrong. To be sure, call the sender or company at a number you already know.</i></font>')] });
   if (trialLeft != null) sections.push({ widgets: [trialLine(trialLeft)] });
   sections.push(footer);
   return actionReply(card(V[0], sections, org));

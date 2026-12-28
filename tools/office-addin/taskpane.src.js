@@ -110,6 +110,7 @@ function render(d) {
     ${list("Reassuring signs", d.reassuring_signs, "hgood", "ok")}
     ${list("What to do", d.what_to_do, "hstep", "step")}
     ${d.how_to_verify ? `<h3>How to check for sure</h3><p>${esc(d.how_to_verify)}</p>` : ""}
+    <p class="disclaim">Fakes.com can be wrong. To be sure, call the sender or company at a number you already know.</p>
     <div class="fb" id="fb"><span>Was this right?</span> <button type="button" data-v="up">Yes</button> <button type="button" data-v="wrong">No, it's wrong</button></div>
     <p class="who">${d.cached ? "Already checked (saved result). " : ""}${(d.verdict === "likely_scam" || d.verdict === "suspicious") && !d.cached && d.org !== "Personal plan" ? "Your IT person has been notified. " : ""}${esc(d.org || "")}</p>`);
 }
