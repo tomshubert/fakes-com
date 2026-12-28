@@ -50,10 +50,10 @@ function headerOf(raw, name) {
 
 const PERSONAL_NOTE = `
 
-GMAIL ADD-ON, PERSONAL PLAN: This submission comes from the "Check with Fakes" add-on in Gmail, used by an individual on the Fakes.com personal plan for their own mailbox (often @gmail.com). The <saved_email> is the complete original message taken straight from their mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an ordinary person, not necessarily technical, with no IT department. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or paid, change that password, contact their bank or card company, and report it at reportfraud.ftc.gov.`;
+GMAIL ADD-ON, PERSONAL PLAN: This submission comes from the "Check with Fakes" add-on in Gmail, used by an individual on the Fakes.com personal plan for their own mailbox (often @gmail.com). The <saved_email> is the complete original message taken straight from their mailbox exactly as it arrived, so its headers and authentication results describe whoever really sent it to this mailbox, even if its subject or body mentions forwarding (a sender can type that). The reader is an ordinary person, not necessarily technical, with no IT department. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or paid, change that password, contact their bank or card company, and report it at reportfraud.ftc.gov.`;
 const NOTE = `
 
-GMAIL ADD-ON: This submission comes from the "Check with Fakes" add-on in Gmail at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or opened an attachment, tell their IT person right away.`;
+GMAIL ADD-ON: This submission comes from the "Check with Fakes" add-on in Gmail at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox exactly as it arrived, so its headers and authentication results describe whoever really sent it to this mailbox, even if its subject or body mentions forwarding (a sender can type that). The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Gmail's "Report phishing"; and if they already clicked, typed a password or opened an attachment, tell their IT person right away.`;
 
 // Free trial (Tom, Dec 21, 2026): anyone signed in with a verified Google address gets TRIAL_CHECKS free checks
 // in total, then the subscribe card. Counted per address in KV trial:g:<email> (no expiry).
@@ -155,20 +155,18 @@ async function handle({ request, env, params }) {
   const bin = atob(m.raw.replace(/-/g, "+").replace(/_/g, "/"));
   const raw = new TextDecoder("utf-8").decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 
-  // Same email checked before in this office: reuse the verdict (free, not counted).
-  const msgId = headerOf(raw, "message-id");
-  let cacheKey = "", result = null;
-  if (msgId) {
-    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key + "|" + msgId));
-    cacheKey = "office:verdict:" + [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
-    const hit = await env.LIMITS.get(cacheKey);
-    if (hit) { try { result = JSON.parse(hit); } catch {} }
-  }
+  // Same email checked before in this office: reuse the verdict (free, not counted). Keyed by a fingerprint
+  // of the whole email as delivered, not its Message-ID, which the sender chooses (security review, Dec 28, 2026).
+  let result = null;
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key + "|f|" + raw));
+  const cacheKey = "office:verdict2:" + [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const hit = await env.LIMITS.get(cacheKey);
+  if (hit) { try { result = JSON.parse(hit); } catch {} }
   if (!result) {
     // Fair use (lib/fairuse.js): this month's shared pool of checks for the plan.
     const pool = await poolCheck(env, key);
     if (!pool.ok) return actionReply(card("This month's checks are used up", [{ widgets: [text(esc(poolFullMessage(pool)))] }]));
-    const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, key.startsWith("p:") || key.startsWith("t:") ? PERSONAL_NOTE : NOTE);
+    const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null, fromMailbox: true }, key.startsWith("p:") || key.startsWith("t:") ? PERSONAL_NOTE : NOTE);
     await recordCost(env, `office:${key}`, out.cost);
     if (out.status !== 200 || out.body.error) return actionReply(card("Check with Fakes", [{ widgets: [text(esc(out.body.error || "The checker had a problem. Please try again in a minute."))] }]));
     result = out.body;
@@ -183,7 +181,7 @@ async function handle({ request, env, params }) {
     await bump(env, `office:vt:${key}:${month}:${["likely_scam", "suspicious"].includes(v) ? v : "no_red_flags_found"}`, keep);
     if (v === "likely_scam" || v === "suspicious") await bump(env, `office:uf:${key}:${month}:${user}`, keep);
     await env.LIMITS.put(`office:last:${key}:${user}`, day, { expirationTtl: keep });
-    if (cacheKey) await env.LIMITS.put(cacheKey, JSON.stringify(result), { expirationTtl: 60 * 60 * 24 * 30 });
+    await env.LIMITS.put(cacheKey, JSON.stringify(result), { expirationTtl: 60 * 60 * 24 * 30 });
   }
 
   // Colored, scannable result: a big verdict line with its icon, then each red flag and each step on its own

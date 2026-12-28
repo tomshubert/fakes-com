@@ -128,11 +128,12 @@ async function run() {
     const auth = await signIn(cfg.clientId);
     lastToken = auth.idToken;
     show("status", '<span class="spin"></span>Checking this email… this takes about 20 seconds.');
-    const eml = canFullCopy() ? await getEml() : await buildEml();
+    const full = canFullCopy();
+    const eml = full ? await getEml() : await buildEml();
     const r = await fetch("/api/office/check", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + auth.idToken },
-      body: JSON.stringify({ eml }),
+      body: JSON.stringify({ eml, partial: !full }),
     });
     const d = await r.json().catch(() => ({ error: "The checker had a problem. Please try again in a minute." }));
     if (d.error) { show("status", `<p class="err">${esc(d.error)}</p>`); return; }

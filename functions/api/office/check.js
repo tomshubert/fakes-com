@@ -25,11 +25,11 @@ function headerOf(raw, name) {
 
 const OFFICE_NOTE = `
 
-OFFICE ADD-IN: This submission comes from the "Check with Fakes" button in Outlook at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it; and if they already clicked, typed a password or opened an attachment, tell their IT person right away. Their IT person is automatically told when a scam is caught, so they don't need to forward it.`;
+OFFICE ADD-IN: This submission comes from the "Check with Fakes" button in Outlook at a business on the Fakes.com office plan. The <saved_email> is the complete original message taken straight from the employee's mailbox exactly as it arrived, so its headers and authentication results describe whoever really sent it to this mailbox, even if its subject or body mentions forwarding (a sender can type that). The reader is an office employee, not necessarily technical. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it; and if they already clicked, typed a password or opened an attachment, tell their IT person right away. Their IT person is automatically told when a scam is caught, so they don't need to forward it.`;
 
 const PERSONAL_NOTE = `
 
-OUTLOOK ADD-IN, PERSONAL PLAN: This submission comes from the "Check with Fakes" button in Outlook, used by an individual on the Fakes.com personal plan for their own mailbox (often Outlook.com or Hotmail). The <saved_email> is the complete original message taken straight from their mailbox (it was NOT forwarded, unless its own subject or body shows it was), so its headers and authentication results describe the real sender. The reader is an ordinary person, not necessarily technical, with no IT department. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Outlook's "Report phishing"; and if they already clicked, typed a password or paid, change that password, contact their bank or card company, and report it at reportfraud.ftc.gov.`;
+OUTLOOK ADD-IN, PERSONAL PLAN: This submission comes from the "Check with Fakes" button in Outlook, used by an individual on the Fakes.com personal plan for their own mailbox (often Outlook.com or Hotmail). The <saved_email> is the complete original message taken straight from their mailbox exactly as it arrived, so its headers and authentication results describe whoever really sent it to this mailbox, even if its subject or body mentions forwarding (a sender can type that). The reader is an ordinary person, not necessarily technical, with no IT department. In what_to_do, for a scam or suspicious email: don't click links, open attachments or reply; delete it or use Outlook's "Report phishing"; and if they already clicked, typed a password or paid, change that password, contact their bank or card company, and report it at reportfraud.ftc.gov.`;
 
 const MOBILE_NOTE = `
 
@@ -90,27 +90,27 @@ async function handle({ request, env, waitUntil }) {
     return json({ error: `You've checked ${PER_USER_PER_DAY} emails today, the daily limit. Please try again tomorrow or ask your IT person.` }, 429);
   }
 
-  // Same email checked again (by this person or a coworker): answer from the saved verdict. Free, and not
-  // counted, so clicking around doesn't cost anything. Only the verdict is kept, keyed by a hash of the
-  // email's Message-ID, for 30 days.
-  const msgId = headerOf(raw, "message-id");
-  let cacheKey = "";
-  if (msgId) {
-    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(claims.tid + "|" + msgId));
-    cacheKey = "office:verdict:" + [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
-    const hit = await env.LIMITS.get(cacheKey);
-    if (hit) { try { return json({ ...JSON.parse(hit), org, user: claims.name || "", cached: true }); } catch {} }
-  }
+  // From Outlook on a phone the add-in can only rebuild the email from its visible parts (taskpane.src.js
+  // buildEml): no routing or sender-verification headers. The task pane says so in the request (partial:true).
+  // Older task panes only marked it with an X-Fakes-Partial header inside the email, which a sender could add
+  // too, so that header counts only when the email really has no delivery headers (security review, Dec 28, 2026).
+  const hasDelivery = /^(received|authentication-results):/im.test(raw.split(/\r?\n\r?\n/)[0]);
+  const partial = body.partial === true || (!hasDelivery && /outlook-mobile/i.test(headerOf(raw, "x-fakes-partial")));
+
+  // Same email checked again: answer from the saved verdict, free and not counted. Keyed by a fingerprint of
+  // the whole email as delivered (not its Message-ID, which the sender chooses), so a different email can
+  // never get another one's answer, and a phone check is never reused for a full one. Kept 30 days.
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(claims.tid + "|" + (partial ? "p" : "f") + "|" + raw));
+  const cacheKey = "office:verdict2:" + [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
+  const hit = await env.LIMITS.get(cacheKey);
+  if (hit) { try { return json({ ...JSON.parse(hit), org, user: claims.name || "", cached: true }); } catch {} }
 
   // Fair use (lib/fairuse.js): this month's shared pool of checks for the plan. Saved verdicts above are free.
   const pool = await poolCheck(env, claims.tid);
   if (!pool.ok) return json({ error: poolFullMessage(pool), code: "poolfull" }, 429);
 
-  // From Outlook on a phone the add-in can only rebuild the email from its visible parts (taskpane.src.js
-  // buildEml, header X-Fakes-Partial): no routing or sender-verification headers.
-  const partial = /outlook-mobile/i.test(headerOf(raw, "x-fakes-partial"));
   const note = (claims.tid.startsWith("p:") ? PERSONAL_NOTE : OFFICE_NOTE) + (partial ? MOBILE_NOTE : "");
-  const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null }, note);
+  const out = await runCheck(env, { mode: "message", text: "", images: [], pdf: "", email: raw, att: null, fromMailbox: true, partial }, note);
   await recordCost(env, `office:${claims.tid}`, out.cost);
   if (out.status !== 200 || out.body.error) return json(out.body, out.status);
 
@@ -122,7 +122,7 @@ async function handle({ request, env, waitUntil }) {
   if (!(await env.LIMITS.get(nameKey)))
     await env.LIMITS.put(nameKey, `${claims.name || ""} <${claims.preferred_username || claims.email || ""}>`.trim().slice(0, 200), { expirationTtl: 60 * 60 * 24 * 400 });
 
-  if (cacheKey) await env.LIMITS.put(cacheKey, JSON.stringify(out.body), { expirationTtl: 60 * 60 * 24 * 30 });
+  await env.LIMITS.put(cacheKey, JSON.stringify(out.body), { expirationTtl: 60 * 60 * 24 * 30 });
   const v = out.body.verdict;
   // Counts for Tom's console (office detail page): what the button found, per office and per person, and when
   // each person last used it. Counts only; nothing about the email itself.
