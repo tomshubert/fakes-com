@@ -116,9 +116,11 @@ async function handleCheck({ request, env }) {
   const limited = await checkLimits(env, ip, mode);
   if (limited) return json({ error: limited }, 429);
 
+  // Counted before the check runs, so many requests sent at once can't all slip under the daily limits
+  // (security review, Dec 28, 2026). A check that fails costs the visitor one of their checks.
+  await countCheck(env, ip, mode);
   const out = await runCheck(env, { mode, text, images, pdf, email, att });
   await recordCost(env, "web", out.cost);
-  if (out.status === 200 && !out.body.error) await countCheck(env, ip, mode);
   return json(out.body, out.status);
 }
 

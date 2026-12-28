@@ -13,6 +13,7 @@ import { quoteFor, createCheckout, createPersonalOrgCheckout, applySubscription,
 import { addSubscriber } from "../../../lib/subscribe.js";
 import { sendMail } from "../../../lib/mail.js";
 import { cleanCode, checkCode, recordUse } from "../../../lib/promos.js";
+import { activateFlow, friendlyApp } from "../../../lib/activate.js";
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
@@ -32,14 +33,6 @@ async function bump(env, key, max) {
   await env.LIMITS.put(key, String(n + 1), { expirationTtl: 172800 });
   return true;
 }
-function friendlyApp(e) {
-  const m = String((e && e.message) || e);
-  if (/AADSTS7000215|invalid_client|secret/i.test(m)) return "Our sign-up system needs attention. Please try again later or email hello@fakes.com.";
-  if (e && (e.status === 401 || e.status === 403) || /AADSTS700016|AADSTS65001|unauthorized|access denied|role/i.test(m))
-    return "Microsoft is still finishing the approval (it can take a few minutes). Please try again shortly.";
-  return "Microsoft 365 answered: " + m.slice(0, 160);
-}
-
 export async function onRequestPost({ request, env }) {
   if (!env.LIMITS) return json({ error: "not configured" }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
@@ -111,6 +104,13 @@ export async function onRequestPost({ request, env }) {
     // organization, so the address only decides where the request goes. Each address gets at most 3 a day.
     if (!(await bump(env, `flow:askto:${admin.email}:${new Date().toISOString().slice(0, 10)}`, 3))) return json({ error: "That address has had a few requests today already. Please try again tomorrow." }, 429);
     const inside = (await tenantOf(admin.email.split("@")[1]).catch(() => null)) === rec.tid;
+    // An address outside the organization gets no free text that could carry a scammer's callback number or
+    // link: no phone or title, and the name in letters only (security review, Dec 28, 2026). They still see the
+    // requester's confirmed email address to check with.
+    if (!inside) {
+      rec.adminOutside = true;
+      rec.requester = { name: me.name.replace(/[^\p{L} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 60) || "A coworker", title: "", phone: "" };
+    }
     rec.stage = "admin-asked"; log(rec, `asked ${admin.email} to approve${inside ? "" : " (address outside the organization)"}`); await saveFlow(env, rec);
     const at = await adminTokenFor(env, rec);
     try { await sendAdminRequest(env, rec, at); } catch (e) { console.error("admin mail", e.message); return json({ error: "We couldn't send the email just now. Please try again." }, 503); }
@@ -139,6 +139,24 @@ export async function onRequestPost({ request, env }) {
       const cl = claimsOf(graph);
       note(`signed in: ${cl.tid ? (cl.tid.toLowerCase() === rec.tid ? "same org" : "other org") : "no token"}; roles ${(cl.wids || []).length}`);
       if (!cl.tid || cl.tid.toLowerCase() !== rec.tid) return await done("wrong org", { error: `Please sign in with an admin account from ${rec.domain}'s Microsoft 365.` }, 403);
+      // Prove the person signing in is a Global Administrator (or Privileged Role Administrator) before
+      // anything is approved, rather than relying on the role step failing: if our app already had its role
+      // (a former customer, or an approval that stopped partway), that step would succeed for anyone
+      // (security review, Dec 28, 2026). Asked of Graph with their own sign-in (the same permission the role
+      // step uses); Graph refusing the token means it wasn't a real sign-in for this organization.
+      const ADMIN_ROLES = ["62e90394-69f5-4237-9190-012177145e10", "e8611ab8-c189-46e8-94e1-60213ab1f814"];
+      const meId = /^[0-9a-f-]{36}$/i.test(cl.oid || "") ? cl.oid : "";
+      if (!meId) return await done("bad sign-in", { error: "Your Microsoft sign-in couldn't be confirmed. Please try again.", retry: true }, 401);
+      const ra = await fetch(`https://graph.microsoft.com/v1.0/roleManagement/directory/roleAssignments?$filter=principalId eq '${meId}'`, { headers: { Authorization: "Bearer " + graph } });
+      if (ra.status === 401) return await done("bad sign-in", { error: "Your Microsoft sign-in couldn't be confirmed. Please try again.", retry: true }, 401);
+      let isAdminUser = false;
+      if (ra.ok) isAdminUser = ((await ra.json().catch(() => ({}))).value || []).some((v) => ADMIN_ROLES.includes(String(v.roleDefinitionId).toLowerCase()) && (!v.directoryScopeId || v.directoryScopeId === "/"));
+      else note(`role lookup ${ra.status}`);
+      // Roles switched on through Privileged Identity Management or a group show in the token's wids claim,
+      // which can be trusted once Graph has accepted the token.
+      if (!isAdminUser && (ra.ok || ra.status === 403)) isAdminUser = (cl.wids || []).some((w) => ADMIN_ROLES.includes(String(w).toLowerCase()));
+      note(`admin check: ${isAdminUser ? "global admin" : "not admin"}`);
+      if (!isAdminUser) return await done("not admin", { error: "That account isn't a Global Administrator, so it can't approve this.", notAdmin: true, retry: false }, 403);
       try { await grantExchangeRole(graph, note); }
       catch (e) {
         const notAdmin = e.status === 403 || /Authorization_RequestDenied|Insufficient privileges/i.test(e.message);
@@ -264,35 +282,7 @@ export async function onRequestPost({ request, env }) {
     const s = await stripe(env, `checkout/sessions/${id}`, { expand: ["subscription"] }, "GET");
     if (!s.metadata || s.metadata.flow !== rec.id) return json({ error: "This payment doesn't match your sign-up." }, 403);
     if (s.status !== "complete" || !s.subscription) return json({ error: "The payment hasn't gone through yet. Try again in a minute." }, 409);
-    const prev = clients[rec.tid] || {};
-    const personal = s.metadata.plan === "personal";
-    let covered = null;
-    if (personal) {
-      const people = String(s.metadata.people || "").split(",").filter(Boolean);
-      // Cover each chosen person by both their email address and their Microsoft sign-in name.
-      covered = [...new Set([...people, ...(rec.mailboxes || []).filter((m) => people.includes(m.email) && m.upn).map((m) => m.upn)])];
-      rec.people = people;
-    }
-    applySubscription(clients, s.subscription, {
-      ...(personal ? { plan: "personal", covered, people: rec.people, rate: 25 / 12, users: rec.people.length } : { plan: "enterprise", covered: null, people: null, users: rec.users }),
-      name: rec.org || rec.domain, start: prev.start || pacificToday(), appApproved: true,
-      contacts: { subscriber: { ...(rec.requester || {}), email: rec.email, verifiedAt: rec.verifiedAt }, admin: rec.admin || null, approvedBy: rec.approvedBy || null },
-      flow: rec.id, termsAccepted: rec.terms || null, adminEmail: rec.approvedBy ? rec.approvedBy.email : prev.adminEmail,
-      ...(rec.test ? { test: { showTo: rec.test.showTo, ...(rec.test.everyone ? { everyone: true } : {}), at: new Date().toISOString() }, name: "TEST: " + (rec.org || rec.domain) } : { test: null }),
-    });
-    let install = "installed", note = "";
-    if (rec.kind === "google") install = "google";
-    else try { install = await installForEveryone(await appToken(env, rec.tid), rec.tid, rec.test && !rec.test.everyone ? rec.test.showTo : undefined); } catch (e) { install = "failed"; note = friendlyApp(e); }
-    if (rec.kind === "google") { clients[rec.tid].kind = "google"; clients[rec.tid].appApproved = false; }
-    clients[rec.tid].installed = install !== "failed" && install !== "google"; clients[rec.tid].installNote = note || null;
-    if (!clients[rec.tid].refCode) clients[rec.tid].refCode = newRefCode();
-    try { const p = await syncCardFee(env, clients[rec.tid]); if (p) { clients[rec.tid].pay = { funding: p.funding, cardFee: p.fee, taxNote: p.taxNote, checked: new Date().toISOString() }; if (p.firstFee) clients[rec.tid].firstCardFee = p.firstFee; } } catch (e) { console.error("card fee", e.message); }
-    if (rec.ref && !clients[rec.tid].referredBy) { const by = Object.entries(clients).find(([t, x]) => x.refCode === rec.ref && t !== rec.tid); if (by) clients[rec.tid].referredBy = by[0]; }
-    await saveClients(env, clients);
-    const first = rec.stage !== "paid";
-    rec.stage = "paid"; rec.paidAt = rec.paidAt || new Date().toISOString(); log(rec, `paid; button ${install}`); await saveFlow(env, rec);
-    if (first) await sendWelcome(env, rec, clients[rec.tid]);
-    if (s.metadata.code) await recordUse(env, s.metadata.code, { email: rec.email, org: rec.org || rec.domain, plan: personal ? "personal" : "enterprise", session: s.id }).catch((e) => console.error("promo use", e.message));
+    const { install, note, personal } = await activateFlow(env, rec, s, clients);
     return json({ ok: true, install, note, org: clients[rec.tid].name, billed: personal ? rec.people.length : billable(rec.users), plan: personal ? "personal" : "enterprise", refCode: clients[rec.tid].refCode,
       installUrl: rec.kind === "google" ? env.GMAIL_INSTALL_URL || null : undefined });
   }

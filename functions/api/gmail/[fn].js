@@ -73,10 +73,11 @@ async function diag(env, fn, body, outcome, u) {
     const a = (body && body.authorizationEventObject) || {};
     let sys = {};
     try { sys = JSON.parse(atob(String(a.systemIdToken || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch {}
-    const row = { at: new Date().toISOString(), fn, outcome: String(outcome).slice(0, 200), sa: sys.email || null, aud: sys.aud || null,
+    const cut = (x) => (x == null ? null : String(x).slice(0, 120)); // fields from unverified tokens: keep them short
+    const row = { at: new Date().toISOString(), fn: cut(fn), outcome: String(outcome).slice(0, 200), sa: cut(sys.email), aud: cut(sys.aud),
       hasUserIdToken: !!a.userIdToken, hasOAuthToken: !!a.userOAuthToken, scopes: a.authorizedScopes || null,
       host: body && body.commonEventObject ? body.commonEventObject.hostApp : null, messageOpen: !!(body && body.gmail && body.gmail.messageId),
-      user: u ? u.email : null };
+      user: u ? cut(u.email) : null };
     const list = JSON.parse((await env.LIMITS.get("gmaildiag")) || "[]");
     list.unshift(row);
     await env.LIMITS.put("gmaildiag", JSON.stringify(list.slice(0, 40)), { expirationTtl: 30 * 86400 });

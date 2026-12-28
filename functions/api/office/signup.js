@@ -49,6 +49,9 @@ export async function onRequestPost({ request, env }) {
   } else {
     if (!exchangeTokenOk(token)) return json({ error: "Please sign in with your Microsoft 365 admin account." }, 401);
     c = claimsOf(token); tid = c.tid.toLowerCase(); email = c.upn || c.unique_name || c.email || "";
+    // The token is only decoded above; one Exchange call proves it's a real admin sign-in for this
+    // organization before anything is saved or emailed (security review, Dec 28, 2026).
+    try { await countUserMailboxes(token, tid); } catch (e) { return json({ error: "Please sign in with your Microsoft 365 admin account." }, 401); }
   }
   const origin = new URL(request.url).origin;
   const clients = await loadClients(env);

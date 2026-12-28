@@ -17,7 +17,12 @@ export async function onRequest(ctx) {
   if ((url.hostname === "www.fakes.com" || url.hostname === "fakes-com.pages.dev") && (method === "GET" || method === "HEAD")) {
     return Response.redirect("https://fakes.com" + path + url.search, 301);
   }
-  if (PRIVATE.some(re => re.test(path))) {
+  // Also catch disguised spellings of a private path (%-encoding, doubled slashes, backslashes, ./) that the
+  // file server might still map to the same file (security review, Dec 28, 2026).
+  let norm = path;
+  for (let i = 0; i < 3; i++) { try { const d = decodeURIComponent(norm); if (d === norm) break; norm = d; } catch { break; } }
+  norm = norm.replace(/\\/g, "/").replace(/\/\.(?=\/|$)/g, "").replace(/\/{2,}/g, "/");
+  if (PRIVATE.some(re => re.test(path) || re.test(norm))) {
     const page = await ctx.env.ASSETS.fetch(new URL("/404.html", url));
     return new Response(page.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
   }

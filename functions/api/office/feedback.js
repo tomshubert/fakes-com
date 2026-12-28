@@ -23,7 +23,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await env.LIMITS.put(k, String(Number((await env.LIMITS.get(k)) || 0) + 1), { expirationTtl: 60 * 60 * 24 * 400 });
   }
 
-  if (b.vote === "wrong" && b.verdict === "no_red_flags_found" && mailReady(env) && env.OFFICE_ALERT_EMAIL) {
+  // At most 5 "missed scam" alerts per person per day (security review, Dec 28, 2026).
+  let alertOk = false;
+  if (b.vote === "wrong" && b.verdict === "no_red_flags_found") {
+    const ak = `office:fbalert:${claims.tid}:${claims.oid || claims.sub}:${new Date().toISOString().slice(0, 10)}`;
+    const n = Number((await env.LIMITS.get(ak)) || 0);
+    if (n < 5) { alertOk = true; await env.LIMITS.put(ak, String(n + 1), { expirationTtl: 60 * 60 * 48 }); }
+  }
+  if (alertOk && mailReady(env) && env.OFFICE_ALERT_EMAIL) {
     const esc = s => String(s || "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
     const subject = String(b.subject || "(no subject)").slice(0, 150);
     const p = sendMail(env, { to: env.OFFICE_ALERT_EMAIL, fromName: "Fakes.com Office", subject: `[Fakes Office] Possible missed scam at ${org}: ${subject}`.slice(0, 180), html: `<p><b>${esc(claims.name || "A user")}</b> at <b>${esc(org)}</b> says an email Fakes.com cleared ("no red flags found") was wrong.</p>
