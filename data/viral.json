@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-28-ai-video-cuban-donkey-cart-havana",
+    "date": "2026-12-28",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": true,
+    "title": "Cuban soldiers with a machine-gun donkey cart in Havana",
+    "summary": "A clip shared on X, amid rumors of a possible U.S. invasion, was said to show Cuban soldiers patrolling in front of Havana's Capitol with a donkey cart carrying a machine gun. Lead Stories found the scene doesn't match the real city and says the video was likely made with AI.",
+    "tell": "When the camera pans, a second copy of the Capitol appears down the street and the open plaza beside the real building is missing.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 28, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-cuban-soldiers-donkey-cart-machine-gun-capitol-havana-video.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-23-ai-video-statue-falls-on-priest",
     "date": "2026-12-23",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 17, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-5-year-old-boy-destroying-100000-dollar-lego-taj-mahal-masterpiece-it-is-ai-generated.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-17-false-rumor-bill-gates-last-christmas",
-    "date": "2026-12-17",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Bill Gates blog post calling this \"our last Christmas\"",
-    "summary": "Posts on X claimed Bill Gates wrote a blog post warning Americans to enjoy their final Christmas before a mass die-off. Lead Stories found no such post on his official site or in any established news report, and the Gates Foundation said the claim is false.",
-    "tell": "A supposed post from a famous person that never appears on their own website, said to be a draft that was taken down.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 17, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-bill-gates-did-not-write-a-blog-post-entitled-our-last-christmas-before-everything-changes.html"
       }
     ]
   }

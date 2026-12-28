@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-28-fake-federal-court-warrant-texts-new-mexico",
+    "date": "2026-12-28",
+    "channels": [
+      "Phone call",
+      "Text message"
+    ],
+    "title": "Fake court warrants sent by text, paid at a kiosk",
+    "summary": "The federal court in New Mexico says that since Dec. 18 people have been called and told they missed court or are in contempt, then texted fake papers such as an arrest warrant and a non-disclosure agreement, with directions for paying at a so-called secure kiosk. The scammers may use the names of real judges, local officers and court staff.",
+    "what_to_do": "Don't click, reply or pay; the court says it never sends warrants by text or email and never takes warrant payments through a kiosk or cryptocurrency. To check whether you really have a court matter, call the court at a number you look up yourself, and report the scam to the FBI's IC3 or the FTC.",
+    "sources": [
+      {
+        "name": "Los Alamos Daily Post, reporting the U.S. District Court for the District of New Mexico warning (Dec 26, 2026)",
+        "url": "https://www.ladailypost.com/news/courts/warning-fraudulent-calls-and-text-messages-regarding-issuance-of-arrest-warrants-in-district-of-new/article_d72120b1-1d1e-4786-aba7-114fa38b8e4d.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-27-mailed-cash-bitcoin-chain-hays",
     "date": "2026-12-27",
     "channels": [
@@ -247,7 +264,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi and Washington have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi, Washington and California have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -337,6 +354,14 @@
       {
         "name": "WSOC-TV, reporting the Chesterfield County (S.C.) Sheriff's Office warning (Dec 26, 2026)",
         "url": "https://www.wsoctv.com/news/local/chesterfield-county-deputies-warn-phone-scam-involving-fake-officer/42QJSNC6RVC53J3T2NFY7TFRPU/"
+      },
+      {
+        "name": "KWHI, reporting the Washington County (Texas) Sheriff's Office warning (Dec 25, 2026)",
+        "url": "https://kwhi.com/2026/12/25/washington-county-sheriffs-office-warning-of-a-phone-scam/"
+      },
+      {
+        "name": "KSBY, reporting the San Luis Obispo County (Calif.) Sheriff's Office warning (Dec 24, 2026)",
+        "url": "https://www.ksby.com/news/crime/slo-county-sheriffs-office-warns-of-phone-scams-involving-fake-law-enforcement-officers"
       }
     ],
     "featured": {
