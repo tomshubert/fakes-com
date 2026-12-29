@@ -1,5 +1,38 @@
 [
   {
+    "id": "2026-12-29-fake-fire-inspector-extortion-massachusetts",
+    "date": "2026-12-29",
+    "channels": [
+      "Phone call",
+      "Text message"
+    ],
+    "title": "Fake fire inspectors demanding payment from businesses",
+    "summary": "Massachusetts State Police and the state Department of Fire Services say callers posing as fire department staff are pressuring businesses to pay for an upcoming inspection or new safety equipment, sometimes asking for texted photos of fire extinguisher tags. Several callers may back each other up or pose as a supervisor, and they push for cash from the register or safe, wire transfers, gift cards, payment apps or crypto machines, along with bank details.",
+    "what_to_do": "Ask the caller to prove who they are, then call your local fire department at a number you look up yourself to confirm any visit. Don't pay or share account details, and report the call to police as soon as you can.",
+    "sources": [
+      {
+        "name": "WCVB, reporting the Massachusetts State Police and Department of Fire Services warning (Dec 28, 2026)",
+        "url": "https://www.wcvb.com/article/fire-safety-extortion-scam-warning-dec-28-2026/74803204"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-29-unexpected-payment-app-deposit-ross-township",
+    "date": "2026-12-29",
+    "channels": [
+      "Payment app"
+    ],
+    "title": "Money you didn't expect, then a request to send it back",
+    "summary": "Ross Township (Pa.) police say residents are getting unexpected deposits through Zelle, Venmo or Apple Pay from someone they don't know, who then asks them to return the money or pass it on to another person. In every case reported, the sender knew personal details about the victim that police say could be found online.",
+    "what_to_do": "Don't respond to the sender or send any money back, even if they know things about you. Block them and report it to your bank and local police.",
+    "sources": [
+      {
+        "name": "WPXI, reporting the Ross Township (Pa.) Police Department warning (Dec 28, 2026)",
+        "url": "https://www.wpxi.com/news/local/ross-township-police-warn-residents-ongoing-banking-deposit-scam/NJMT5YUD7VHW7KEUPWVCCHVUCI/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-28-fake-federal-court-warrant-texts-new-mexico",
     "date": "2026-12-28",
     "channels": [

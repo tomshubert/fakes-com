@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-28-ai-video-prince-harry-palace-christmas",
+    "date": "2026-12-28",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "Prince Harry losing his temper at Buckingham Palace",
+    "summary": "A video shared on X on Christmas Day claimed to show Prince Harry blowing up at Buckingham Palace after being told there was no room for him and Meghan for the holiday. Lead Stories found the video was made with AI, and reports said the couple planned to spend Christmas in California while the royal family gathered at Sandringham.",
+    "tell": "Look for glitches: the car's license plate shows made-up symbols, Meghan's leg briefly disappears and one person seems to float with no feet.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 28, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-of-prince-harry-arguing-at-buckingham-palace-christmas-ai.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-28-ai-video-cuban-donkey-cart-havana",
     "date": "2026-12-28",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 18, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-marvel-did-not-apologize-for-avengers-doomsday.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-17-ai-video-lego-taj-mahal",
-    "date": "2026-12-17",
-    "kind": "AI video",
-    "verdict": "Fake",
-    "political": false,
-    "title": "A 5-year-old smashing a $100,000 LEGO Taj Mahal",
-    "summary": "A video shared on Instagram claimed a young boy wrecked a $100,000 LEGO Taj Mahal and his mother refused to pay. Lead Stories found the clip was AI-made: it first appeared on TikTok in June with an AI-generated label, and a detection tool flagged it as AI.",
-    "tell": "The earliest copy on TikTok carries a \"Contains AI-generated media\" label in the corner.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 17, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-5-year-old-boy-destroying-100000-dollar-lego-taj-mahal-masterpiece-it-is-ai-generated.html"
       }
     ]
   }
