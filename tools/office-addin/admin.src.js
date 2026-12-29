@@ -131,7 +131,8 @@ function render(d) {
   $("app").hidden = false;
   $("stripeMode").textContent = d.stripeMode === "test" ? " (test mode: no real charges yet)" : d.stripeMode === "off" ? " (Stripe isn't set up)" : "";
   const sm = d.summary;
-  $("billSummary").textContent = `${sm.paying} paying office${sm.paying === 1 ? "" : "s"}, ${money(sm.monthly)} a month${sm.canceling ? `, ${sm.canceling} canceling` : ""}. Next charge: ${niceDate(d.nextBill)}.`;
+  $("billSummary").textContent = `Enterprise: ${sm.paying} paying office${sm.paying === 1 ? "" : "s"}, ${money(sm.monthly)} a month${sm.canceling ? `, ${sm.canceling} canceling` : ""}, next charge ${niceDate(d.nextBill)}.`;
+  $("billSummary").dataset.orgPeople = sm.personalPeople || 0;
   loadPersonals();
   const rows = d.clients.map((c) => {
     return `<tr>
@@ -139,13 +140,13 @@ function render(d) {
       <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.blocked ? ` <span class="pill off">blocked</span>` : ""}${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
       <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Not billed (added by hand)"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
       <td class="num">${c.users}${c.plan === "personal" ? `<br><span class="muted">${c.users === 1 ? "person" : "people"}</span>` : ""}</td>
-      <td class="num">${c.plan === "personal" ? `$25/yr<br><span class="muted">Personal</span>` : `${money(c.rate)}${c.billing === "stripe" ? `<br><span class="muted">Enterprise</span>` : ""}`}</td>
+      <td class="num">${c.plan === "personal" ? `$25/yr<br><span class="muted">per person</span>` : `${money(c.rate)}${c.billing === "stripe" ? `<br><span class="muted">Enterprise</span>` : ""}`}</td>
       <td>${esc(niceDate(c.start))}</td>
-      <td class="num">${c.billing === "stripe" && c.active && !(c.stripe && c.stripe.cancelAt) ? (c.plan === "personal" ? `${money(c.users * 25 / 12)}<br><span class="muted">(${money(c.users * 25)}/yr)</span>` : money(Math.max(c.users, d.minUsers) * c.rate)) : "—"}</td>
+      <td class="num">${c.billing === "stripe" && c.active && !(c.stripe && c.stripe.cancelAt) ? (c.plan === "personal" ? `${money(c.users * 25)}/yr` : `${money(Math.max(c.users, d.minUsers) * c.rate)}/mo`) : "—"}</td>
       <td><button type="button" class="link" data-edit="${esc(c.tid)}">Edit</button></td></tr>`;
   }).join("");
   $("clients").innerHTML = d.clients.length
-    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Per user</th><th>Started</th><th class="num">Monthly</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ? `<div class="scroll"><table><thead><tr><th>Client</th><th>Button</th><th>Billing</th><th class="num">Users</th><th class="num">Price</th><th>Started</th><th class="num">Charge</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
     : `<p class="none">No clients yet. Add your first one below.</p>`;
   document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => edit(b.dataset.edit)));
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = "office=" + b.dataset.open; }));
@@ -335,7 +336,8 @@ async function loadPersonals() {
   const list = d.personals || [];
   const paid = list.filter((p) => p.kind === "paid" && p.active);
   const sum = $("billSummary");
-  if (sum && paid.length && !sum.dataset.personal) { sum.dataset.personal = "1"; sum.textContent += ` Plus ${paid.length} Personal subscriber${paid.length === 1 ? "" : "s"} at $25 a year (${money(paid.length * 25)} a year).`; }
+  const people = paid.length + Number((sum && sum.dataset.orgPeople) || 0);
+  if (sum && people && !sum.dataset.personal) { sum.dataset.personal = "1"; sum.textContent += ` Personal: ${people} ${people === 1 ? "person" : "people"} at $25 a year, ${money(people * 25)} a year (each renews on its own sign-up date).`; }
   box.innerHTML = !list.length ? '<p class="muted">Nobody yet.</p>' : `<div class="scroll"><table><thead><tr><th>Email</th><th>Plan</th><th>Status</th><th>Since</th><th>Renews</th><th class="num">Checks this month</th><th class="num">All time</th><th>Last use</th></tr></thead><tbody>${list.map((p) => `<tr${p.active ? "" : ' class="muted"'}>
     <td>${esc(p.email)}${p.note ? `<br><span class="muted">${esc(p.note)}</span>` : ""}</td>
     <td>${p.kind === "free" ? "Free (from you)" : "Paid, $25/yr"}</td>

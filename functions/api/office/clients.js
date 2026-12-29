@@ -20,10 +20,13 @@ async function view(env) {
   const clients = await loadClients(env);
   const month = pacificToday().slice(0, 7);
   const paying = Object.values(clients).filter((c) => c.billing === "stripe" && c.active);
-  const monthly = Math.round(paying.reduce((a, c) => a + (c.plan === "personal" ? (Number(c.users) || 0) * 25 / 12 : Math.max(Number(c.users) || 0, MIN_USERS) * Number(c.rate || DEFAULT_RATE)), 0) * 100) / 100;
+  // Enterprise is billed monthly; a Personal plan is billed once a year, so it's counted separately.
+  const ent = paying.filter((c) => c.plan !== "personal"), pers = paying.filter((c) => c.plan === "personal");
+  const monthly = Math.round(ent.reduce((a, c) => a + Math.max(Number(c.users) || 0, MIN_USERS) * Number(c.rate || DEFAULT_RATE), 0) * 100) / 100;
+  const yearly = pers.reduce((a, c) => a + (Number(c.users) || 0) * 25, 0);
   return {
     month, stripeMode: stripeMode(env), defaultRate: DEFAULT_RATE, minUsers: MIN_USERS, nextBill: nextMonth(month) + "-01",
-    summary: { paying: paying.length, monthly, canceling: paying.filter((c) => c.stripe && c.stripe.cancelAt).length, total: Object.keys(clients).length },
+    summary: { paying: ent.length, monthly, personalOrgs: pers.length, personalPeople: pers.reduce((a, c) => a + (Number(c.users) || 0), 0), yearly, canceling: paying.filter((c) => c.stripe && c.stripe.cancelAt).length, total: Object.keys(clients).length },
     clients: Object.entries(clients).map(([tid, c]) => ({ tid, ...c })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
