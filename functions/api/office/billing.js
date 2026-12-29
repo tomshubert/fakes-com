@@ -3,6 +3,7 @@
 // syncStripe): offices whose payment lapsed or who canceled lose the button, paid ones get it. No key needed;
 // it answers with a count only and runs at most every 20 minutes. (The old monthly charge emails to Tom's costs inbox were retired Dec 19, 2026.)
 import { syncStripe, recountAll, syncCardFees, finishUnactivated } from "../../../lib/office-signup.js";
+import { sendRenewalReminders } from "../../../lib/renewals.js";
 import { syncPersonal } from "../../../lib/personal.js";
 import { pacificToday } from "../../../lib/office-clients.js";
 
@@ -21,11 +22,13 @@ export async function onRequestGet({ env }) {
   try { stripeSync = (await syncStripe(env)).synced; } catch (e) { console.error("stripe sync", e.message); stripeSync = "failed"; }
   let finished = null;
   try { finished = (await finishUnactivated(env)).finished; } catch (e) { console.error("finish", e.message); finished = "failed"; }
+  let renewals = null;
+  try { renewals = (await sendRenewalReminders(env)).sent; } catch (e) { console.error("renewals", e.message); renewals = "failed"; }
   let recount = null;
   try { recount = (await recountAll(env)).recounted; } catch (e) { console.error("recount", e.message); recount = "failed"; }
   let cardFee = null;
   try { cardFee = (await syncCardFees(env)).checked; } catch (e) { console.error("card fee", e.message); cardFee = "failed"; }
   let personal = null;
   try { personal = (await syncPersonal(env)).personal; } catch (e) { console.error("personal sync", e.message); personal = "failed"; }
-  return json({ today: pacificToday(), stripeSync, finished, recount, cardFee, personal });
+  return json({ today: pacificToday(), stripeSync, finished, renewals, recount, cardFee, personal });
 }

@@ -65,7 +65,7 @@ function renderPersonal(d, who, state) {
   $("aInfo").innerHTML = who + `<table class="price"><tbody>
     <tr><th scope="row">Plan</th><td>Personal: ${p.people.length} ${p.people.length === 1 ? "person" : "people"} at ${money(p.price)} a year each${d.tax ? ` <span class="muted">plus any sales tax</span>` : ""}</td></tr>
     <tr><th scope="row">Status</th><td>${state}</td></tr>
-    ${d.nextBill ? `<tr><th scope="row">Renews</th><td>${day(d.nextBill)}</td></tr>` : ""}
+    ${d.nextBill ? `<tr><th scope="row">Renews automatically</th><td>${day(d.nextBill)}, for another year, unless you cancel before then</td></tr>` : ""}
     <tr><th scope="row">Outlook button</th><td>${d.installed ? "Installed. It checks emails for the people covered below." : "Not installed yet"}</td></tr>
   </tbody></table>
   <h3>Who's covered</h3>

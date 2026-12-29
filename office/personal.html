@@ -104,7 +104,7 @@ dialog.pop .body{padding:4px 22px 22px}
     extra = extra || "";
     if (S.active) {
       view(extra + "<p><b>" + esc(S.email) + "</b> has the personal plan. " +
-        (S.cancelAtPeriodEnd ? "It\u2019s canceled and works until <b>" + day(S.periodEnd) + "</b>." : S.periodEnd ? "It renews on <b>" + day(S.periodEnd) + "</b> for $" + S.price + " plus any tax." : "") + "</p>" + installHtml() +
+        (S.cancelAtPeriodEnd ? "It\u2019s canceled and works until <b>" + day(S.periodEnd) + "</b>." : S.periodEnd ? "It renews automatically on <b>" + day(S.periodEnd) + "</b> for another year at $" + S.price + " plus any tax, unless you cancel before then." : "") + "</p>" + installHtml() +
         '<h2>Your account</h2><p><button type="button" class="btn" id="portal">Card, receipts and invoices</button> ' +
         (S.cancelAtPeriodEnd ? '<button type="button" class="btn ghost" id="resume">Keep my subscription</button>' : '<button type="button" class="btn ghost" id="cancel">Cancel</button>') + '</p>' +
         '<div class="note" id="cBox" hidden><p>Cancel? The button keeps working until ' + (S.periodEnd ? day(S.periodEnd) : "the end of your paid year") + ", then stops. You won\u2019t be charged again. Paid years aren\u2019t refunded.</p><p><button type=\"button\" class=\"btn\" id=\"cYes\">Yes, cancel</button> <button type=\"button\" class=\"btn ghost\" id=\"cNo\">Go back</button></p></div>" +
@@ -118,9 +118,10 @@ dialog.pop .body{padding:4px 22px 22px}
     view(extra + '<p class="label">Last step</p><h2>Your price</h2><p><b>' + esc(S.email) + "</b> is confirmed.</p>" +
       '<table class="price"><tbody><tr><th scope="row">Check with Fakes, personal plan</th><td><b>$' + S.price + "</b> a year</td></tr>" +
       '<tr><th scope="row">Covers</th><td>' + esc(S.email) + ", in Gmail and Outlook</td></tr></tbody></table>" +
-      '<p class="muted">' + (S.tax ? "Plus sales tax where it applies. " : "") + "Renews every year until you cancel; cancel any time from this page.</p>" +
+      '<div class="note"><p><b>This is a 1-year subscription that renews automatically.</b> You\u2019re charged $' + S.price + (S.tax ? " plus any sales tax" : "") + " today and again every year on this date until you cancel. We\u2019ll email you a reminder before each renewal. Cancel any time before your renewal date from your account page (the link in your welcome email) and you won\u2019t be charged again; the year you\u2019ve paid for isn\u2019t refunded.</p></div>" +
       (S.mode === "test" ? '<p class="note">Test mode: no real card is charged.</p>' : "") +
       '<div class="codebox"></div>' +
+      '<label class="check"><input type="checkbox" id="renew"> <span>I understand this is a 1-year subscription that renews automatically each year at $' + S.price + (S.tax ? " plus any sales tax" : "") + " until I cancel.</span></label>" +
       '<label class="check"><input type="checkbox" id="accept"> <span>I accept the <a href="/terms">terms</a>, including fair use (50 checks a month).</span></label>' +
       '<p><button type="button" class="btn big" id="pay">Continue to payment</button></p><p class="muted">You pay on Stripe\u2019s secure page. Fakes.com never sees your card.</p><p class="msg" id="payMsg" role="status"></p>', "Finish your subscription");
     $("pay").addEventListener("click", pay);
@@ -143,6 +144,7 @@ dialog.pop .body{padding:4px 22px 22px}
   var stripeJs;
   function loadStripe() { if (window.Stripe) return Promise.resolve(); return stripeJs || (stripeJs = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.onload = ok; s.onerror = function () { stripeJs = null; no(new Error("Stripe didn\u2019t load")); }; document.head.appendChild(s); })); }
   async function pay() {
+    if (!$("renew").checked) { $("payMsg").textContent = "Please tick the box to confirm you understand it renews every year."; $("renew").focus(); return; }
     if (!$("accept").checked) { $("payMsg").textContent = "Please tick the box to accept the terms."; $("accept").focus(); return; }
     $("pay").disabled = true; $("payMsg").textContent = "Opening secure payment…";
     if (S.pk) {

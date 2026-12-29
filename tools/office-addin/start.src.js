@@ -213,7 +213,7 @@ function pickPlan(r, extra) {
     <div class="plans">
       <section class="plan" aria-labelledby="pPers"><h3 id="pPers">Personal</h3>
         <p class="big"><b>${money(p.price)}</b> per person per year</p>
-        <p>Cover only the people you choose (up to 4). Billed yearly, cancel any time.</p>
+        <p>Cover only the people you choose (up to 4). A 1-year subscription that renews automatically each year until you cancel.</p>
         <fieldset><legend>Who's covered?</legend>${p.mailboxes.map((m, i) => `<label class="check"><input type="checkbox" name="ppl" value="${esc(m.email)}" id="ppl${i}"${p.mailboxes.length === 1 ? " checked" : ""}> <span>${m.name ? `${esc(m.name)} <span class="muted">${esc(m.email)}</span>` : esc(m.email)}</span></label>`).join("")}</fieldset>
         <p class="muted" id="pplTotal"></p>
         <p><button type="button" class="btn big" id="choosePers">Choose Personal</button></p></section>
@@ -242,9 +242,11 @@ function personalPrice(r, extra) {
     <tr><th scope="row">Yearly</th><td>${n} × ${money(p.price)} = <b>${money(n * p.price)}</b></td></tr>
     <tr><th scope="row">Today</th><td><b>${money(n * p.price)}</b> for the first year</td></tr>
     </tbody></table>
-    <p class="muted">${r.tax ? "Plus sales tax where it applies. " : ""}Card only. Renews yearly; cancel any time on your account page. You can add people later (up to 4).</p>
+    <div class="note"><p><b>This is a 1-year subscription that renews automatically.</b> You're charged ${money(n * p.price)}${r.tax ? " plus any sales tax" : ""} today and again every year on this date (${money(p.price)} for each person covered then) until you cancel. We'll email a reminder before each renewal. Cancel any time before the renewal date on your account page and you won't be charged again; the year you've paid for isn't refunded.</p></div>
+    <p class="muted">Card only. You can add people later (up to 4).</p>
     ${r.mode === "test" ? `<p class="note">Test mode: no real card is charged.</p>` : ""}
     ${codeBox()}
+    <label class="check"><input type="checkbox" id="renew"> <span>I understand this is a 1-year subscription that renews automatically each year at ${money(p.price)} per person${r.tax ? " plus any sales tax" : ""} until I cancel.</span></label>
     <label class="check"><input type="checkbox" id="accept"> <span>I'm authorized to buy this for my organization and I accept the <a href="/terms">terms</a>, including fair use (50 checks per person a month, shared).</span></label>
     <p><button type="button" class="btn big" id="pay">Continue to payment</button> <button type="button" class="btn" id="back">Back</button></p>
     <p class="muted">You pay on Stripe's secure page. Fakes.com never sees your card details.</p>
@@ -289,6 +291,7 @@ async function quote(extra = "") {
   }
 }
 async function startPay(r, before) {
+    if ($("renew") && !$("renew").checked) { $("payMsg").textContent = "Please tick the box to confirm you understand it renews every year."; $("renew").focus(); return; }
     if (!$("accept").checked) { $("payMsg").textContent = "Please tick the box to accept the terms."; $("accept").focus(); return; }
     if (before && !(await before())) return;
     $("pay").disabled = true; $("payMsg").textContent = "Opening secure payment…";
