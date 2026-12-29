@@ -27,7 +27,9 @@ export async function onRequestGet({ request, env }) {
     for (const l of await listAll(kv, `office:last:${tid}:`)) { const d = await kv.get(l); if (d && (!last || d > last)) last = d; }
     out.push({
       email: r.email, active: !!r.active, kind: r.comp ? "free" : "paid",
-      since: (r.comp && r.comp.since) || r.created || r.activated || null,
+      since: (r.comp && r.comp.since) || r.since || r.created || r.activated || null,
+      status: r.stripe ? r.stripe.status : null, renews: r.stripe && r.stripe.periodEnd ? new Date(r.stripe.periodEnd * 1000).toISOString().slice(0, 10) : null,
+      ending: !!(r.stripe && (r.stripe.cancelAt || r.stripe.cancelAtPeriodEnd)), customer: r.stripe ? r.stripe.customer : null,
       note: (r.comp && r.comp.note) || "", checksThisMonth, checksAllTime, lastUse: last,
     });
   }

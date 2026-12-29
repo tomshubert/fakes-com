@@ -132,14 +132,16 @@ function render(d) {
   $("stripeMode").textContent = d.stripeMode === "test" ? " (test mode: no real charges yet)" : d.stripeMode === "off" ? " (Stripe isn't set up)" : "";
   const sm = d.summary;
   $("billSummary").textContent = `${sm.paying} paying office${sm.paying === 1 ? "" : "s"}, ${money(sm.monthly)} a month${sm.canceling ? `, ${sm.canceling} canceling` : ""}. Next charge: ${niceDate(d.nextBill)}.`;
+  loadPersonals();
   const rows = d.clients.map((c) => {
     return `<tr>
       <td><button type="button" class="link" data-open="${esc(c.tid)}" style="font-weight:700;font-size:inherit">${esc(c.name)}</button><br><span class="mono">${esc(c.tid)}</span>${contactsHtml(c)}</td>
       <td><span class="pill ${c.active ? "ok" : "off"}">${c.active ? "On" : "Off"}</span>${c.blocked ? ` <span class="pill off">blocked</span>` : ""}${c.billing === "stripe" && c.installed === false ? `<br><span class="pill off" title="${esc(c.installNote || "")}">not installed</span>` : ""}</td>
       <td>${c.billing === "stripe" ? `Stripe${d.stripeMode === "test" ? " (test)" : ""}${c.stripe && c.stripe.status && c.stripe.status !== "active" ? ` · ${esc(c.stripe.status)}` : ""}${c.stripe && c.stripe.cancelAt ? " · ends " + esc(new Date(c.stripe.cancelAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}` : "Not billed (added by hand)"}${c.referredBy ? `<br><span class="muted">referred by ${esc((d.clients.find((x) => x.tid === c.referredBy) || {}).name || "another office")}</span>` : ""}</td>
-      <td class="num">${c.users}</td><td class="num">${money(c.rate)}</td>
+      <td class="num">${c.users}${c.plan === "personal" ? `<br><span class="muted">${c.users === 1 ? "person" : "people"}</span>` : ""}</td>
+      <td class="num">${c.plan === "personal" ? `$25/yr<br><span class="muted">Personal</span>` : `${money(c.rate)}${c.billing === "stripe" ? `<br><span class="muted">Enterprise</span>` : ""}`}</td>
       <td>${esc(niceDate(c.start))}</td>
-      <td class="num">${c.billing === "stripe" && c.active && !(c.stripe && c.stripe.cancelAt) ? money(Math.max(c.users, d.minUsers) * c.rate) : "—"}</td>
+      <td class="num">${c.billing === "stripe" && c.active && !(c.stripe && c.stripe.cancelAt) ? (c.plan === "personal" ? `${money(c.users * 25 / 12)}<br><span class="muted">(${money(c.users * 25)}/yr)</span>` : money(Math.max(c.users, d.minUsers) * c.rate)) : "—"}</td>
       <td><button type="button" class="link" data-edit="${esc(c.tid)}">Edit</button></td></tr>`;
   }).join("");
   $("clients").innerHTML = d.clients.length
@@ -324,6 +326,24 @@ function renderComps(list) {
     b.disabled = true; const d = await api("/api/office/comp", { email: b.dataset.rm, remove: true });
     if (d.error) { $("cp_msg").textContent = d.error; b.disabled = false; return; } renderComps(d.comps || []);
   }));
+}
+// Personal plan subscribers with their own address (lib/personal.js), paid or free.
+async function loadPersonals() {
+  const box = $("personals"); if (!box) return;
+  const d = await api("/api/office/personals");
+  if (d.error) { box.textContent = d.error; return; }
+  const list = d.personals || [];
+  const paid = list.filter((p) => p.kind === "paid" && p.active);
+  const sum = $("billSummary");
+  if (sum && paid.length && !sum.dataset.personal) { sum.dataset.personal = "1"; sum.textContent += ` Plus ${paid.length} Personal subscriber${paid.length === 1 ? "" : "s"} at $25 a year (${money(paid.length * 25)} a year).`; }
+  box.innerHTML = !list.length ? '<p class="muted">Nobody yet.</p>' : `<div class="scroll"><table><thead><tr><th>Email</th><th>Plan</th><th>Status</th><th>Since</th><th>Renews</th><th class="num">Checks this month</th><th class="num">All time</th><th>Last use</th></tr></thead><tbody>${list.map((p) => `<tr${p.active ? "" : ' class="muted"'}>
+    <td>${esc(p.email)}${p.note ? `<br><span class="muted">${esc(p.note)}</span>` : ""}</td>
+    <td>${p.kind === "free" ? "Free (from you)" : "Paid, $25/yr"}</td>
+    <td><span class="pill ${p.active ? "ok" : "off"}">${p.active ? (p.ending ? "Ending" : "Active") : "Off"}</span>${p.status && p.status !== "active" ? ` <span class="muted">${esc(p.status)}</span>` : ""}</td>
+    <td>${p.since ? esc(niceDate(String(p.since).slice(0, 10))) : "—"}</td>
+    <td>${p.renews ? esc(niceDate(p.renews)) : "—"}</td>
+    <td class="num">${p.checksThisMonth}</td><td class="num">${p.checksAllTime}</td>
+    <td>${p.lastUse ? esc(niceDate(p.lastUse)) : "—"}</td></tr>`).join("")}</tbody></table></div>`;
 }
 async function loadComps() { const d = await api("/api/office/comp"); if (d.error) { $("cp_list").textContent = d.error; return; } renderComps(d.comps || []); }
 $("pc_dur").addEventListener("change", () => { $("pc_monthsL").hidden = $("pc_dur").value !== "repeating"; });
