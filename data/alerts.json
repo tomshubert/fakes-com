@@ -1,5 +1,30 @@
 [
   {
+    "id": "2026-12-30-lost-pet-found-scam-ai-photos",
+    "date": "2026-12-30",
+    "channels": [
+      "Social media",
+      "Payment app"
+    ],
+    "title": "Someone says they found your lost pet, then asks for money",
+    "summary": "Police in South Dakota, Oklahoma and North Carolina say scammers are answering missing-pet posts, claiming to have the animal and sending AI-made photos of it to seem believable. They then want reward money or an upfront payment, sometimes through Cash App, Venmo or Zelle, before they will return the pet.",
+    "what_to_do": "Don't send money to anyone who says they found your pet; ask for a live video of the animal or check with your local shelter first. Save the messages and payment requests and report them to police.",
+    "sources": [
+      {
+        "name": "KELO, reporting the Yankton (S.D.) Police Department warning (Dec 29, 2026)",
+        "url": "https://kelo.com/2026/12/29/yankton-police-warn-residents-about-missing-pet-scam/"
+      },
+      {
+        "name": "News 9, reporting the Moore (Okla.) Police Department warning (Dec 28, 2026)",
+        "url": "https://www.news9.com/oklahoma-city-news/moore-police-warn-missing-pets-ai-scammers-photos"
+      },
+      {
+        "name": "WHKY, reporting the Brookford (N.C.) Police Department warning (Dec 20, 2026)",
+        "url": "https://whky.com/pet-scam-reported-by-brookford-p-d/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-29-fake-fire-inspector-extortion-massachusetts",
     "date": "2026-12-29",
     "channels": [
@@ -297,7 +322,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi, Washington and California have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi, Kentucky, Washington and California have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -395,6 +420,18 @@
       {
         "name": "KSBY, reporting the San Luis Obispo County (Calif.) Sheriff's Office warning (Dec 24, 2026)",
         "url": "https://www.ksby.com/news/crime/slo-county-sheriffs-office-warns-of-phone-scams-involving-fake-law-enforcement-officers"
+      },
+      {
+        "name": "WNCT via Yahoo News, reporting the Beaufort County (N.C.) Sheriff's Office warning (Dec 28, 2026)",
+        "url": "https://www.yahoo.com/news/articles/beaufort-county-sheriff-warns-fake-193304111.html"
+      },
+      {
+        "name": "WKYT, reporting the Nicholasville (Ky.) Police Department warning (Dec 29, 2026)",
+        "url": "https://www.wkyt.com/2026/12/29/nicholasville-police-department-warns-scam-calls/"
+      },
+      {
+        "name": "CBS6 Albany, reporting the Berkshire County (Mass.) Sheriff's Office warning (Dec 29, 2026)",
+        "url": "https://cbs6albany.com/news/local/berkshire-county-sheriffs-office-warns-of-scam-impersonating-its-agency"
       }
     ],
     "featured": {

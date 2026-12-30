@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-29-real-irs-email-trump-accounts-called-scam",
+    "date": "2026-12-29",
+    "kind": "Real email called fake",
+    "verdict": "Real",
+    "political": true,
+    "title": "An IRS email about Trump Accounts called a phishing scam",
+    "summary": "A Facebook post warned that an IRS email about the new Trump Accounts for children came from a scam address because it was sent through govDelivery. Lead Stories found the address is real: the IRS uses that service for its news bulletins, lists the address on its own site and confirmed it is not a scam.",
+    "tell": "Check a sender against the IRS's own list of real addresses, and reach Trump Accounts through irs.gov rather than links in any message.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 29, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-email-from-irsservicegovdeliverycom-is-real-irs-address-not-a-trump-accounts-scam.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-28-ai-video-prince-harry-palace-christmas",
     "date": "2026-12-28",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 18, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-video-does-not-show-real-flight-school-mishap-airshow.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-18-fake-marvel-doomsday-apology",
-    "date": "2026-12-18",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Marvel apologizing for Avengers: Doomsday",
-    "summary": "Posts on X claimed Marvel Studios put out a statement apologizing for the new Avengers movie as it opened. Lead Stories found no such statement: the article the post linked to doesn't mention one, no major outlet reported it, and the director's own statement had no apology.",
-    "tell": "The \"statement\" exists only as text in an image, and the article the post links to says nothing about it.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 18, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-marvel-did-not-apologize-for-avengers-doomsday.html"
       }
     ]
   }
