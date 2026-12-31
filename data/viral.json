@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-30-ai-video-storm-fireballs-surging-ocean",
+    "date": "2026-12-30",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "A man filming a storm of fireballs over a flooding city",
+    "summary": "A video on X shows a soaked man speaking Russian while fireballs fall, lightning flashes and the ocean surges into a city. Lead Stories found that AI detection tools rated both the video and its narration as likely AI-made, and it spotted a nonsense word on a building sign.",
+    "tell": "Water streams down the man's face, yet not a single raindrop lands on the camera lens.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 30, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-apocalyptic-video-shows-drenched-russian-filming-storm-of-fireballs-and-srashing-waves.html"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-30-staged-video-suitcase-rescue",
+    "date": "2026-12-30",
+    "kind": "Staged video",
+    "verdict": "Fake",
+    "political": false,
+    "title": "A mother saving her daughter from a kidnapper's suitcase",
+    "summary": "A clip dressed up with a \"Breaking News\" banner claims a mother arrived just in time to pull her daughter out of a stranger's suitcase. Lead Stories traced it to a scripted skit posted in 2024 by a YouTube channel that makes staged videos, filmed in Lithuania.",
+    "tell": "The same white car turns up again and again in that channel's other skits.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 30, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-staged-video-shows-woman-rescuing-girl-from-suitcase-originated-from-skit-channel.html"
+      }
+    ]
+  },
+  {
     "id": "2026-12-29-real-irs-email-trump-accounts-called-scam",
     "date": "2026-12-29",
     "kind": "Real email called fake",
@@ -156,38 +188,6 @@
       {
         "name": "Lead Stories (Dec 18, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fox-news-did-not-broadcast-a-chyron-that-said-stay-on-your-planet-about-a-message-received-from-voyager-2.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-18-fake-vatican-final-christmas",
-    "date": "2026-12-18",
-    "kind": "False rumor",
-    "verdict": "Fake",
-    "political": false,
-    "title": "A Vatican warning that this is your \"final Christmas\"",
-    "summary": "A video on X showed what looked like an official Vatican press notice warning that this Christmas would be people's last. Lead Stories found no sign the Vatican issued it and no news reports of such a statement.",
-    "tell": "The notice is credited to a \"Pope Pius XIII,\" but the current pope is Leo XIV.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 18, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-the-vatican-did-not-release-a-statement-saying-this-will-be-your-final-christmas-upon-this-earth.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-18-airshow-skit-student-pilot",
-    "date": "2026-12-18",
-    "kind": "Old video, new claim",
-    "verdict": "Misleading",
-    "political": false,
-    "title": "A student pilot taking off without an instructor",
-    "summary": "A video on Threads claimed a flight student accidentally took off alone and didn't know how to land. Lead Stories found it shows a staged comedy act by an air show team that has performed it for years.",
-    "tell": "The plane has the air show team's website painted on its side, and that site lists the comedy act.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 18, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-video-does-not-show-real-flight-school-mishap-airshow.html"
       }
     ]
   }

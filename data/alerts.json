@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-31-pine-straw-door-to-door-huntsville",
+    "date": "2026-12-31",
+    "channels": [
+      "In person"
+    ],
+    "title": "Door-to-door pine straw offers, then a big bill",
+    "summary": "Huntsville (Ala.) police warn about door-to-door workers who offer to spread pine straw at your home and then demand a large payment. In a similar case reported in Gadsden, workers without a business license targeted elderly women living alone, charged more than $2,000 for little work and turned threatening when the bill was questioned.",
+    "what_to_do": "Ask to see the worker's ID and business license, get more than one quote, and never pay the full amount up front.",
+    "sources": [
+      {
+        "name": "WAFF 48, reporting the Huntsville (Ala.) police warning (Dec 30, 2026)",
+        "url": "https://www.waff.com/2026/12/31/huntsville-police-warn-door-to-door-pine-straw-scam/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-30-lost-pet-found-scam-ai-photos",
     "date": "2026-12-30",
     "channels": [
@@ -116,8 +132,8 @@
       "Remote access"
     ],
     "title": "Calls saying your bank account isn't safe, then a pickup",
-    "summary": "Portsmouth (N.H.) police say callers claim your bank account has been compromised or is under investigation and tell you to withdraw cash and hand it over in person so it can go into a \"secure account.\" Some also ask you to download apps that let them control your device, and they push you to stay on the line and tell no one. The Randolph County (N.C.) Sheriff's Office warns that a courier or rideshare driver may then come to your home to collect the cash or bank cards.",
-    "what_to_do": "Hang up and call your bank or local police at a number from your card or statement, never one the caller gives you. Never withdraw money or meet anyone to hand over cash, gift cards or valuables.",
+    "summary": "Portsmouth (N.H.) police say callers claim your bank account has been compromised or is under investigation and tell you to withdraw cash and hand it over in person so it can go into a \"secure account,\" sometimes after getting you to install apps that let them control your device. Cibolo (Texas) police say callers posing as bank staff may instead ask for your login details or one-time security codes, or tell you to move money to another account to protect it, and caller ID can be faked to show your bank. The Randolph County (N.C.) Sheriff's Office warns that a courier or rideshare driver may come to your home to collect the cash or bank cards.",
+    "what_to_do": "Hang up and call your bank at a number from your card or statement, never one the caller gives you. Never share a one-time code, move money to an account a caller names, or hand cash or cards to anyone who comes to collect them.",
     "sources": [
       {
         "name": "Newport Dispatch, reporting the Portsmouth (N.H.) Police Department warning (Dec 23, 2026)",
@@ -126,6 +142,10 @@
       {
         "name": "WXLV ABC 45, reporting the Randolph County (N.C.) Sheriff's Office warning (Dec 24, 2026)",
         "url": "https://abc45.com/news/local/randolph-county-sheriffs-office-warns-of-courier-pickup-scam-targeting-residents"
+      },
+      {
+        "name": "KSAT, reporting the Cibolo (Texas) Police Department warning (Dec 31, 2026)",
+        "url": "https://www.ksat.com/news/local/2026/12/31/cibolo-police-warn-residents-about-bank-impersonation-scam/"
       }
     ]
   },
@@ -322,7 +342,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Maryland, Minnesota, Texas, Georgia, Mississippi, Kentucky, Washington and California have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Michigan, Maryland, Minnesota, Texas, Georgia, Mississippi, Kentucky, Washington and California have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -432,6 +452,10 @@
       {
         "name": "CBS6 Albany, reporting the Berkshire County (Mass.) Sheriff's Office warning (Dec 29, 2026)",
         "url": "https://cbs6albany.com/news/local/berkshire-county-sheriffs-office-warns-of-scam-impersonating-its-agency"
+      },
+      {
+        "name": "9&10 News, reporting the Leelanau County (Mich.) Sheriff's Office warning (Dec 30, 2026)",
+        "url": "https://www.9and10news.com/2026/12/30/leelanau-county-residents-warned-of-fake-warrant-scam-phone-calls/"
       }
     ],
     "featured": {
