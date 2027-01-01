@@ -114,13 +114,17 @@
       "Text message",
       "Website"
     ],
-    "title": "Fake traffic ticket sites asking for a small fee",
-    "summary": "Sparta (Tenn.) police say a message with a link leads to a fake site made to look like an official Tennessee traffic citation, showing a supposed speeding ticket and asking for a $6.99 payment. Police say the scammers use official-looking papers, government agency names and small payment requests to steal your card and personal details.",
+    "title": "Fake traffic or parking ticket payment links",
+    "summary": "Sparta (Tenn.) police say a message with a link leads to a fake site made to look like an official Tennessee traffic citation, showing a supposed speeding ticket and asking for a $6.99 payment. Police say the scammers use official-looking papers, government agency names and small payment requests to steal your card and personal details. Adrian, Mich., police say texts posing as their department claim you have unpaid parking tickets and link to a payment page, and that the department never texts about paying tickets.",
     "what_to_do": "Don't tap the link, reply or pay; if you think you might have a ticket, check with the court or agency yourself using contact details you look up.",
     "sources": [
       {
         "name": "WSMV, reporting the Sparta (Tenn.) Police Department warning (Dec 24, 2026)",
         "url": "https://www.wsmv.com/2026/12/24/sparta-police-warn-scam-tennessee-traffic-citation-website/"
+      },
+      {
+        "name": "13abc (WTVG), reporting the Adrian (Mich.) Police Department warning (Dec 31, 2026)",
+        "url": "https://www.13abc.com/2026/12/31/adrian-police-warn-unpaid-parking-ticket-scam/"
       }
     ]
   },
@@ -147,7 +151,18 @@
         "name": "KSAT, reporting the Cibolo (Texas) Police Department warning (Dec 31, 2026)",
         "url": "https://www.ksat.com/news/local/2026/12/31/cibolo-police-warn-residents-about-bank-impersonation-scam/"
       }
-    ]
+    ],
+    "featured": {
+      "since": "2027-01-01",
+      "format": "phone call",
+      "agency": "Portsmouth (N.H.) police, Cibolo (Texas) police and the Randolph County (N.C.) Sheriff's Office",
+      "sample": "This is the fraud department at your bank. Your account has been compromised and is under investigation. Withdraw your cash today so it can go into a secure account. A courier will come by your home to collect it. Don't hang up.",
+      "tells": [
+        "Says your account isn't safe and you must act now",
+        "Asks you to withdraw cash and hand it to someone",
+        "Caller ID showing your bank can be faked"
+      ]
+    }
   },
   {
     "id": "2026-12-24-fake-pastor-gift-card-texts-steubenville",
@@ -158,12 +173,16 @@
       "Gift cards"
     ],
     "title": "Texts from a fake pastor asking for gift cards",
-    "summary": "Steubenville, Ohio, police say a resident twice got texts pretending to be from a pastor, asking for gift cards to help a family in need. Police are also hearing about calls claiming a family member was in a car crash or in trouble, sometimes with screaming in the background, followed by an urgent demand for gift cards, gold or cryptocurrency.",
+    "summary": "Steubenville, Ohio, police say a resident twice got texts pretending to be from a pastor, asking for gift cards to help a family in need. In Laurel County, Ky., the sheriff's office says several members of one church got texts from someone posing as their pastor asking for gift cards; the pastor had sent no such requests. Police are also hearing about calls claiming a family member was in a car crash or in trouble, sometimes with screaming in the background, followed by an urgent demand for gift cards, gold or cryptocurrency.",
     "what_to_do": "Before buying gift cards for anyone, call your pastor or relative yourself at a number you already know. A family safe word can help you check an emergency call quickly.",
     "sources": [
       {
         "name": "WTOV 9, reporting the Steubenville (Ohio) Police Department warning (Dec 23, 2026)",
         "url": "https://wtov9.com/news/local/avoiding-phone-scams-phone-scamssteubenvillegift-cardscryptocurrencypolice-departmenttext-messagessocial-mediascam-calls"
+      },
+      {
+        "name": "WKYT, reporting the Laurel County (Ky.) Sheriff's Office warning (Dec 30, 2026)",
+        "url": "https://wkyt.com/2026/12/31/laurel-county-sheriffs-office-warns-scam-involving-person-claiming-be-pastor"
       }
     ]
   },
@@ -274,7 +293,7 @@
       "Text message"
     ],
     "title": "Calls demanding bond money for a jailed relative",
-    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, jail staff, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone or by payment app. Sheriff's offices in DeKalb County (Ala.), Haywood County (Tenn.), Craven County (N.C.) and Otter Tail County (Minn.) and police in Norman (Okla.) have warned about this.",
+    "summary": "Scammers are contacting relatives of people who were recently arrested, posing as deputies, jail staff, court officials, pretrial release officers or bail bond companies. They say the person can be released on bond if a fee is paid over the phone or by payment app. In Lady Lake, Fla., police say callers used a real arrest found in public jail records to convince a family, who then sent $1,850 through a payment app for supposed bail and other fees. Sheriff's offices in DeKalb County (Ala.), Haywood County (Tenn.), Craven County (N.C.) and Otter Tail County (Minn.) and police in Norman (Okla.) and Lady Lake (Fla.) have warned about this.",
     "what_to_do": "Don't send money to anyone who calls or texts about a relative's bond; officials won't ask for payment over the phone. Call the jail or sheriff's office yourself at a number you look up, and report the call to police.",
     "sources": [
       {
@@ -296,6 +315,10 @@
       {
         "name": "Y94 (KFGO), reporting the Otter Tail County (Minn.) Sheriff's Office warning (Dec 26, 2026)",
         "url": "https://y94.com/2026/12/26/1388647/"
+      },
+      {
+        "name": "WKMG News 6 (ClickOrlando), reporting the Lady Lake (Fla.) Police Department warning (Dec 31, 2026)",
+        "url": "https://www.clickorlando.com/news/local/2026/12/31/lady-lake-police-warn-of-bail-scam-using-real-arrest-records/"
       }
     ]
   },
