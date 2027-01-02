@@ -16,6 +16,22 @@
     "political": true
   },
   {
+    "id": "2026-12-30-ai-video-jane-fonda-ashamed-of-america",
+    "date": "2026-12-30",
+    "kind": "AI video",
+    "verdict": "Fake",
+    "title": "Jane Fonda saying she is \"truly ashamed of America\"",
+    "summary": "A video posted online appeared to show actress Jane Fonda saying she was ashamed of America and upset about where the country is heading. Lead Stories found the post itself was labeled as AI-made, two AI detectors flagged it, and no established news outlet had reported her saying it.",
+    "tell": "The post carried an AI-generated label, and a quote this striking from a famous person would show up in real news reports.",
+    "sources": [
+      {
+        "name": "Lead Stories (Dec 30, 2026)",
+        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-jane-fonda-did-not-say-she-is-truly-ashamed-of-america.html"
+      }
+    ],
+    "political": true
+  },
+  {
     "id": "2026-12-30-ai-video-storm-fireballs-surging-ocean",
     "date": "2026-12-30",
     "kind": "AI video",
@@ -172,22 +188,6 @@
       {
         "name": "Lead Stories (Dec 21, 2026)",
         "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-video-shows-motorcyclists-laughing-after-a-collision-with-goat.html"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-21-fake-costco-companion-robot-doll",
-    "date": "2026-12-21",
-    "kind": "AI photo",
-    "verdict": "Fake",
-    "political": false,
-    "title": "Costco selling a female companion robot doll for $2,100",
-    "summary": "A photo shared on X showed a companion robot doll on sale at Costco for $2,100. Lead Stories found the image was made with AI tools, and no such item appears on Costco's website.",
-    "tell": "The sign misspells the Costco name and the price text is blurry.",
-    "sources": [
-      {
-        "name": "Lead Stories (Dec 21, 2026)",
-        "url": "https://leadstories.com/hoax-alert/2026/12/fact-check-fake-photo-costco-selling-female-companion-robot-dolls-2100-is-ai-generated.html"
       }
     ]
   }

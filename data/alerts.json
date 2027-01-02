@@ -1,5 +1,39 @@
 [
   {
+    "id": "2027-01-02-ai-voice-calls-personal-questions-kentucky",
+    "date": "2027-01-02",
+    "channels": [
+      "Phone call",
+      "AI voice"
+    ],
+    "title": "Calls where a possibly AI voice asks personal questions",
+    "summary": "Kentucky State Police say people are getting calls from a Morehead number in which what may be an AI-generated woman's voice asks personal questions, such as your name, age and address. Police say the caller may be trying to get financial or personal information.",
+    "what_to_do": "If you don't know who is on the other end of the call, don't give your name, address or any financial details; just hang up.",
+    "sources": [
+      {
+        "name": "WKYT, reporting the Kentucky State Police warning (Jan 1, 2027)",
+        "url": "https://www.wkyt.com/2027/01/02/kentucky-state-police-warns-phone-scam/"
+      }
+    ]
+  },
+  {
+    "id": "2027-01-02-fake-officials-savings-into-gold-new-jersey",
+    "date": "2027-01-02",
+    "channels": [
+      "Phone call",
+      "In person"
+    ],
+    "title": "Told to turn your savings into gold? It's a scam",
+    "summary": "Callers posing as federal or other government officials say your bank account is about to be seized, frozen or hacked, and push you to empty your savings and buy gold, which a courier then comes to collect. They keep you on the phone so you can't talk to family, and most victims in the New Jersey cases described were older people. The FBI counted 850 government impersonation fraud cases in New Jersey in 2025, with $23 million lost.",
+    "what_to_do": "Hang up and call your bank or the agency yourself at a number you know is real. No real official will ask you to pay in gold, gift cards, money orders or wire transfers.",
+    "sources": [
+      {
+        "name": "Magic 98.3 FM, reporting warnings from the FBI and the New Jersey Division of Consumer Affairs (Dec 31, 2026)",
+        "url": "https://magic983.com/2026/12/31/scammers-posing-as-officials-pressure-new-jersey-victims-to-turn-savings-into-gold/"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31-pine-straw-door-to-door-huntsville",
     "date": "2026-12-31",
     "channels": [
@@ -256,15 +290,20 @@
     "id": "2026-12-21-fake-town-permit-emails-palm-beach",
     "date": "2026-12-21",
     "channels": [
-      "Email"
+      "Email",
+      "Letter"
     ],
-    "title": "Fake town permit emails asking for payment",
-    "summary": "Scammers are sending emails, invoices and payment requests that pretend to come from the Town of Palm Beach's Planning, Zoning and Building Department. The messages push people to send money, share personal details or act right away. Palm Beach (Fla.) police warned about this.",
-    "what_to_do": "Before paying a permit or building invoice, contact the department yourself using contact details from the town's official website, and check the sender's actual email address rather than the display name. Be wary of links, attachments and requests to pay in unusual ways.",
+    "title": "Fake permit office emails and letters asking for fees",
+    "summary": "Scammers are sending emails, invoices and payment requests that pretend to come from the Town of Palm Beach's Planning, Zoning and Building Department, pushing people to send money, share personal details or act right away. Maui County's Department of Planning warns of similar letters and emails sent to people rebuilding after the 2023 wildfires, claiming a permit is approved but an application fee, in one case $11,500, must be paid first, sometimes by wire. Palm Beach (Fla.) police and Maui County have warned about this.",
+    "what_to_do": "Before paying any permit or building fee, contact the department yourself using contact details from its official website, and check the sender's actual email address rather than the display name. Real property details, permit numbers or staff names in a message don't prove it is genuine.",
     "sources": [
       {
         "name": "CBS12 (WPEC), reporting the Palm Beach (Fla.) Police Department warning (Dec 20, 2026)",
         "url": "https://cbs12.com/news/florida/palm-beach-police-warn-residents-new-email-scam-fake-invoices-fraudulent-payment-requests-planning-zoning-building-department-town-of-palm-beach-florida-news-december-20-2026"
+      },
+      {
+        "name": "Maui Now, reporting the Maui County Department of Planning warning (Dec 31, 2026)",
+        "url": "https://mauinow.com/2026/12/31/maui-county-warns-of-scam-letters-emails-demanding-fake-permit-application-fees/"
       }
     ]
   },
@@ -365,7 +404,7 @@
       "Payment app"
     ],
     "title": "Fake jury duty papers at your door, then a call",
-    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Michigan, Maryland, Minnesota, Texas, Georgia, Mississippi, Kentucky, Washington and California have warned about this.",
+    "summary": "Callers posing as deputies or police say you missed jury duty or have a warrant and must pay right away to avoid arrest, sometimes by gift card, payment app or bitcoin, and the FBI says caller ID may be faked to show a real police department's number. In Jefferson County, Ark., scammers first came to a woman's door with jury duty papers, then kept her on the phone for nearly two hours until she sent $2,500 through Venmo. The FBI and police or sheriff's offices in Arkansas, North Carolina, South Carolina, Indiana, Ohio, Pennsylvania, New Jersey, Massachusetts, New York, Michigan, Maryland, Minnesota, Texas, Georgia, Mississippi, Kentucky, Washington, New Mexico and California have warned about this.",
     "what_to_do": "Hang up, even if caller ID shows a police number, and call the agency back at a number you look up yourself; police don't call demanding payment to stop an arrest. Treat any demand to pay by gift card, Venmo, Cash App or bitcoin as a scam.",
     "sources": [
       {
@@ -479,6 +518,18 @@
       {
         "name": "9&10 News, reporting the Leelanau County (Mich.) Sheriff's Office warning (Dec 30, 2026)",
         "url": "https://www.9and10news.com/2026/12/30/leelanau-county-residents-warned-of-fake-warrant-scam-phone-calls/"
+      },
+      {
+        "name": "WILX, reporting the Napoleon Township (Mich.) Police and Fire Department warning (Dec 31, 2026)",
+        "url": "https://www.wilx.com/2026/12/31/police-warn-phone-scam-impersonating-jackson-county-deputies/"
+      },
+      {
+        "name": "KWHI, reporting the Burleson County (Texas) Sheriff's Office warning (Dec 31, 2026)",
+        "url": "https://kwhi.com/2026/12/31/burleson-co-sheriffs-office-warns-of-scammers-posing-as-deputies/"
+      },
+      {
+        "name": "Los Alamos Reporter, reporting the Los Alamos (N.M.) Police Department warning (Dec 31, 2026)",
+        "url": "https://losalamosreporter.com/2026/12/31/los-alamos-police-department-alerts-community-to-newest-scam-calls/"
       }
     ],
     "featured": {
