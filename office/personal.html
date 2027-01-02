@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Check with Fakes for Gmail and Outlook: personal plan</title>
-<meta name="description" content="A one-click scam check for your own Gmail, Outlook.com or Hotmail inbox. $25 a year.">
+<meta name="description" content="A one-click scam check for your own Gmail inbox. $25 a year.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="https://fakes.com/assets/site.css">
 <style>
@@ -40,10 +40,10 @@ dialog.pop .body{padding:4px 22px 22px}
   <p class="label">For your own inbox</p>
   <h1 id="h1">Check a suspicious email with one click</h1>
   <div id="view" aria-live="polite">
-    <p>Add the <b>Check with Fakes</b> button to your own Gmail, Outlook.com, Hotmail or Outlook inbox. Open an email that looks off, click the button, and in about 20 seconds it tells you in plain English whether it looks like a scam, why, and what to do.</p>
+    <p>Add the <b>Check with Fakes</b> button to your own Gmail inbox<!--OC: was "Gmail, Outlook.com, Hotmail or Outlook inbox"-->. Open an email that looks off, click the button, and in about 20 seconds it tells you in plain English whether it looks like a scam, why, and what to do.</p>
     <table class="price"><tbody>
       <tr><th scope="row">Price</th><td><b>$25 a year</b>, plus any sales tax</td></tr>
-      <tr><th scope="row">Works in</th><td>Gmail (including @gmail.com) and Outlook (including Outlook.com and Hotmail)</td></tr>
+      <tr><th scope="row">Works in</th><td>Gmail (including @gmail.com). Outlook.com and Hotmail: coming later<!--OC: was "Gmail (including @gmail.com) and Outlook (including Outlook.com and Hotmail)"--></td></tr>
       <tr><th scope="row">Covers</th><td>One person, using their own email address</td></tr>
     </tbody></table>
     <form id="pForm" novalidate>
@@ -89,6 +89,7 @@ dialog.pop .body{padding:4px 22px 22px}
     $("pGo").disabled = false;
     if (r.m365) { msg.innerHTML = 'This is a Microsoft 365 work address, so it signs up a different way. <a href="/get-started">Continue here</a> and enter your email again; you can still choose the $25 Personal plan.'; return; }
     if (r.error) { msg.textContent = r.error; return; }
+    if (r.waitlist) { f.innerHTML = "<p><b>Check with Fakes doesn't work in Outlook.com or Hotmail yet.</b></p><p>We've added <b>" + esc(r.email) + "</b> to our list and will email you when it does. Nothing to pay in the meantime. You can still check any message for free at <a href=\"https://fakes.com/check\">fakes.com/check</a>.</p>"; return; }
     f.innerHTML = "<p><b>Check your inbox.</b> We've emailed <b>" + esc(r.email) + "</b> a link to confirm it's you and continue. It should arrive within a minute; check your junk or spam folder if you don't see it.</p>";
   });
 

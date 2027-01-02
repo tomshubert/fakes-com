@@ -19,6 +19,7 @@ async function bump(env, key, max) {
   return true;
 }
 
+const isOutlookCom = (email) => /@(outlook|hotmail|live|msn)\.[a-z.]+$/i.test(email);
 export async function onRequestPost({ request, env }) {
   if (!env.LIMITS || !env.STRIPE_SECRET_KEY) return json({ error: "Sign-up isn't open yet. Email hello@fakes.com." }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
@@ -35,6 +36,14 @@ export async function onRequestPost({ request, env }) {
     // This page can't install anything for a Microsoft 365 organization (Dec 21, 2026).
     if (await tenantOf(email.split("@")[1])) {
       return json({ error: "This is a Microsoft 365 work address, so it signs up a different way: go to inbox.fakes.com/get-started and enter your email there. You can still choose the $25 Personal plan.", m365: true }, 400);
+    }
+    // Outlook.com and Hotmail aren't supported yet (no store listing, and personal Microsoft accounts can't use the
+    // button's sign-in): take a waiting-list entry instead of a payment until the plain setting OUTLOOK_COM is "on"
+    // (Tom, Jan 1, 2027; see CLAUDE.md "Outlook.com and Hotmail").
+    if (isOutlookCom(email) && env.OUTLOOK_COM !== "on") {
+      await env.LIMITS.put(`waitlist:outlookcom:${email}`, JSON.stringify({ email, at: new Date().toISOString(), newsletter: b.newsletter !== false }));
+      if (b.newsletter !== false) await addSubscriber(env, email, "waitlist").catch(() => {});
+      return json({ waitlist: true, email });
     }
     const t = await newToken(env, email);
     const rec = (await getPersonal(env, email)) || { email, created: new Date().toISOString() };

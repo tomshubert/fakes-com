@@ -346,6 +346,8 @@ async function loadPersonals() {
     <td>${p.renews ? esc(niceDate(p.renews)) : "—"}</td>
     <td class="num">${p.checksThisMonth}</td><td class="num">${p.checksAllTime}</td>
     <td>${p.lastUse ? esc(niceDate(p.lastUse)) : "—"}</td></tr>`).join("")}</tbody></table></div>`;
+  const w = d.waitlist || [];
+  box.insertAdjacentHTML("beforeend", `<h3>Outlook.com and Hotmail waiting list (${w.length})</h3><p class="muted">${d.outlookCom ? "Outlook.com sign-up is switched on." : "Outlook.com and Hotmail aren't supported yet, so those addresses join this list instead of paying. Email them when it's ready."}</p>${w.length ? `<ul>${w.map((x) => `<li>${esc(x.email)} <span class="muted">${esc(String(x.at || "").slice(0, 10))}</span></li>`).join("")}</ul>` : ""}`);
 }
 async function loadComps() { const d = await api("/api/office/comp"); if (d.error) { $("cp_list").textContent = d.error; return; } renderComps(d.comps || []); }
 $("pc_dur").addEventListener("change", () => { $("pc_monthsL").hidden = $("pc_dur").value !== "repeating"; });

@@ -34,5 +34,9 @@ export async function onRequestGet({ request, env }) {
     });
   }
   out.sort((a, b) => (a.email < b.email ? -1 : 1));
-  return json({ month, personals: out });
+  // Outlook.com / Hotmail waiting list (functions/api/personal.js), to email when OUTLOOK_COM is switched on.
+  const waitlist = [];
+  for (const k of await listAll(env.LIMITS, "waitlist:outlookcom:")) { try { waitlist.push(JSON.parse(await env.LIMITS.get(k))); } catch {} }
+  waitlist.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  return json({ month, personals: out, waitlist, outlookCom: env.OUTLOOK_COM === "on" });
 }

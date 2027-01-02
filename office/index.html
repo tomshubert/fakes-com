@@ -35,7 +35,7 @@
     <li>The email is checked and then discarded. Fakes.com keeps each person's name and how many emails they checked, for usage reports and billing.</li>
     <li>Fakes.com asks Microsoft or Google only for your name and email address. It can't read your mailbox; it only sees the one email you choose to check.</li>
   </ul>
-  <p><b>Personal</b>, $25 per person per year: a Microsoft 365 office with 1 to 4 mailboxes can cover just the people it chooses (start below and pick Personal when you see your price). Just for yourself, with Gmail, Outlook.com or Hotmail? Click Get started and enter that address.</p>
+  <p><b>Personal</b>, $25 per person per year: a Microsoft 365 office with 1 to 4 mailboxes can cover just the people it chooses (start below and pick Personal when you see your price). Just for yourself, with Gmail? Click Get started and enter that address. (Outlook.com and Hotmail: coming later.)</p>
   <p class="note">Questions: <b>hello@fakes.com</b>. Anyone can still check messages for free at <a href="https://fakes.com/check">fakes.com/check</a>.</p>
 </main>
 <script>
@@ -85,11 +85,12 @@
       .then(function (x) { return x.json(); }).catch(function () { return { error: "Something went wrong. Please try again." }; });
     btn.disabled = false;
     if (r.personalAddr) {
-      // Gmail, Outlook.com, Hotmail: the one-person Personal plan ($25 a year).
+      // Gmail: the one-person Personal plan ($25 a year). Outlook.com/Hotmail: waiting list until OUTLOOK_COM is on.
       r = await fetch("/api/personal", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "begin", email: email, newsletter: document.getElementById("gsNews").checked, code: code, website: document.getElementById("gsWebsite").value }) })
         .then(function (x) { return x.json(); }).catch(function () { return { error: "Something went wrong. Please try again." }; });
       if (r.error) { msg.textContent = r.error; return; }
+      if (r.waitlist) { f.innerHTML = "<p><b>Check with Fakes doesn't work in Outlook.com or Hotmail yet.</b></p><p>We've added <b>" + clean(r.email) + "</b> to our list and will email you when it does. Nothing to pay in the meantime. You can still check any message for free at <a href=\"https://fakes.com/check\">fakes.com/check</a>.</p>"; return; }
       f.innerHTML = "<p><b>That's a personal address, so it's the Personal plan: $25 a year.</b></p><p>We've just emailed <b>" + clean(r.email) + "</b> a link to confirm it's you and continue. It should arrive within a minute; check your junk folder if you don't see it.</p>";
       return;
     }
